@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
+import { CopyCommandPill } from "@/components/ui/motion";
 
 export interface ContactSectionProps {
   isStandalone?: boolean;
@@ -271,10 +272,14 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
           </a>
         </div>
 
-        <div className="flex items-center gap-2 text-theme-muted text-[11px]">
-          <span>Bhubaneswar, IN</span>
-          <span>•</span>
-          <span>{localTime || "IST (UTC+5:30)"}</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <CopyCommandPill value="npx saswat-cli" label="npx saswat-cli" />
+
+          <div className="flex items-center gap-2 text-theme-muted text-[11px]">
+            <span>Bhubaneswar, IN</span>
+            <span>•</span>
+            <span>{localTime || "IST (UTC+5:30)"}</span>
+          </div>
         </div>
       </div>
 

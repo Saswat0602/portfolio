@@ -1,9 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, MapPin, Layers, Cpu, Mail, Compass, Workflow, Smartphone, FileText } from "lucide-react";
+import { ArrowRight, MapPin, Layers, Cpu, Mail, Compass, Workflow, Smartphone, FileText, ShieldCheck, TrendingUp, Zap } from "lucide-react";
 import { userData } from "@/lib/data";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
+import {
+  PrecisionDecode,
+  OdometerCounter,
+  MagneticButton,
+  HairlineSpotlightCard,
+} from "@/components/ui/motion";
 
 import { useRef, useCallback } from "react";
 import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
@@ -69,7 +75,7 @@ export function Hero() {
         >
           <div className="flex items-center gap-1.5 text-xs font-mono text-theme-accent font-medium">
             <Compass size={13} className="flex-shrink-0" />
-            <span>Full-Stack Systems &amp; Applied AI</span>
+            <PrecisionDecode text="Full-Stack Systems & Applied AI" duration={600} />
           </div>
           <span className="text-theme-border hidden sm:inline">•</span>
           <div className="flex items-center gap-1.5 text-xs font-mono text-theme-secondary">
@@ -93,9 +99,9 @@ export function Hero() {
             name={userData.name}
             onRippleClick={() => notifyAction("hearts", "WHOA—WOBBLY TYPOGRAPHY!!")}
           />
-          <p className="text-sm sm:text-lg md:text-xl font-mono font-medium tracking-tight text-theme-accent">
-            Full-Stack Systems • Mobile Applications • Agent &amp; AI Integration • GenAI &amp; RAG
-          </p>
+          <div className="text-sm sm:text-lg md:text-xl font-mono font-medium tracking-tight text-theme-accent mt-2">
+            <PrecisionDecode text="Full-Stack Systems • Mobile Applications • Agent & AI Integration • GenAI & RAG" duration={750} />
+          </div>
         </motion.div>
 
         {/* Introduction Subtitle */}
@@ -126,53 +132,106 @@ export function Hero() {
           ))}
         </motion.div>
 
-        {/* Call to Actions with Specular Sheen Button Effect */}
+        {/* Call to Actions with Magnetic Spring Physics */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-12 sm:mb-16 w-full max-w-md sm:max-w-none"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-10 sm:mb-12 w-full max-w-md sm:max-w-none"
         >
-          <CoordinateInkButton
-            href="/projects"
-            onMouseEnter={() => notifyHover("projects", "Let's inspect the shipped systems!")}
-            onMouseLeave={() => notifyHover(null)}
-            label="Explore Shipped Projects"
-            variant="primary"
-            size="md"
-            rounded="xl"
-            icon={<ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />}
-            className="w-full sm:w-auto"
-          />
+          <MagneticButton strength={0.25} radius={90} className="w-full sm:w-auto">
+            <CoordinateInkButton
+              href="/projects"
+              onMouseEnter={() => notifyHover("projects", "Let's inspect the shipped systems!")}
+              onMouseLeave={() => notifyHover(null)}
+              label="Explore Shipped Projects"
+              variant="primary"
+              size="md"
+              rounded="xl"
+              icon={<ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />}
+              className="w-full sm:w-auto"
+            />
+          </MagneticButton>
 
-          <CoordinateInkButton
-            href="/saswat_ranjan_mohanty.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseEnter={() => notifyHover("resume", "Clean engineering track record. Zero fluff.")}
-            onMouseLeave={() => notifyHover(null)}
-            label="Resume (PDF)"
-            variant="accent"
-            size="md"
-            rounded="xl"
-            icon={<FileText size={15} className="text-theme-accent" />}
-            iconPosition="left"
-            className="w-full sm:w-auto font-mono"
-          />
+          <MagneticButton strength={0.25} radius={90} className="w-full sm:w-auto">
+            <CoordinateInkButton
+              href="/saswat_ranjan_mohanty.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={() => notifyHover("resume", "Clean engineering track record. Zero fluff.")}
+              onMouseLeave={() => notifyHover(null)}
+              label="Resume (PDF)"
+              variant="accent"
+              size="md"
+              rounded="xl"
+              icon={<FileText size={15} className="text-theme-accent" />}
+              iconPosition="left"
+              className="w-full sm:w-auto font-mono"
+            />
+          </MagneticButton>
 
-          <CoordinateInkButton
-            href="#contact"
-            onMouseEnter={() => notifyHover("hire", "YES! Let's build something awesome together!")}
-            onMouseLeave={() => notifyHover(null)}
-            onClick={() => notifyAction("backflip", "Incoming message! Doing a celebratory flip!")}
-            label="Direct Contact"
-            variant="secondary"
-            size="md"
-            rounded="xl"
-            icon={<Mail size={15} />}
-            iconPosition="left"
-            className="w-full sm:w-auto"
-          />
+          <MagneticButton strength={0.25} radius={90} className="w-full sm:w-auto">
+            <CoordinateInkButton
+              href="#contact"
+              onMouseEnter={() => notifyHover("hire", "YES! Let's build something awesome together!")}
+              onMouseLeave={() => notifyHover(null)}
+              onClick={() => notifyAction("backflip", "Incoming message! Doing a celebratory flip!")}
+              label="Direct Contact"
+              variant="secondary"
+              size="md"
+              rounded="xl"
+              icon={<Mail size={15} />}
+              iconPosition="left"
+              className="w-full sm:w-auto"
+            />
+          </MagneticButton>
+        </motion.div>
+
+        {/* Live Rolling Odometer Metrics Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.35, ease: "easeOut" }}
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 w-full max-w-3xl mb-4 sm:mb-8"
+        >
+          <HairlineSpotlightCard className="p-4 sm:p-5 text-left border border-theme-border/60 bg-theme-surface/75">
+            <div className="flex items-center gap-2 mb-1.5 text-theme-accent">
+              <TrendingUp size={16} />
+              <span className="text-[11px] font-mono uppercase tracking-wider text-theme-muted">Track Record</span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-theme-primary">
+              <OdometerCounter value="3+" />
+            </div>
+            <p className="text-xs text-theme-secondary mt-1 font-light leading-snug">
+              Years of enterprise production engineering at NetTantra Technologies
+            </p>
+          </HairlineSpotlightCard>
+
+          <HairlineSpotlightCard className="p-4 sm:p-5 text-left border border-theme-border/60 bg-theme-surface/75">
+            <div className="flex items-center gap-2 mb-1.5 text-blue-500">
+              <Zap size={16} />
+              <span className="text-[11px] font-mono uppercase tracking-wider text-theme-muted">Systems Shipped</span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-theme-primary">
+              <OdometerCounter value="10+" />
+            </div>
+            <p className="text-xs text-theme-secondary mt-1 font-light leading-snug">
+              High-throughput web, mobile, and autonomous AI microservices
+            </p>
+          </HairlineSpotlightCard>
+
+          <HairlineSpotlightCard className="p-4 sm:p-5 text-left border border-theme-border/60 bg-theme-surface/75">
+            <div className="flex items-center gap-2 mb-1.5 text-emerald-500">
+              <ShieldCheck size={16} />
+              <span className="text-[11px] font-mono uppercase tracking-wider text-theme-muted">Reliability SLA</span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-theme-primary">
+              <OdometerCounter value="99.9%" />
+            </div>
+            <p className="text-xs text-theme-secondary mt-1 font-light leading-snug">
+              Continuous uptime across live streaming, vector RAG &amp; APIs
+            </p>
+          </HairlineSpotlightCard>
         </motion.div>
       </div>
     </section>

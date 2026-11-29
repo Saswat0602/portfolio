@@ -1,3 +1,5 @@
+import { HoverRollLink } from "@/components/ui/motion";
+
 export function Footer() {
   return (
     <footer className="w-full max-w-full overflow-hidden border-t border-theme-border py-6 sm:py-8 text-xs text-theme-muted">
@@ -6,28 +8,23 @@ export function Footer() {
           © 2026 Saswat Ranjan Mohanty • Bhubaneswar, India
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 font-mono text-[11px] sm:text-xs">
-          <a
+          <HoverRollLink
             href="https://github.com/saswat0602"
+            label="GitHub"
             target="_blank"
-            rel="noopener noreferrer"
             className="hover:text-theme-primary transition-colors py-1"
-          >
-            GitHub
-          </a>
-          <a
+          />
+          <HoverRollLink
             href="https://linkedin.com/in/saswat0602"
+            label="LinkedIn"
             target="_blank"
-            rel="noopener noreferrer"
             className="hover:text-theme-primary transition-colors py-1"
-          >
-            LinkedIn
-          </a>
-          <a
+          />
+          <HoverRollLink
             href="mailto:saswatranjan0602@gmail.com"
+            label="Email"
             className="hover:text-theme-primary transition-colors py-1"
-          >
-            Email
-          </a>
+          />
         </div>
       </div>
     </footer>

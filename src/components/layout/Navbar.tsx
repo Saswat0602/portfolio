@@ -4,15 +4,18 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
-import { Menu, X, ArrowUpRight, FileText } from "lucide-react";
+import { Menu, X, ArrowUpRight, FileText, Terminal } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { GooeyNav } from "./GooeyNav";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
+import { HoverRollText } from "@/components/ui/motion";
+import { DevTerminalModal } from "@/features/playground/components/DevTerminalModal";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       return `/${window.location.hash}`;
@@ -20,6 +23,18 @@ export function Navbar() {
     return "";
   });
   const pathname = usePathname();
+
+  // Global keyboard shortcut to open Developer Terminal (Cmd+K / Ctrl+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setTerminalOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Determine active tab across dynamic routes and homepage sections
   const activeTab = (() => {
@@ -163,62 +178,92 @@ export function Navbar() {
           />
         </nav>
 
-        {/* Right Controls: Theme Toggle + Resume + Socials + CTA */}
-        <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
-          <ThemeToggle />
+        {/* Right Controls: Theme Toggle + Terminal + Resume + Socials + CTA */}
+        <div className="hidden md:flex items-center gap-2 lg:gap-2.5 flex-shrink-0">
+          <ThemeToggle className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
 
+          {/* Developer Terminal & AI Command Runner Button */}
+          <button
+            type="button"
+            onClick={() => setTerminalOpen(true)}
+            className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-sky-400/50 text-xs font-mono font-medium flex items-center gap-1.5 transition-all text-theme-primary cursor-pointer shadow-xs active:scale-95 group"
+            aria-label="Open Developer Terminal & AI Command Runner (Cmd+K)"
+            title="Open Developer Terminal & AI Command Runner (Cmd+K)"
+          >
+            <Terminal size={14} className="text-sky-400 flex-shrink-0 group-hover:rotate-6 transition-transform" />
+            <HoverRollText text="Terminal" />
+            <span className="hidden xl:inline-block text-[10px] text-zinc-500 font-mono px-1 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-theme-border leading-none">
+              ⌘K
+            </span>
+          </button>
+
+          {/* Resume PDF Link with Hover Roll Effect */}
           <a
             href="/saswat_ranjan_mohanty.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-theme-border bg-theme-surface hover:bg-theme-hover hover:border-theme-accent text-theme-secondary hover:text-theme-primary text-xs font-mono font-medium transition-all"
+            className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent text-theme-secondary hover:text-theme-primary text-xs font-mono font-medium flex items-center gap-1.5 transition-all shadow-xs group"
             aria-label="View Resume (PDF)"
           >
-            <FileText size={14} className="text-theme-accent" />
-            <span>Resume</span>
+            <FileText size={14} className="text-theme-accent flex-shrink-0 group-hover:scale-105 transition-transform" />
+            <HoverRollText text="Resume" />
           </a>
 
-          <div className="h-4 w-px bg-theme-border mx-1" />
+          <div className="h-4 w-px bg-theme-border mx-0.5" />
 
+          {/* GitHub Icon Button */}
           <a
             href="https://github.com/Saswat0602"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-9 h-9 rounded-lg border border-theme-border bg-theme-surface hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all shadow-xs group"
             aria-label="GitHub"
           >
-            <GithubIcon size={16} />
+            <GithubIcon size={16} className="group-hover:scale-110 transition-transform" />
           </a>
 
+          {/* LinkedIn Icon Button */}
           <a
             href="https://www.linkedin.com/in/saswat0602"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-9 h-9 rounded-lg border border-theme-border bg-theme-surface hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all shadow-xs group"
             aria-label="LinkedIn"
           >
-            <LinkedinIcon size={16} />
+            <LinkedinIcon size={16} className="group-hover:scale-110 transition-transform" />
           </a>
 
+          {/* Primary CTA */}
           <CoordinateInkButton
             href="/#contact"
             onClick={(e) => handleNavClick(e, "/#contact")}
             label="Let's Connect"
             variant="primary"
             size="sm"
-            rounded="lg"
+            rounded="xl"
             icon={<ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />}
-            className="flex-shrink-0"
+            className="h-9 sm:h-10 flex-shrink-0"
           />
         </div>
 
-        {/* Mobile Right Bar: Theme Toggle + Hamburger Button */}
+        {/* Mobile Right Bar: Theme Toggle + Terminal + Hamburger Button */}
         <div className="md:hidden flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <ThemeToggle />
+          <ThemeToggle className="w-9 h-9 rounded-xl" />
 
           <button
+            type="button"
+            onClick={() => setTerminalOpen(true)}
+            className="w-9 h-9 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover flex items-center justify-center text-sky-400 transition-colors cursor-pointer"
+            aria-label="Open Developer Terminal"
+            title="Open Terminal"
+          >
+            <Terminal size={16} />
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="w-9 h-9 rounded-lg border border-theme-border bg-theme-surface flex items-center justify-center text-theme-primary transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover flex items-center justify-center text-theme-primary transition-colors cursor-pointer"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -237,12 +282,12 @@ export function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden relative z-40 border-b border-theme-border bg-theme-surface/98 backdrop-blur-2xl px-4 sm:px-6 py-5 animate-in slide-in-from-top-3 duration-200 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          {/* Theme Mode in Drawer */}
+          {/* Top Actions in Drawer */}
           <div className="mb-4 pb-4 border-b border-theme-border flex items-center justify-between gap-2.5">
             <span className="text-xs font-mono text-theme-muted uppercase tracking-wider">
               Theme Mode
             </span>
-            <ThemeToggle />
+            <ThemeToggle className="w-9 h-9 rounded-xl" />
           </div>
 
           <div className="flex flex-col gap-1.5 mb-5">
@@ -257,6 +302,22 @@ export function Navbar() {
                 <ArrowUpRight size={14} className="text-theme-muted" />
               </Link>
             ))}
+
+            {/* Developer Terminal Button in Drawer */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setTerminalOpen(true);
+              }}
+              className="px-4 py-3 rounded-xl text-sm font-medium text-sky-400 bg-sky-500/10 border border-sky-500/20 flex items-center justify-between min-h-[44px] touch-manipulation font-mono text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Terminal size={15} />
+                <span>Developer Terminal &amp; AI CLI</span>
+              </span>
+              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20">Open</span>
+            </button>
 
             <a
               href="/saswat_ranjan_mohanty.pdf"
@@ -308,6 +369,12 @@ export function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Global Developer Terminal & AI Command Runner Modal */}
+      <DevTerminalModal
+        isOpen={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+      />
     </header>
   );
 }

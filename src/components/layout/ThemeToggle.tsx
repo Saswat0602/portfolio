@@ -83,7 +83,9 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.92 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
-      className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center cursor-pointer shadow-xs overflow-hidden transition-colors duration-300 group ${
+      className={`relative ${
+        className.includes("w-") ? "" : "w-9 h-9 sm:w-10 sm:h-10"
+      } rounded-xl border flex items-center justify-center cursor-pointer shadow-xs overflow-hidden transition-colors duration-300 group ${
         isDark
           ? "border-sky-500/20 bg-theme-surface/90 hover:border-sky-400/50 hover:bg-theme-hover"
           : "border-amber-500/30 bg-theme-surface/95 hover:border-amber-400/60 hover:bg-amber-50/40 shadow-sm"

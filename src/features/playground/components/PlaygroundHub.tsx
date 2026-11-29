@@ -13,6 +13,10 @@ import {
   Compass,
   Bot,
   Type,
+  Sun,
+  Droplets,
+  Activity,
+  Flame,
 } from "lucide-react";
 import { EngineeringComparisonSandbox } from "./EngineeringComparisonSandbox";
 import { DevTerminalRunner } from "./DevTerminalRunner";
@@ -20,10 +24,18 @@ import { NeuralParticleCanvas } from "./NeuralParticleCanvas";
 import { TiltCardShowcase } from "./TiltCardShowcase";
 import { ElasticTypeSandbox } from "./ElasticTypeSandbox";
 import { CompanionStudio } from "@/features/companion/components/CompanionStudio";
+import { RadianceLabWrapper } from "./labs/RadianceLabWrapper";
+import { SolarMonolithsLabWrapper } from "./labs/SolarMonolithsLabWrapper";
+import { LiquidInkLabWrapper } from "./labs/LiquidInkLabWrapper";
+import { SpringCraftLabWrapper } from "./labs/SpringCraftLabWrapper";
 
 type LabTab =
   | "all"
   | "companion"
+  | "radiance"
+  | "shadows"
+  | "ink"
+  | "springs"
   | "elastic"
   | "scrubber"
   | "terminal"
@@ -33,6 +45,10 @@ type LabTab =
 const VALID_TABS = new Set<LabTab>([
   "all",
   "companion",
+  "radiance",
+  "shadows",
+  "ink",
+  "springs",
   "elastic",
   "scrubber",
   "terminal",
@@ -48,8 +64,12 @@ export function PlaygroundHub() {
   const activeTab = selectedTab ?? initialTab;
 
   const tabs: Array<{ id: LabTab; label: string; icon: React.ElementType; badge: string }> = [
-    { id: "all", label: "All Styles (6)", icon: Sparkles, badge: "Full Suite" },
+    { id: "all", label: "All Studios (10)", icon: Sparkles, badge: "Full Suite" },
     { id: "companion", label: "MOCHI-04 Companion", icon: Bot, badge: "60fps Physics" },
+    { id: "radiance", label: "2D Radiance WebGL", icon: Flame, badge: "GPU Raymarch" },
+    { id: "shadows", label: "Solar Monoliths", icon: Sun, badge: "Convex Hull" },
+    { id: "ink", label: "Liquid Ink Metaballs", icon: Droplets, badge: "Fluid Cohesion" },
+    { id: "springs", label: "SpringCraft RK4 Lab", icon: Activity, badge: "Tactile Audio" },
     { id: "elastic", label: "Elastic Type Wall", icon: Type, badge: "Spring Ripple" },
     { id: "scrubber", label: "Before / After Scrubber", icon: Split, badge: "UX & Engineering" },
     { id: "terminal", label: "Dev Zsh Terminal", icon: Terminal, badge: "Interactive CLI" },
@@ -160,6 +180,90 @@ export function PlaygroundHub() {
           </div>
 
           <ElasticTypeSandbox />
+        </section>
+      )}
+
+      {/* Module 0.6: 2D Radiance WebGL Illumination Chamber */}
+      {(activeTab === "all" || activeTab === "radiance") && (
+        <section id="radiance" className="flex flex-col gap-4 pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme-border/60 pb-3">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-blue-500 font-semibold block mb-0.5">
+                WebGL Shader Engine • 2D Global Illumination
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold font-sans text-theme-primary">
+                2D Radiance Light Pillars &amp; Gateways
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-theme-muted">
+              GPU fragment shader raymarching with RK4 spring light gliding &amp; secondary accents
+            </span>
+          </div>
+
+          <RadianceLabWrapper />
+        </section>
+      )}
+
+      {/* Module 0.7: Solar Monoliths Architectural Cast Shadows */}
+      {(activeTab === "all" || activeTab === "shadows") && (
+        <section id="shadows" className="flex flex-col gap-4 pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme-border/60 pb-3">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-amber-500 font-semibold block mb-0.5">
+                Architectural Simulation • Real-Time Convex Hull Shadows
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold font-sans text-theme-primary">
+                Solar Monoliths Sun &amp; Shadow Projection
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-theme-muted">
+              Dynamic sun coordinates, azimuth &amp; altitude telemetry with cast shadow geometry
+            </span>
+          </div>
+
+          <SolarMonolithsLabWrapper />
+        </section>
+      )}
+
+      {/* Module 0.8: Liquid Ink Metaballs Canvas */}
+      {(activeTab === "all" || activeTab === "ink") && (
+        <section id="ink" className="flex flex-col gap-4 pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme-border/60 pb-3">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-rose-500 font-semibold block mb-0.5">
+                Fluid Mechanics • Sumi-e Ink Droplet Simulation
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold font-sans text-theme-primary">
+                Liquid Ink Cohesion &amp; Division
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-theme-muted">
+              Dynamic surface tension metaballs with pointer attraction/repulsion and click shockwaves
+            </span>
+          </div>
+
+          <LiquidInkLabWrapper />
+        </section>
+      )}
+
+      {/* Module 0.9: SpringCraft RK4 Physics & Audio Tuner */}
+      {(activeTab === "all" || activeTab === "springs") && (
+        <section id="springs" className="flex flex-col gap-4 pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme-border/60 pb-3">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-500 font-semibold block mb-0.5">
+                Motion Mechanics • RK4 Numerical Integration
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold font-sans text-theme-primary">
+                SpringCraft Interaction Studio
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-theme-muted">
+              Tactile Web Audio synthesized tick clicks, response curves &amp; spring-coupled cards
+            </span>
+          </div>
+
+          <SpringCraftLabWrapper />
         </section>
       )}
 
