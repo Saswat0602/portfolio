@@ -11,6 +11,7 @@ interface BeforeAfterScrubberProps {
   initialPosition?: number;
   className?: string;
   showControls?: boolean;
+  compact?: boolean;
 }
 
 export function BeforeAfterScrubber({
@@ -21,6 +22,7 @@ export function BeforeAfterScrubber({
   initialPosition = 50,
   className = "",
   showControls = true,
+  compact = false,
 }: BeforeAfterScrubberProps) {
   const [sliderPosition, setSliderPosition] = useState<number>(initialPosition);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -93,42 +95,45 @@ export function BeforeAfterScrubber({
               <button
                 type="button"
                 onClick={() => setSliderPosition(80)}
-                className={`px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
                   sliderPosition >= 75
                     ? "bg-theme-accent text-white dark:text-zinc-950 font-bold"
                     : "text-theme-secondary hover:text-theme-primary"
                 }`}
               >
-                Before (80%)
+                <span className="sm:hidden">Before</span>
+                <span className="hidden sm:inline">Before (80%)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSliderPosition(50)}
-                className={`px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
                   Math.abs(sliderPosition - 50) < 5
                     ? "bg-theme-accent text-white dark:text-zinc-950 font-bold"
                     : "text-theme-secondary hover:text-theme-primary"
                 }`}
               >
-                50 / 50 Split
+                <span className="sm:hidden">50/50</span>
+                <span className="hidden sm:inline">50 / 50 Split</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSliderPosition(20)}
-                className={`px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded text-[11px] cursor-pointer transition-colors ${
                   sliderPosition <= 25
                     ? "bg-theme-accent text-white dark:text-zinc-950 font-bold"
                     : "text-theme-secondary hover:text-theme-primary"
                 }`}
               >
-                After (80%)
+                <span className="sm:hidden">After</span>
+                <span className="hidden sm:inline">After (80%)</span>
               </button>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-theme-muted font-mono">
-            <span>Drag slider to scrub</span>
-            <span className="px-1.5 py-0.5 rounded border border-theme-border bg-theme-surface-elevated font-semibold text-theme-primary">
+            <span className="hidden sm:inline">Drag slider to scrub</span>
+            <span className="px-1.5 py-0.5 rounded border border-theme-border bg-theme-surface-elevated font-semibold text-theme-primary tabular-nums">
               {Math.round(sliderPosition)}%
             </span>
           </div>
@@ -139,15 +144,19 @@ export function BeforeAfterScrubber({
       <div
         ref={containerRef}
         onPointerDown={handlePointerDown}
-        className="relative w-full rounded-2xl border border-theme-border bg-zinc-950 text-white overflow-hidden shadow-2xl select-none cursor-ew-resize group"
+        className="relative w-full rounded-xl sm:rounded-2xl border border-theme-border bg-theme-surface text-theme-primary overflow-hidden shadow-lg select-none cursor-ew-resize group"
         style={{ touchAction: "none" }}
       >
         {/* Layer 1 (Underneath): AFTER CONTENT */}
-        <div className="relative w-full h-full min-h-[380px] sm:min-h-[420px] p-4 sm:p-6 md:p-8 bg-zinc-950 text-white">
+        <div
+          className={`relative w-full h-full ${
+            compact ? "min-h-[215px] p-3.5 sm:p-5" : "min-h-[380px] sm:min-h-[420px] p-4 sm:p-6 md:p-8"
+          } bg-theme-surface text-theme-primary`}
+        >
           {/* After Badge (Top Right) */}
-          <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-10 pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono text-[11px] sm:text-xs font-semibold backdrop-blur-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="absolute top-3 sm:top-5 right-3 sm:right-5 z-10 pointer-events-none">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-theme-accent/30 bg-theme-accent-subtle text-theme-accent font-mono text-[10px] sm:text-xs font-semibold backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-theme-accent animate-pulse flex-shrink-0" />
               <span>{afterBadge}</span>
             </span>
           </div>
@@ -157,14 +166,16 @@ export function BeforeAfterScrubber({
 
         {/* Layer 2 (Clipped Overlay): BEFORE CONTENT */}
         <div
-          className="absolute inset-0 w-full h-full min-h-[380px] sm:min-h-[420px] p-4 sm:p-6 md:p-8 bg-zinc-950/98 text-white overflow-hidden"
+          className={`absolute inset-0 w-full h-full ${
+            compact ? "min-h-[215px] p-3.5 sm:p-5" : "min-h-[380px] sm:min-h-[420px] p-4 sm:p-6 md:p-8"
+          } bg-theme-base text-theme-primary overflow-hidden`}
           style={{
             clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
           }}
         >
           {/* Before Badge (Top Left) */}
-          <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-10 pointer-events-none">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-zinc-700/80 bg-zinc-900/90 text-zinc-300 font-mono text-[11px] sm:text-xs font-medium backdrop-blur-md">
+          <div className="absolute top-3 sm:top-5 left-3 sm:left-5 z-10 pointer-events-none">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-theme-border bg-theme-surface-elevated/90 text-theme-secondary font-mono text-[10px] sm:text-xs font-medium backdrop-blur-md">
               <span>{beforeBadge}</span>
             </span>
           </div>
@@ -180,8 +191,8 @@ export function BeforeAfterScrubber({
             transform: "translateX(-50%)",
           }}
         >
-          {/* 1.5px Razor Hairline Line with subtle glow */}
-          <div className="w-[1.5px] h-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
+          {/* 1.5px Razor Hairline Line with subtle accent glow */}
+          <div className="w-[1.5px] h-full bg-theme-accent shadow-[0_0_8px_var(--color-accent-glow)]" />
 
           {/* Centered Circular Handle Pill */}
           <div
@@ -192,11 +203,11 @@ export function BeforeAfterScrubber({
             aria-label="Comparison Scrubber"
             tabIndex={0}
             onKeyDown={handleKeyDown}
-            className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-[0.75px] w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-white/60 bg-zinc-900 text-white shadow-2xl flex items-center justify-center cursor-ew-resize transition-transform pointer-events-auto select-none ${
-              isDragging ? "scale-115 ring-2 ring-theme-accent" : "hover:scale-108"
+            className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-[0.75px] w-7 h-7 sm:w-9 sm:h-9 rounded-full border border-theme-accent bg-theme-surface text-theme-accent shadow-lg flex items-center justify-center cursor-ew-resize transition-transform pointer-events-auto select-none ${
+              isDragging ? "scale-115 ring-2 ring-theme-accent/40" : "hover:scale-108"
             }`}
           >
-            <GripVertical size={15} className="text-zinc-200" />
+            <GripVertical size={14} />
           </div>
         </div>
       </div>

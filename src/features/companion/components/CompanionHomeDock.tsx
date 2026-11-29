@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch, type SetStateAction } from "react";
 import Link from "next/link";
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   ACCESSORIES,
   CHARACTER_STYLES,
@@ -149,9 +149,7 @@ export function CompanionHomeDock({
             backdropFilter: "blur(16px)",
           }}
         >
-          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: styleMeta.accent }} />
           <span>Play with MOCHI</span>
-          <Sparkles size={13} style={{ color: styleMeta.accent }} />
         </button>
       </div>
     );
@@ -178,17 +176,16 @@ export function CompanionHomeDock({
 
       {openDrawer && (
         <div
-          className="mochi-pop w-fit max-w-[94vw] rounded-2xl px-3.5 py-2.5"
+          className="mochi-pop w-fit max-w-[94vw] rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-2xl"
           style={{
             backgroundColor: ui.glass,
-            border: `1px solid ${ui.borderStrong}`,
-            boxShadow: ui.shadow,
-            backdropFilter: "blur(16px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            boxShadow: "0 16px 40px -12px rgba(0,0,0,0.5)",
           }}
         >
           {openDrawer === "styles" && (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
                 {CHARACTER_STYLES.map((st) => {
                   const active = charStyle === st.id;
                   return (
@@ -196,11 +193,10 @@ export function CompanionHomeDock({
                       key={st.id}
                       type="button"
                       onClick={() => onSelectStyle(st.id)}
-                      className="m4-focus whitespace-nowrap rounded-full px-3 py-1 font-mono text-[10.5px] cursor-pointer transition-transform active:scale-95"
+                      className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[11px] cursor-pointer transition-all active:scale-95 border-0"
                       style={{
-                        backgroundColor: active ? `${st.accent}26` : ui.recessed,
+                        backgroundColor: active ? `${st.accent}24` : "rgba(255, 255, 255, 0.04)",
                         color: active ? st.accent : ui.ink,
-                        border: active ? `1px solid ${st.accent}` : `1px solid ${ui.border}`,
                         fontWeight: active ? 600 : 400,
                       }}
                     >
@@ -210,7 +206,7 @@ export function CompanionHomeDock({
                 })}
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
                 {ACCESSORIES.map((acc) => {
                   const active = accessory === acc.id;
                   return (
@@ -218,11 +214,11 @@ export function CompanionHomeDock({
                       key={acc.id}
                       type="button"
                       onClick={() => onSelectAccessory(acc.id)}
-                      className="m4-focus whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer transition-transform active:scale-95"
+                      className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all active:scale-95 border-0"
                       style={{
-                        backgroundColor: active ? styleMeta.accent : ui.recessed,
+                        backgroundColor: active ? styleMeta.accent : "rgba(255, 255, 255, 0.04)",
                         color: active ? "#FFFFFF" : ui.ink,
-                        border: active ? `1px solid ${styleMeta.accent}` : `1px solid ${ui.border}`,
+                        fontWeight: active ? 600 : 400,
                       }}
                     >
                       {acc.label}
@@ -234,7 +230,7 @@ export function CompanionHomeDock({
           )}
 
           {openDrawer === "modes" && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
               {PLAY_MODES.map((pm) => {
                 const active = playMode === pm.id;
                 return (
@@ -243,11 +239,10 @@ export function CompanionHomeDock({
                     type="button"
                     title={pm.hint}
                     onClick={() => onSelectPlayMode(pm.id)}
-                    className="m4-focus whitespace-nowrap rounded-full px-3 py-1 font-mono text-[10.5px] cursor-pointer transition-transform active:scale-95"
+                    className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[11px] cursor-pointer transition-all active:scale-95 border-0"
                     style={{
-                      backgroundColor: active ? styleMeta.accent : ui.recessed,
+                      backgroundColor: active ? styleMeta.accent : "rgba(255, 255, 255, 0.04)",
                       color: active ? "#FFFFFF" : ui.ink,
-                      border: active ? `1px solid ${styleMeta.accent}` : `1px solid ${ui.border}`,
                       fontWeight: active ? 600 : 400,
                     }}
                   >
@@ -259,7 +254,7 @@ export function CompanionHomeDock({
           )}
 
           {openDrawer === "moods" && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
               {MOODS.map((m) => {
                 const active = mood === m.id;
                 return (
@@ -267,11 +262,10 @@ export function CompanionHomeDock({
                     key={m.id}
                     type="button"
                     onClick={() => onSelectMood(m.id)}
-                    className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer transition-transform active:scale-95"
+                    className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all active:scale-95 border-0"
                     style={{
-                      backgroundColor: active ? styleMeta.accent : ui.recessed,
+                      backgroundColor: active ? styleMeta.accent : "rgba(255, 255, 255, 0.04)",
                       color: active ? "#FFFFFF" : ui.ink,
-                      border: active ? `1px solid ${styleMeta.accent}` : `1px solid ${ui.border}`,
                       fontWeight: active ? 600 : 400,
                     }}
                   >
@@ -286,8 +280,8 @@ export function CompanionHomeDock({
                   const rnd = others[Math.floor(Math.random() * others.length)];
                   onSelectMood(rnd.id);
                 }}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold cursor-pointer"
-                style={{ backgroundColor: ui.ink, color: ui.bg }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-semibold cursor-pointer border-0"
+                style={{ backgroundColor: `${styleMeta.accent}24`, color: styleMeta.accent }}
               >
                 Random 🎲
               </button>
@@ -295,24 +289,23 @@ export function CompanionHomeDock({
           )}
 
           {openDrawer === "toys" && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
               {SNACKS.map((sn) => (
                 <button
                   key={sn.id}
                   type="button"
                   onClick={() => onThrowSnack(sn.id)}
-                  className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer transition-transform active:scale-95"
+                  className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all active:scale-95 border-0 hover:bg-white/10"
                   style={{
-                    backgroundColor: ui.recessed,
+                    backgroundColor: "rgba(255, 255, 255, 0.04)",
                     color: ui.ink,
-                    border: `1px solid ${ui.border}`,
                   }}
                 >
                   {sn.emoji} {sn.label}
                 </button>
               ))}
 
-              <span className="h-4 w-px shrink-0" style={{ backgroundColor: ui.borderStrong }} />
+              <span className="h-4 w-px shrink-0 mx-0.5 bg-white/10" />
 
               <button
                 type="button"
@@ -326,12 +319,9 @@ export function CompanionHomeDock({
                     return next;
                   });
                 }}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium cursor-pointer"
-                style={{
-                  backgroundColor: portalTool ? "#06B6D4" : ui.recessed,
-                  color: portalTool ? "#FFFFFF" : ui.ink,
-                  border: portalTool ? "1px solid #06B6D4" : `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-medium cursor-pointer transition-all border-0 ${
+                  portalTool ? "bg-cyan-500 text-white font-semibold" : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🌀 Portal Gun
               </button>
@@ -345,12 +335,9 @@ export function CompanionHomeDock({
                     return next;
                   });
                 }}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium cursor-pointer"
-                style={{
-                  backgroundColor: trampolineOn ? "#E03E2D" : ui.recessed,
-                  color: trampolineOn ? "#FFFFFF" : ui.ink,
-                  border: trampolineOn ? "1px solid #E03E2D" : `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-medium cursor-pointer transition-all border-0 ${
+                  trampolineOn ? "bg-amber-500 text-black font-semibold" : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🏀 Trampoline
               </button>
@@ -367,12 +354,9 @@ export function CompanionHomeDock({
                     return next;
                   });
                 }}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium cursor-pointer"
-                style={{
-                  backgroundColor: featherTool ? "#EC4899" : ui.recessed,
-                  color: featherTool ? "#FFFFFF" : ui.ink,
-                  border: featherTool ? "1px solid #EC4899" : `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-medium cursor-pointer transition-all border-0 ${
+                  featherTool ? "bg-pink-500 text-white font-semibold" : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🪶 Feather
               </button>
@@ -380,8 +364,7 @@ export function CompanionHomeDock({
               <button
                 type="button"
                 onClick={onMiniClones}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 👯 3x Clones
               </button>
@@ -389,8 +372,7 @@ export function CompanionHomeDock({
               <button
                 type="button"
                 onClick={onSneeze}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 🤧 Sneeze
               </button>
@@ -398,23 +380,17 @@ export function CompanionHomeDock({
               <button
                 type="button"
                 onClick={onToggleFocus}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium cursor-pointer"
-                style={{
-                  backgroundColor: focusActive ? "#10B981" : ui.recessed,
-                  color: focusActive ? "#FFFFFF" : ui.ink,
-                  border: focusActive ? "1px solid #10B981" : `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-medium cursor-pointer transition-all border-0 ${
+                  focusActive ? "bg-emerald-500 text-white font-semibold" : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🍅 Focus 25m
               </button>
 
-              {/* Voice/Beat mic beta paused for now */}
-
               <button
                 type="button"
                 onClick={onShakeStage}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 🌋 Shake
               </button>
@@ -422,8 +398,7 @@ export function CompanionHomeDock({
               <button
                 type="button"
                 onClick={onPhotoBooth}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold cursor-pointer"
-                style={{ backgroundColor: ui.ink, color: ui.bg }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-semibold cursor-pointer border-0 bg-white/10 text-white hover:bg-white/20"
               >
                 📸 Photo
               </button>
@@ -431,84 +406,75 @@ export function CompanionHomeDock({
           )}
 
           {openDrawer === "pranks" && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
               <button
                 type="button"
                 onClick={onChaosPrank}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold cursor-pointer"
-                style={{ backgroundColor: "#E03E2D", color: "#FFFFFF" }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-semibold cursor-pointer transition-all border-0 bg-red-500/15 text-red-300 hover:bg-red-500/25"
               >
                 🎲 Random Chaos
               </button>
               <button
                 type="button"
                 onClick={onFridayDeploy}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold cursor-pointer"
-                style={{ backgroundColor: "#F59E0B", color: "#111827" }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] font-semibold cursor-pointer transition-all border-0 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
               >
                 🚨 Friday Deploy
               </button>
               <button
                 type="button"
                 onClick={onFakeCrash}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold cursor-pointer"
-                style={{ backgroundColor: "#1D4ED8", color: "#FFFFFF" }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
-                💙 Fake BSOD
+                💀 BSOD Crash
               </button>
               <button
                 type="button"
                 onClick={onDevJoke}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 🤣 Dev Joke
               </button>
               <button
                 type="button"
                 onClick={onStickyPrank}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 📌 Sticky Note
               </button>
               <button
                 type="button"
                 onClick={onDiscoRave}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 🪩 Disco Rave
               </button>
               <button
                 type="button"
                 onClick={onGravityFlip}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{
-                  backgroundColor: gravityFlipped ? "#F59E0B" : ui.recessed,
-                  color: gravityFlipped ? "#161618" : ui.ink,
-                  border: `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 ${
+                  gravityFlipped
+                    ? "bg-amber-500 text-black font-semibold shadow-xs"
+                    : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🙃 Gravity Flip
               </button>
               <button
                 type="button"
                 onClick={onCloneDuel}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{
-                  backgroundColor: cloneDuelActive ? styleMeta.accent : ui.recessed,
-                  color: cloneDuelActive ? "#FFFFFF" : ui.ink,
-                  border: `1px solid ${ui.border}`,
-                }}
+                className={`m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 ${
+                  cloneDuelActive
+                    ? "bg-sky-500 text-white font-semibold shadow-xs"
+                    : "bg-white/[0.04] text-slate-200 hover:bg-white/10"
+                }`}
               >
                 🤺 Clone Duel
               </button>
               <button
                 type="button"
                 onClick={onBackflip}
-                className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] cursor-pointer"
-                style={{ backgroundColor: ui.recessed, color: ui.ink, border: `1px solid ${ui.border}` }}
+                className="m4-focus whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-[10.5px] cursor-pointer transition-all border-0 bg-white/[0.04] text-slate-200 hover:bg-white/10"
               >
                 🌀 Backflip
               </button>
@@ -519,17 +485,16 @@ export function CompanionHomeDock({
 
       {/* Single-Row Bottom-Center Interactive Dock */}
       <div
-        className="flex flex-nowrap items-center gap-1 rounded-full px-2.5 py-1.5 max-w-full overflow-x-auto no-scrollbar"
+        className="flex flex-nowrap items-center gap-1 rounded-full px-2 py-1 max-w-full overflow-x-auto no-scrollbar shadow-2xl backdrop-blur-2xl"
         style={{
           backgroundColor: ui.glass,
-          border: `1px solid ${ui.borderStrong}`,
-          boxShadow: ui.shadow,
-          backdropFilter: "blur(16px)",
+          border: "1px solid rgba(255, 255, 255, 0.08)",
+          boxShadow: "0 12px 32px -8px rgba(0,0,0,0.45)",
         }}
       >
-        <span className="hidden xl:inline-flex items-center gap-1.5 pl-1 pr-1 font-mono text-[10px] font-semibold tracking-[0.06em] shrink-0">
-          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: styleMeta.accent }} />
-          <span>{styleMeta.label.toUpperCase()}</span>
+        <span className="hidden xl:inline-flex items-center gap-1.5 pl-2 pr-1 font-mono text-[10px] font-semibold tracking-[0.06em] shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: styleMeta.accent }} />
+          <span className="text-slate-300">{styleMeta.label.toUpperCase()}</span>
         </span>
 
         {(
@@ -547,11 +512,13 @@ export function CompanionHomeDock({
               key={tab.id}
               type="button"
               onClick={() => toggleDrawer(tab.id)}
-              className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium cursor-pointer transition-colors shrink-0"
+              className={`m4-focus whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] cursor-pointer transition-all shrink-0 border-0 ${
+                active
+                  ? "text-white font-semibold shadow-xs"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] font-medium"
+              }`}
               style={{
-                backgroundColor: active ? styleMeta.accent : ui.recessed,
-                color: active ? "#FFFFFF" : ui.ink,
-                border: active ? `1px solid ${styleMeta.accent}` : `1px solid ${ui.border}`,
+                backgroundColor: active ? styleMeta.accent : "transparent",
               }}
             >
               {tab.label}
@@ -559,15 +526,14 @@ export function CompanionHomeDock({
           );
         })}
 
-        <span className="h-4 w-px shrink-0 hidden md:inline-block" style={{ backgroundColor: ui.borderStrong }} />
+        <span className="h-3.5 w-px shrink-0 hidden md:inline-block mx-0.5 bg-white/10" />
 
-        <div className="hidden md:flex items-center gap-1 shrink-0">
+        <div className="hidden md:flex items-center gap-0.5 shrink-0">
           <button
             type="button"
             title="Throw Cold Pizza"
             onClick={() => onThrowSnack("pizza")}
-            className="m4-focus rounded-full w-6.5 h-6.5 flex items-center justify-center text-xs cursor-pointer transition-transform active:scale-90"
-            style={{ backgroundColor: ui.recessed, border: `1px solid ${ui.border}` }}
+            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
           >
             🍕
           </button>
@@ -575,8 +541,7 @@ export function CompanionHomeDock({
             type="button"
             title="Backflip"
             onClick={onBackflip}
-            className="m4-focus rounded-full w-6.5 h-6.5 flex items-center justify-center text-xs cursor-pointer transition-transform active:scale-90"
-            style={{ backgroundColor: ui.recessed, border: `1px solid ${ui.border}` }}
+            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
           >
             🌀
           </button>
@@ -584,8 +549,7 @@ export function CompanionHomeDock({
             type="button"
             title="Friday Deploy Panic"
             onClick={onFridayDeploy}
-            className="m4-focus rounded-full w-6.5 h-6.5 flex items-center justify-center text-xs cursor-pointer transition-transform active:scale-90"
-            style={{ backgroundColor: "#F59E0B22", border: "1px solid #F59E0B55" }}
+            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-amber-500/20 active:scale-90 border-0 bg-amber-500/10 text-amber-300"
           >
             🚨
           </button>
@@ -593,8 +557,7 @@ export function CompanionHomeDock({
             type="button"
             title="Photo Booth"
             onClick={onPhotoBooth}
-            className="m4-focus rounded-full w-6.5 h-6.5 flex items-center justify-center text-xs cursor-pointer transition-transform active:scale-90"
-            style={{ backgroundColor: ui.recessed, border: `1px solid ${ui.border}` }}
+            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
           >
             📸
           </button>
@@ -610,12 +573,9 @@ export function CompanionHomeDock({
             setSoundOn(next);
             if (next) playComedySound("chime", true, 1.1);
           }}
-          className="m4-focus inline-flex items-center justify-center rounded-full w-6.5 h-6.5 cursor-pointer shrink-0"
-          style={{
-            backgroundColor: ui.recessed,
-            color: soundOn ? styleMeta.accent : ui.muted,
-            border: `1px solid ${soundOn ? styleMeta.accent : ui.border}`,
-          }}
+          className={`m4-focus inline-flex items-center justify-center rounded-full w-7 h-7 cursor-pointer shrink-0 transition-colors border-0 ${
+            soundOn ? "bg-sky-500/15 text-sky-400" : "bg-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5"
+          }`}
         >
           <IconSound on={soundOn} />
         </button>
@@ -623,19 +583,16 @@ export function CompanionHomeDock({
         <button
           type="button"
           onClick={onResetStage}
-          className="m4-focus whitespace-nowrap rounded-full px-2 py-1 font-mono text-[10px] cursor-pointer shrink-0"
-          style={{ backgroundColor: ui.recessed, color: ui.muted, border: `1px solid ${ui.border}` }}
+          className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] cursor-pointer shrink-0 transition-colors border-0 bg-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5"
         >
           Reset
         </button>
 
         <Link
           href="/playground?tab=companion"
-          className="hidden md:inline-block whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium shrink-0 transition-colors"
+          className="hidden md:inline-block whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium shrink-0 transition-colors border-0 bg-transparent hover:bg-white/5"
           style={{
-            backgroundColor: ui.recessed,
             color: styleMeta.accent,
-            border: `1px solid ${ui.border}`,
           }}
         >
           Studio ↗
@@ -652,10 +609,9 @@ export function CompanionHomeDock({
               setDockCollapsed(true);
             }
           }}
-          className="w-6.5 h-6.5 rounded-full flex items-center justify-center cursor-pointer shrink-0"
-          style={{ backgroundColor: ui.recessed, color: ui.muted, border: `1px solid ${ui.border}` }}
+          className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0 transition-colors border-0 bg-transparent text-slate-400 hover:text-white hover:bg-white/10"
         >
-          <X size={12} />
+          <X size={13} />
         </button>
       </div>
     </div>

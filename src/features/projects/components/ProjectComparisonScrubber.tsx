@@ -116,8 +116,8 @@ export function ProjectComparisonScrubber({ project }: ProjectComparisonScrubber
   if (project.slug === "reviewsage-ai" || project.slug === "orbito") {
     return (
       <BeforeAfterScrubber
-        beforeBadge="Before • Raw Conversational Markdown Dump"
-        afterBadge="Zod validated • 1-click actions & State Graph"
+        beforeBadge="Before • Raw LLM Markdown"
+        afterBadge="After • Zod Action Graph"
         initialPosition={48}
         beforeContent={
           <div className="w-full max-w-4xl pt-10 sm:pt-12 font-mono text-xs sm:text-sm text-zinc-300 leading-relaxed">
@@ -171,12 +171,12 @@ export function ProjectComparisonScrubber({ project }: ProjectComparisonScrubber
 
               {/* Action Rows */}
               <div className="flex flex-col gap-2">
-                <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-950/70 flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-zinc-200 block">vector-indexer • unthrottled embeddings</span>
+                <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-950/70 flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-200 block truncate">vector-indexer • unthrottled embeddings</span>
                     <span className="text-[11px] text-zinc-400">Titan Text v2 loop</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-shrink-0">
                     <span className="text-rose-300 font-bold">+$842.00</span>
                     <button
                       type="button"
@@ -192,12 +192,12 @@ export function ProjectComparisonScrubber({ project }: ProjectComparisonScrubber
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-950/70 flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-zinc-200 block">mongo-analytics • unindexed collection</span>
+                <div className="p-3 rounded-lg border border-zinc-800/80 bg-zinc-950/70 flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-200 block truncate">mongo-analytics • unindexed collection</span>
                     <span className="text-[11px] text-zinc-400">Telemetry logs</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-shrink-0">
                     <span className="text-rose-300 font-bold">+$394.50</span>
                     <span className="px-2.5 py-1 rounded text-[11px] bg-zinc-800 text-zinc-300 border border-zinc-700">
                       Apply TTL

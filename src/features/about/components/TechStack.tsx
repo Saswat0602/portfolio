@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { userData } from "@/lib/data";
 import {
   Brain,
@@ -36,10 +37,10 @@ export function TechStack() {
   const ActiveMobileIcon = categoryIcons[activeMobileCategory.id] || Cpu;
 
   return (
-    <section id="skills" className="w-full py-10 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden">
+    <section id="skills" className="w-full py-14 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-5 sm:mb-16">
+        <div className="flex flex-col items-start sm:items-center text-left sm:text-center mb-6 sm:mb-16">
           <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 sm:mb-3 font-medium">
             <Compass size={12} className="flex-shrink-0" />
             <span>Technical Capabilities &amp; Stack</span>
@@ -49,18 +50,18 @@ export function TechStack() {
             Full Stack &amp; Modern AI Engineering
           </h2>
 
-          <p className="hidden sm:block max-w-2xl text-sm md:text-base text-theme-secondary font-light leading-relaxed px-2">
+          <p className="max-w-2xl text-xs sm:text-sm md:text-base text-theme-secondary font-light leading-relaxed sm:px-2">
             Combining 3+ years of full-stack web and mobile engineering with production-grade AI systems, AWS Bedrock integrations, and high-performance vector search pipelines.
           </p>
         </div>
 
-        {/* Mobile Tabbed Domain Explorer (< md) — Frameless editorial tabs + clean inline skill list (Zero boxes) */}
-        <div className="md:hidden flex flex-col gap-4">
-          {/* Clean Underline Domain Selector Tabs */}
+        {/* Mobile Tabbed Domain Explorer (< md) — Frameless editorial tabs + clean structured rows (Zero boxes) */}
+        <div className="md:hidden flex flex-col gap-5">
+          {/* Clean Full-Width Underline Domain Selector Tabs */}
           <div
             role="tablist"
             aria-label="Skill categories"
-            className="flex items-center gap-4 overflow-x-auto border-b border-theme-border scrollbar-none"
+            className="grid grid-cols-4 border-b border-theme-border"
           >
             {categories.map((cat) => {
               const isSelected = cat.id === activeMobileCategory.id;
@@ -71,7 +72,7 @@ export function TechStack() {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveCategoryId(cat.id)}
-                  className={`pb-2.5 text-xs font-mono whitespace-nowrap flex-shrink-0 min-h-[40px] border-b-2 transition-colors cursor-pointer ${
+                  className={`pb-2.5 px-1 text-[11px] font-mono text-center whitespace-nowrap min-h-[42px] border-b-2 transition-colors cursor-pointer ${
                     isSelected
                       ? "border-theme-accent text-theme-primary font-semibold"
                       : "border-transparent text-theme-muted hover:text-theme-primary"
@@ -83,27 +84,58 @@ export function TechStack() {
             })}
           </div>
 
-          {/* Open Typography Domain Content (Zero Card Box, Zero Pill Boxes) */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <ActiveMobileIcon size={15} className="text-theme-accent flex-shrink-0" />
-              <h3 className="text-sm font-bold font-sans text-theme-primary tracking-tight">
-                {activeMobileCategory.title}
-              </h3>
-            </div>
-
-            <div className="flex flex-wrap gap-x-4 gap-y-2.5 pl-0.5">
-              {activeMobileCategory.skills.map((skill) => (
-                <span
-                  key={skill.name}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-theme-secondary"
-                >
-                  <CheckCircle2 size={11} className="text-theme-accent flex-shrink-0" />
-                  <span className="text-theme-primary font-medium">{skill.name}</span>
+          {/* Animated Open-Typography Domain Content (Zero Card Box) */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeMobileCategory.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="flex flex-col gap-3.5"
+            >
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-theme-accent font-medium">
+                  {activeMobileCategory.subtitle}
                 </span>
-              ))}
-            </div>
-          </div>
+                <div className="flex items-center gap-2">
+                  <ActiveMobileIcon size={16} className="text-theme-accent flex-shrink-0" />
+                  <h3 className="text-base font-bold font-sans text-theme-primary tracking-tight">
+                    {activeMobileCategory.title}
+                  </h3>
+                </div>
+                <p className="text-xs text-theme-secondary font-light leading-relaxed mt-0.5">
+                  {activeMobileCategory.description}
+                </p>
+              </div>
+
+              <div className="divide-y divide-theme-border/45 border-t border-b border-theme-border/45">
+                {activeMobileCategory.skills.map((skill, idx) => (
+                  <div
+                    key={skill.name}
+                    className="py-2.5 flex items-start justify-between gap-3"
+                  >
+                    <div className="flex items-start gap-2 min-w-0">
+                      <CheckCircle2 size={13} className="text-theme-accent flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-mono font-semibold text-theme-primary block">
+                          {skill.name}
+                        </span>
+                        {skill.highlight && (
+                          <span className="text-[11px] font-mono text-theme-muted block mt-0.5 leading-snug">
+                            {skill.highlight}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-theme-muted/60 tabular-nums flex-shrink-0 pt-0.5">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Desktop Capability Cards Grid with Sibling Dim Focus & 60fps Spotlight (md+) */}

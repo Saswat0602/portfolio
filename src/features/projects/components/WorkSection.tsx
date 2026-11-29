@@ -9,6 +9,7 @@ import { ExternalLink, ArrowRight, Sparkles, Layers, Compass, Package, ChevronDo
 import { userData } from "@/lib/data";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { GitHubRepoBadge } from "./GitHubRepoBadge";
+import { CodebaseLanguageStrip } from "./CodebaseLanguageStrip";
 import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { SpecSheetFlipCard, HoverRollText } from "@/components/ui/motion";
@@ -22,7 +23,9 @@ export function WorkSection() {
   const trackRef = useRef<HTMLDivElement>(null);
   const { notifyHover } = useCompanionReaction();
   const projects = userData.Projects.slice(0, 5);
-  const [expandedMobileSlug, setExpandedMobileSlug] = useState<string>("");
+  const [expandedMobileSlug, setExpandedMobileSlug] = useState<string>(
+    projects[0]?.slug || ""
+  );
 
   useEffect(() => {
     if (typeof window === "undefined" || !sectionRef.current || !trackRef.current) return;
@@ -65,7 +68,7 @@ export function WorkSection() {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative w-full border-t border-theme-border bg-theme-base text-theme-primary transition-colors duration-300 overflow-hidden py-10 md:py-0 md:h-screen md:flex md:flex-col md:justify-center"
+      className="relative w-full border-t border-theme-border bg-theme-base text-theme-primary transition-colors duration-300 overflow-hidden py-14 md:py-0 md:h-screen md:flex md:flex-col md:justify-center"
     >
       <div className="w-full">
         {/* Section Header */}
@@ -99,8 +102,8 @@ export function WorkSection() {
           </div>
         </div>
 
-        {/* Mobile View (< md): Frameless SpringCraft Clipped Kinetic Index (Zero boxes, image-free) */}
-        <div className="md:hidden px-4 sm:px-6 flex flex-col gap-3">
+        {/* Mobile View (< md): Frameless SpringCraft Kinetic Index + AI Scrubber + Codebase Languages */}
+        <div className="md:hidden px-4 sm:px-6 flex flex-col gap-6">
           <div className="border-t border-b border-theme-border/60 divide-y divide-theme-border/50">
             {projects.map((project, index) => {
               const slug = project.slug || project.project_name;
@@ -211,6 +214,9 @@ export function WorkSection() {
             <span>Browse All Projects ({userData.Projects.length})</span>
             <ArrowRight size={13} />
           </Link>
+
+          {/* Live Codebase Language Distribution near Projects */}
+          <CodebaseLanguageStrip />
         </div>
 
         {/* Desktop Horizontal Card Reel (Pinned translation on md+, hidden on mobile) */}

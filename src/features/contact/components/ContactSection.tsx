@@ -186,7 +186,7 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
           </span>
           <a
             href={mailtoUrl}
-            className="text-xl xs:text-2xl sm:text-4xl md:text-5xl font-mono font-bold text-theme-primary hover:text-theme-accent transition-colors tracking-tight flex items-center gap-2 sm:gap-3 group break-all"
+            className="text-[clamp(1rem,4.6vw,1.35rem)] sm:text-4xl md:text-5xl font-mono font-bold text-theme-primary hover:text-theme-accent transition-colors tracking-tight flex items-center gap-2 sm:gap-3 group whitespace-nowrap"
             title="Click to draft an email"
           >
             <span>{userData.about.email}</span>

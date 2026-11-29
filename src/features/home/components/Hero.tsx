@@ -72,9 +72,9 @@ export function Hero() {
           className="inline-flex flex-wrap items-center justify-start sm:justify-center gap-2 mb-4 sm:mb-7 max-w-full"
         >
           {/* Mobile crisp badge line with live status dot */}
-          <div className="sm:hidden inline-flex items-center gap-2 px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary">
+          <div className="sm:hidden inline-flex items-center gap-2 px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary max-w-[calc(100%-5.25rem)] truncate">
             <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
-            <span>SDE 1 at NetTantra Technologies</span>
+            <span className="truncate">SDE 1 @ NetTantra</span>
           </div>
 
           {/* Desktop open typographic eyebrow */}
