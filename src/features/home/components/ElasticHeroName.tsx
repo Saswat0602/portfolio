@@ -22,7 +22,8 @@ export interface ElasticHeroNameProps {
   onRippleClick?: () => void;
 }
 
-const LINES = ["SASWAT RANJAN", "MOHANTY"] as const;
+const DESKTOP_LINES: readonly string[] = ["SASWAT RANJAN", "MOHANTY"];
+const MOBILE_LINES: readonly string[] = ["SASWAT", "RANJAN", "MOHANTY"];
 
 export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
   const { theme } = useTheme();
@@ -32,12 +33,13 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
   const simRef = useRef({
     w: 0,
     h: 0,
+    lines: DESKTOP_LINES,
     rowOffsets: [0, 0],
     rowVels: [0, 0],
-    charScales: LINES.map((line) => new Array<number>(line.length).fill(1)),
-    charVels: LINES.map((line) => new Array<number>(line.length).fill(0)),
+    charScales: DESKTOP_LINES.map((line) => new Array<number>(line.length).fill(1)),
+    charVels: DESKTOP_LINES.map((line) => new Array<number>(line.length).fill(0)),
     pointer: { x: 0, y: 0, active: false },
-    shocks: [{ r: 0, c: 6, age: 0 }] as ShockWave[],
+    shocks: [{ r: 0, c: 3, age: 0 }] as ShockWave[],
     glyphMetrics: {} as Record<string, GlyphMetric>,
   });
 
@@ -133,8 +135,19 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.parentElement?.clientWidth || 720;
       const h = canvas.parentElement?.clientHeight || 190;
-      simRef.current.w = w;
-      simRef.current.h = h;
+      const targetLines = w < 540 ? MOBILE_LINES : DESKTOP_LINES;
+      const sim = simRef.current;
+
+      if (sim.lines.length !== targetLines.length) {
+        sim.lines = targetLines;
+        sim.rowOffsets = new Array<number>(targetLines.length).fill(0);
+        sim.rowVels = new Array<number>(targetLines.length).fill(0);
+        sim.charScales = targetLines.map((line) => new Array<number>(line.length).fill(1));
+        sim.charVels = targetLines.map((line) => new Array<number>(line.length).fill(0));
+      }
+
+      sim.w = w;
+      sim.h = h;
       canvas.width = Math.max(1, Math.floor(w * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -149,7 +162,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       last = now;
 
       const sim = simRef.current;
-      const { w, h, rowOffsets, rowVels, charScales, charVels, pointer, shocks, glyphMetrics } = sim;
+      const { w, h, lines, rowOffsets, rowVels, charScales, charVels, pointer, shocks, glyphMetrics } = sim;
       if (w <= 0 || h <= 0) return;
 
       for (let i = shocks.length - 1; i >= 0; i--) {
@@ -157,7 +170,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
         if (shocks[i].age > 2.3) shocks.splice(i, 1);
       }
 
-      const nRows = LINES.length;
+      const nRows = lines.length;
       const ptrRowFloat = pointer.active ? (pointer.y / h) * nRows - 0.5 : -99;
       let maxMotion = shocks.length > 0 || pointer.active ? 1 : 0;
 
@@ -183,7 +196,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       const letterGapRef = REF_SIZE * 0.055;
 
       // Compute natural reference widths for each line to preserve authentic typography proportions
-      const lineRefWidths = LINES.map((word) => {
+      const lineRefWidths = lines.map((word) => {
         let sum = 0;
         for (let c = 0; c < word.length; c++) {
           const gm = glyphMetrics[word[c]] || { advance: REF_SIZE * 0.65 };
@@ -194,17 +207,18 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
 
       const maxLineRefW = Math.max(...lineRefWidths, 1);
       const rowHeight = h / nRows;
-      // Fit both lines comfortably with breathing room for elastic pop
-      const baseScale = Math.min((w * 0.92) / maxLineRefW, (rowHeight * 0.72) / REF_SIZE);
+      // Fit all lines comfortably with breathing room for elastic pop
+      const baseScale = Math.min((w * 0.92) / maxLineRefW, (rowHeight * 0.78) / REF_SIZE);
 
       for (let r = 0; r < nRows; r++) {
-        const word = LINES[r];
+        const word = lines[r];
+        const isLastRow = r === nRows - 1;
         const nChars = word.length;
         const cScales = charScales[r];
         const cVels = charVels[r];
         const rowProx = pointer.active ? Math.exp(-Math.pow(r - ptrRowFloat, 2) * 1.6) : 0;
 
-        const rowScale = r === 1 ? baseScale * 1.08 : baseScale * 0.96;
+        const rowScale = isLastRow ? baseScale * 1.08 : baseScale * 0.98;
         const rowCenterY = (r + 0.5) * rowHeight + rowOffsets[r];
 
         // 1. Update elastic spring weights per character (accordion squash & stretch)
@@ -289,18 +303,18 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
             ctx.translate(charCenterX, rowCenterY + liftY);
             ctx.scale(effectiveRowScale * stretchX, effectiveRowScale * stretchY);
 
-            if (r === 1 || isHeroLetter || isHighlighted) {
+            if (isLastRow || isHeroLetter || isHighlighted) {
               ctx.shadowColor = isDark ? "rgba(56, 189, 248, 0.48)" : "rgba(2, 132, 199, 0.3)";
               ctx.shadowBlur = isHeroLetter ? 22 : isHighlighted ? 16 : 10;
             }
 
-            if (isHeroLetter && r === 0) {
+            if (isHeroLetter && !isLastRow) {
               ctx.fillStyle = accentStart;
             } else {
               const localStartX = (startX - charCenterX) / (effectiveRowScale * stretchX);
               const localEndX = (startX + clampedLineW - charCenterX) / (effectiveRowScale * stretchX);
               const grad = ctx.createLinearGradient(localStartX, -gm.ascent * 0.5, localEndX, gm.ascent * 0.5);
-              if (r === 0) {
+              if (!isLastRow) {
                 grad.addColorStop(0, inkTop);
                 grad.addColorStop(0.55, inkTop);
                 grad.addColorStop(1, inkBottom);
@@ -361,7 +375,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
   }
 
   return (
-    <div className="relative w-full max-w-[920px] mx-auto h-[128px] sm:h-[164px] md:h-[196px] mb-3 sm:mb-4">
+    <div className="relative w-full max-w-[920px] mx-auto h-[176px] xs:h-[196px] sm:h-[164px] md:h-[196px] mb-2 sm:mb-4">
       <h1 className="sr-only">{name}</h1>
       <canvas
         ref={canvasRef}
@@ -380,8 +394,8 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
           const sim = simRef.current;
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-          const r = Math.min(LINES.length - 1, Math.max(0, Math.floor((y / rect.height) * LINES.length)));
-          const c = Math.min(LINES[r].length - 1, Math.max(0, Math.floor((x / rect.width) * LINES[r].length)));
+          const r = Math.min(sim.lines.length - 1, Math.max(0, Math.floor((y / rect.height) * sim.lines.length)));
+          const c = Math.min(sim.lines[r].length - 1, Math.max(0, Math.floor((x / rect.width) * sim.lines[r].length)));
           sim.shocks.push({ r, c, age: 0 });
           wakeRef.current?.();
           onRippleClick?.();
@@ -390,7 +404,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
           simRef.current.pointer.active = false;
           wakeRef.current?.();
         }}
-        className="w-full h-full block touch-none cursor-pointer"
+        className="w-full h-full block touch-pan-y cursor-pointer"
       />
     </div>
   );

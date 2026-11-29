@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { userData } from "@/lib/data";
 import {
   Brain,
@@ -21,29 +22,92 @@ export function TechStack() {
     "cloud-databases": Database,
   };
 
+  const mobileTabLabels: Record<string, string> = {
+    "ai-rag": "AI & RAG",
+    "fullstack-web": "Full Stack",
+    "mobile-realtime": "Mobile",
+    "cloud-databases": "Cloud & DB",
+  };
+
   const categories = userData.about.skill_categories;
+  const [activeCategoryId, setActiveCategoryId] = useState<string>(categories[0]?.id || "ai-rag");
+  const activeMobileCategory =
+    categories.find((c) => c.id === activeCategoryId) || categories[0];
+  const ActiveMobileIcon = categoryIcons[activeMobileCategory.id] || Cpu;
 
   return (
-    <section id="skills" className="w-full py-16 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden">
+    <section id="skills" className="w-full py-10 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-theme-border bg-theme-accent-subtle text-theme-accent text-xs font-mono uppercase tracking-wider mb-4 font-medium">
-            <Compass size={13} className="flex-shrink-0" />
+        <div className="flex flex-col items-center text-center mb-5 sm:mb-16">
+          <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 sm:mb-3 font-medium">
+            <Compass size={12} className="flex-shrink-0" />
             <span>Technical Capabilities &amp; Stack</span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight mb-3 sm:mb-4 break-words">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight mb-2 sm:mb-4 break-words">
             Full Stack &amp; Modern AI Engineering
           </h2>
 
-          <p className="max-w-2xl text-xs sm:text-sm md:text-base text-theme-secondary font-light leading-relaxed px-2">
+          <p className="hidden sm:block max-w-2xl text-sm md:text-base text-theme-secondary font-light leading-relaxed px-2">
             Combining 3+ years of full-stack web and mobile engineering with production-grade AI systems, AWS Bedrock integrations, and high-performance vector search pipelines.
           </p>
         </div>
 
-        {/* Clean Capability Cards Grid with Sibling Dim Focus & 60fps Spotlight */}
-        <SiblingDimContainer className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
+        {/* Mobile Tabbed Domain Explorer (< md) — Frameless editorial tabs + clean inline skill list (Zero boxes) */}
+        <div className="md:hidden flex flex-col gap-4">
+          {/* Clean Underline Domain Selector Tabs */}
+          <div
+            role="tablist"
+            aria-label="Skill categories"
+            className="flex items-center gap-4 overflow-x-auto border-b border-theme-border scrollbar-none"
+          >
+            {categories.map((cat) => {
+              const isSelected = cat.id === activeMobileCategory.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveCategoryId(cat.id)}
+                  className={`pb-2.5 text-xs font-mono whitespace-nowrap flex-shrink-0 min-h-[40px] border-b-2 transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-theme-accent text-theme-primary font-semibold"
+                      : "border-transparent text-theme-muted hover:text-theme-primary"
+                  }`}
+                >
+                  {mobileTabLabels[cat.id] || cat.title.split(" ")[0]}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Open Typography Domain Content (Zero Card Box, Zero Pill Boxes) */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <ActiveMobileIcon size={15} className="text-theme-accent flex-shrink-0" />
+              <h3 className="text-sm font-bold font-sans text-theme-primary tracking-tight">
+                {activeMobileCategory.title}
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap gap-x-4 gap-y-2.5 pl-0.5">
+              {activeMobileCategory.skills.map((skill) => (
+                <span
+                  key={skill.name}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-theme-secondary"
+                >
+                  <CheckCircle2 size={11} className="text-theme-accent flex-shrink-0" />
+                  <span className="text-theme-primary font-medium">{skill.name}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Capability Cards Grid with Sibling Dim Focus & 60fps Spotlight (md+) */}
+        <SiblingDimContainer className="hidden md:grid md:grid-cols-2 gap-6 lg:gap-8">
           {categories.map((cat) => {
             const Icon = categoryIcons[cat.id] || Cpu;
 
@@ -108,8 +172,8 @@ export function TechStack() {
           })}
         </SiblingDimContainer>
 
-        {/* Bottom Metrics Bar */}
-        <div className="mt-10 sm:mt-12 p-4 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/70 backdrop-blur-md grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 text-center shadow-xs">
+        {/* Bottom Metrics Bar (Desktop/Tablet) */}
+        <div className="hidden sm:grid mt-10 sm:mt-12 p-4 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/70 backdrop-blur-md grid-cols-3 gap-5 sm:gap-6 text-center shadow-xs">
           <div className="flex flex-col items-center">
             <span className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black mb-1 text-theme-primary break-words font-mono">
               3+ Years

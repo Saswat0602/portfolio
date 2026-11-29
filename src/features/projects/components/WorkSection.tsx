@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ExternalLink, ArrowRight, Sparkles, Layers, Compass, Package } from "lucide-react";
+import { ExternalLink, ArrowRight, Sparkles, Layers, Compass, Package, ChevronDown } from "lucide-react";
 import { userData } from "@/lib/data";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { GitHubRepoBadge } from "./GitHubRepoBadge";
@@ -22,6 +22,7 @@ export function WorkSection() {
   const trackRef = useRef<HTMLDivElement>(null);
   const { notifyHover } = useCompanionReaction();
   const projects = userData.Projects.slice(0, 5);
+  const [expandedMobileSlug, setExpandedMobileSlug] = useState<string>("");
 
   useEffect(() => {
     if (typeof window === "undefined" || !sectionRef.current || !trackRef.current) return;
@@ -64,17 +65,17 @@ export function WorkSection() {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative w-full border-t border-theme-border bg-theme-base text-theme-primary transition-colors duration-300 overflow-hidden py-16 md:py-0 md:h-screen md:flex md:flex-col md:justify-center"
+      className="relative w-full border-t border-theme-border bg-theme-base text-theme-primary transition-colors duration-300 overflow-hidden py-10 md:py-0 md:h-screen md:flex md:flex-col md:justify-center"
     >
       <div className="w-full">
         {/* Section Header */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 md:mb-8">
-          <div className="flex items-center gap-2 text-xs font-mono tracking-wider text-theme-accent uppercase mb-2 font-medium">
-            <Compass size={14} className="flex-shrink-0" />
-            <span>Selected Architectural Systems &amp; Case Studies</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 md:mb-8">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono tracking-wider text-theme-accent uppercase mb-1.5 sm:mb-2 font-medium">
+            <Compass size={13} className="flex-shrink-0" />
+            <span>Selected Architectural Systems</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4">
             <div>
               <h2 className="text-2xl sm:text-3xl md:text-5xl font-black font-sans tracking-tight text-theme-primary">
                 Selected{" "}
@@ -83,13 +84,14 @@ export function WorkSection() {
                 </span>
               </h2>
               <p className="text-xs sm:text-sm text-theme-secondary mt-1 font-light max-w-xl">
-                Scroll vertically to inspect live architecture, multi-modal avatar pipelines, and agentic copilots.
+                <span className="md:hidden">Tap any project row to inspect telemetry, stack &amp; links.</span>
+                <span className="hidden md:inline">Scroll vertically to inspect live architecture, multi-modal avatar pipelines, and agentic copilots.</span>
               </p>
             </div>
 
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-theme-border bg-theme-surface hover:bg-theme-hover hover:border-theme-accent text-xs font-mono text-theme-primary transition-colors group shadow-xs self-start sm:self-auto"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-theme-border bg-theme-surface hover:bg-theme-hover hover:border-theme-accent text-xs font-mono text-theme-primary transition-colors group shadow-xs self-start sm:self-auto"
             >
               <HoverRollText text={`Browse All (${userData.Projects.length})`} />
               <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform text-theme-accent" />
@@ -97,19 +99,124 @@ export function WorkSection() {
           </div>
         </div>
 
-        {/* Mobile Swipe Notice */}
-        <div className="md:hidden flex items-center justify-between text-[11px] font-mono text-theme-muted mb-3 px-4 sm:px-6">
-          <span className="text-theme-accent">← Swipe horizontally to explore</span>
-          <span>{projects.length + 1} Systems</span>
+        {/* Mobile View (< md): Frameless SpringCraft Clipped Kinetic Index (Zero boxes, image-free) */}
+        <div className="md:hidden px-4 sm:px-6 flex flex-col gap-3">
+          <div className="border-t border-b border-theme-border/60 divide-y divide-theme-border/50">
+            {projects.map((project, index) => {
+              const slug = project.slug || project.project_name;
+              const isExpanded = expandedMobileSlug === slug;
+              const shortTitle = project.project_name.split(" — ")[0];
+
+              return (
+                <div
+                  key={slug}
+                  className={`transition-colors ${
+                    isExpanded
+                      ? "border-l-2 border-l-theme-accent pl-3"
+                      : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedMobileSlug(isExpanded ? "" : slug)}
+                    aria-expanded={isExpanded}
+                    className="group w-full py-3 flex items-center justify-between gap-3 text-left min-h-[48px] cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-2.5 min-w-0">
+                      <span
+                        className={`font-mono text-[11px] tabular-nums flex-shrink-0 ${
+                          isExpanded ? "text-theme-accent font-bold" : "text-theme-muted"
+                        }`}
+                      >
+                        0{index + 1} /
+                      </span>
+                      <span className="text-sm font-semibold font-sans text-theme-primary truncate">
+                        <HoverRollText text={shortTitle} />
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      {project.metrics && (
+                        <span className="hidden xs:inline-block font-mono text-[10px] text-theme-accent truncate max-w-[115px]">
+                          {project.metrics.split(" ")[0]}
+                        </span>
+                      )}
+                      <ChevronDown
+                        size={14}
+                        className={`text-theme-muted transition-transform duration-200 ${
+                          isExpanded ? "rotate-180 text-theme-accent" : ""
+                        }`}
+                      />
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="pb-3.5 pt-0.5 pl-7 flex flex-col gap-2">
+                      <p className="text-xs text-theme-secondary font-light leading-relaxed line-clamp-2">
+                        {project.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-theme-muted">
+                        {project.technologies.slice(0, 3).map((tech) => (
+                          <span key={tech}>· {tech}</span>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1.5 flex-wrap">
+                        <div className="flex items-center gap-3 flex-wrap text-[11px] font-mono">
+                          {project.code_link && <GitHubRepoBadge repoUrl={project.code_link} />}
+                          {project.demo_link && (
+                            <a
+                              href={project.demo_link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-theme-accent hover:underline"
+                            >
+                              <ExternalLink size={11} />
+                              <span>Demo</span>
+                            </a>
+                          )}
+                          {project.npm_link && (
+                            <a
+                              href={project.npm_link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-red-400 hover:underline"
+                            >
+                              <Package size={11} />
+                              <span>npm</span>
+                            </a>
+                          )}
+                        </div>
+
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="inline-flex items-center gap-1 text-xs font-mono text-theme-accent font-medium py-1"
+                        >
+                          <span>Case Study</span>
+                          <ArrowRight size={12} />
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-theme-accent py-2 min-h-[44px]"
+          >
+            <span>Browse All Projects ({userData.Projects.length})</span>
+            <ArrowRight size={13} />
+          </Link>
         </div>
 
-        {/* Horizontal Card Reel (Pinned translation on desktop, Native touch scroll on mobile) */}
+        {/* Desktop Horizontal Card Reel (Pinned translation on md+, hidden on mobile) */}
         <div
           ref={trackRef}
-          className="flex gap-4 sm:gap-6 px-4 sm:px-6 lg:px-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none items-stretch pb-4 md:pb-0 scrollbar-none will-change-transform"
-          style={{
-            WebkitOverflowScrolling: "touch",
-          }}
+          className="hidden md:flex gap-6 px-6 lg:px-8 overflow-visible items-stretch will-change-transform"
         >
           {projects.map((project, index) => (
             <SpecSheetFlipCard

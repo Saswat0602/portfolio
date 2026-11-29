@@ -18,13 +18,16 @@ export function DevTerminalModal({ isOpen, onClose }: DevTerminalModalProps) {
     };
 
     if (isOpen) {
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     }
 
     return () => {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -33,7 +36,7 @@ export function DevTerminalModal({ isOpen, onClose }: DevTerminalModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 md:p-8 touch-none">
           {/* Backdrop Blur Overlay */}
           <motion.div
             initial={{ opacity: 0 }}

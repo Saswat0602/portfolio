@@ -109,9 +109,8 @@
   box-shadow: 0 8px 30px var(--color-accent-glow);
 }
 
-/* Skill pills */
+/* Skill pills (let Tailwind control display hidden vs flex) */
 .career-skills {
-  display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
@@ -133,19 +132,31 @@
   color: var(--color-accent);
 }
 
-/* Vertical timeline line — centered */
-.career-timeline {
+/* Full-height faint background track rail so line never terminates prematurely */
+.career-info::before {
+  content: "";
   position: absolute;
-  top: -30px;
+  top: 14px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  height: calc(100% + 30px);
+  background: var(--color-border);
+  pointer-events: none;
+}
+
+/* Vertical timeline line — centered */
+.career-timeline {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: calc(100% - 28px);
   background-image: linear-gradient(
     to bottom,
-    transparent 0%,
-    var(--color-accent) 15%,
-    var(--color-accent) 75%,
+    var(--color-accent) 0%,
+    var(--color-accent) 85%,
     transparent 100%
   );
   max-height: 0%;
@@ -167,8 +178,10 @@
 
 /* ── Responsive ── */
 @media only screen and (max-width: 960px) {
+  .career-info::before,
   .career-timeline {
     left: 14px;
+    transform: none;
   }
 
   .career-info-box {
@@ -182,10 +195,10 @@
     box-sizing: border-box;
   }
 
-  /* Node repositioned on mobile single rail */
+  /* Node dead-centered on 15px rail center (15 - 36 = -21px) */
   .career-info-box::after {
-    left: -28px !important;
-    top: 14px !important;
+    left: -21px !important;
+    top: 10px !important;
     transform: translate(-50%, 0) !important;
   }
 
@@ -198,7 +211,12 @@
 
   .career-desc-col {
     width: 100% !important;
-    padding: 18px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
     text-align: left !important;
     box-sizing: border-box;
     word-break: break-word;
@@ -212,27 +230,36 @@
 
 @media only screen and (max-width: 640px) {
   .career-section {
-    padding: 50px 0 70px;
+    padding: 40px 0 48px;
+  }
+
+  .career-info {
+    margin: 24px auto 0;
   }
 
   .career-info-box {
-    margin-left: 32px !important;
-    width: calc(100% - 32px) !important;
-    max-width: calc(100% - 32px) !important;
-    margin-bottom: 36px;
+    margin-left: 28px !important;
+    width: calc(100% - 28px) !important;
+    max-width: calc(100% - 28px) !important;
+    margin-bottom: 24px;
+    gap: 10px;
   }
 
+  .career-info::before,
   .career-timeline {
-    left: 12px;
+    left: 10px;
+    transform: none;
   }
 
+  /* Node dead-centered on 11px rail center (11 - 28 = -17px) */
   .career-info-box::after {
-    left: -26px !important;
+    left: -17px !important;
+    top: 8px !important;
   }
 
   .career-desc-col {
-    padding: 14px 16px !important;
-    border-radius: 14px;
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
 
   .career-container {

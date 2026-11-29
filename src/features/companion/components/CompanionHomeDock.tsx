@@ -631,7 +631,7 @@ export function CompanionHomeDock({
 
         <Link
           href="/playground?tab=companion"
-          className="whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium shrink-0 transition-colors"
+          className="hidden md:inline-block whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10px] font-medium shrink-0 transition-colors"
           style={{
             backgroundColor: ui.recessed,
             color: styleMeta.accent,

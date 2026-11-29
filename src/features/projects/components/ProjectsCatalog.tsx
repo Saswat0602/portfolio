@@ -63,15 +63,15 @@ export function ProjectsCatalog() {
           )}
         </div>
 
-        {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Category Pills — single scrollable strip on mobile, wrapped on md+ */}
+        <div className="flex flex-nowrap overflow-x-auto pb-1 scrollbar-none sm:flex-wrap items-center gap-1.5">
           {categories.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-mono transition-all cursor-pointer ${
+                className={`px-3 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-mono whitespace-nowrap flex-shrink-0 min-h-[40px] sm:min-h-0 transition-all cursor-pointer ${
                   isActive
                     ? "bg-theme-accent text-white dark:text-zinc-950 font-bold shadow-xs"
                     : "text-theme-secondary hover:text-theme-primary hover:bg-theme-hover"
@@ -127,20 +127,20 @@ export function ProjectsCatalog() {
                 className="group h-full flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl overflow-hidden hover:border-theme-accent transition-all duration-300 shadow-md hover:shadow-lg"
               >
               <div>
-                {/* Image Cover */}
-                <div className="relative w-full h-44 sm:h-52 overflow-hidden bg-black/30">
+                {/* Image Cover — hidden on mobile for fast, image-free architectural index */}
+                <div className="hidden md:block relative w-full h-52 overflow-hidden bg-black/30">
                   <Image
                     src={project.image}
                     alt={project.project_name}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes="(max-width: 1200px) 50vw, 33vw"
                     className="object-cover opacity-60 group-hover:opacity-85 group-hover:scale-105 transition-all duration-500"
                     unoptimized
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-theme-surface via-theme-surface/40 to-transparent" />
 
                   {/* Top Badges */}
-                  <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between">
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
                     <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-surface/85 backdrop-blur-md text-theme-accent font-mono">
                       {project.category}
                     </span>
@@ -148,6 +148,16 @@ export function ProjectsCatalog() {
                       0{index + 1}
                     </span>
                   </div>
+                </div>
+
+                {/* Mobile-only compact header badge row (image-free) */}
+                <div className="md:hidden px-4 pt-4 flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-accent-subtle text-theme-accent font-mono">
+                    {project.category}
+                  </span>
+                  <span className="text-xs text-theme-muted font-mono">
+                    0{index + 1}
+                  </span>
                 </div>
 
                 {/* Card Content */}
@@ -165,22 +175,29 @@ export function ProjectsCatalog() {
                     </Link>
                   </h3>
 
-                  <p className="text-xs text-theme-secondary font-light leading-relaxed mb-4 sm:mb-5 line-clamp-3">
+                  <p className="text-xs text-theme-secondary font-light leading-relaxed mb-3 sm:mb-5 line-clamp-2 sm:line-clamp-3">
                     {project.description}
                   </p>
 
-                  {/* Tech Stack Pills */}
-                  <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-4 sm:mb-6">
-                    {project.technologies.slice(0, 4).map((tech) => (
+                  {/* Tech Stack Pills — compact 3 pills on mobile, 4 on sm+ */}
+                  <div className="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-6">
+                    {project.technologies.slice(0, 4).map((tech, tIdx) => (
                       <span
                         key={tech}
-                        className="px-2 py-0.5 text-[10px] font-mono rounded bg-theme-surface-elevated border border-theme-border text-theme-secondary"
+                        className={`px-2 py-0.5 text-[10px] font-mono rounded bg-theme-surface-elevated border border-theme-border text-theme-secondary ${
+                          tIdx >= 3 ? "hidden sm:inline-block" : ""
+                        }`}
                       >
                         {tech}
                       </span>
                     ))}
+                    {project.technologies.length > 3 && (
+                      <span className="sm:hidden px-1.5 py-0.5 text-[10px] font-mono rounded bg-theme-surface-elevated text-theme-muted">
+                        +{project.technologies.length - 3}
+                      </span>
+                    )}
                     {project.technologies.length > 4 && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-theme-surface-elevated text-theme-muted">
+                      <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-theme-surface-elevated text-theme-muted">
                         +{project.technologies.length - 4}
                       </span>
                     )}

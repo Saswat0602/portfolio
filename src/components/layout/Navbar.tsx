@@ -24,6 +24,21 @@ export function Navbar() {
   });
   const pathname = usePathname();
 
+  // Lock background page scroll while mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    } else if (!terminalOpen) {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen, terminalOpen]);
+
   // Global keyboard shortcut to open Developer Terminal (Cmd+K / Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -134,11 +149,12 @@ export function Navbar() {
   };
 
   return (
+    <>
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "bg-theme-surface/90 backdrop-blur-xl border-b border-theme-border shadow-md py-3"
-          : "bg-transparent py-4 sm:py-5"
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled || mobileMenuOpen
+          ? "bg-theme-surface/95 backdrop-blur-xl border-b border-theme-border shadow-md py-3"
+          : "bg-theme-base/90 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-theme-border/60 md:border-transparent py-3 md:py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
@@ -265,49 +281,42 @@ export function Navbar() {
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 top-[56px] sm:top-[64px] bg-black/60 backdrop-blur-sm z-30 md:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 top-[56px] sm:top-[64px] bg-black/70 backdrop-blur-sm z-40 md:hidden touch-none animate-in fade-in duration-200"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer (Clean frameless list, no Playground on mobile, sits cleanly above Companion) */}
       {mobileMenuOpen && (
-        <div className="md:hidden relative z-40 border-b border-theme-border bg-theme-surface/98 backdrop-blur-2xl px-4 sm:px-6 py-5 animate-in slide-in-from-top-3 duration-200 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          {/* Top Actions in Drawer */}
-          <div className="mb-4 pb-4 border-b border-theme-border flex items-center justify-between gap-2.5">
-            <span className="text-xs font-mono text-theme-muted uppercase tracking-wider">
-              Theme Mode
-            </span>
-            <ThemeToggle className="w-9 h-9 rounded-xl" />
-          </div>
+        <div className="md:hidden relative z-50 border-b border-theme-border bg-theme-surface/98 backdrop-blur-2xl px-5 py-4 animate-in slide-in-from-top-3 duration-200 shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
+          <div className="flex flex-col divide-y divide-theme-border/40 mb-4">
+            {siteConfig.navLinks
+              .filter((link) => link.href !== "/playground")
+              .map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link.href)}
+                  className="group py-3 text-sm font-medium text-theme-secondary hover:text-theme-primary transition-colors flex items-center justify-between min-h-[44px] touch-manipulation"
+                >
+                  <HoverRollText text={link.label} />
+                  <ArrowUpRight size={14} className="text-theme-muted group-hover:text-theme-accent transition-colors" />
+                </Link>
+              ))}
 
-          <div className="flex flex-col gap-1.5 mb-5">
-            {siteConfig.navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="group px-4 py-3 rounded-xl text-sm font-medium text-theme-secondary hover:text-theme-primary hover:bg-theme-hover active:bg-theme-accent-subtle transition-colors flex items-center justify-between min-h-[44px] touch-manipulation"
-              >
-                <HoverRollText text={link.label} />
-                <ArrowUpRight size={14} className="text-theme-muted group-hover:text-theme-accent transition-colors" />
-              </Link>
-            ))}
-
-            {/* Developer Terminal Button in Drawer */}
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 setTerminalOpen(true);
               }}
-              className="px-4 py-3 rounded-xl text-sm font-medium text-sky-400 bg-sky-500/10 border border-sky-500/20 flex items-center justify-between min-h-[44px] touch-manipulation font-mono text-left cursor-pointer"
+              className="py-3 text-sm font-medium text-sky-400 flex items-center justify-between min-h-[44px] touch-manipulation font-mono text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 <Terminal size={15} />
-                <span>Developer Terminal &amp; AI CLI</span>
+                <span>Developer Terminal</span>
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-sky-500/20">Open</span>
+              <ArrowUpRight size={14} className="text-sky-400/70" />
             </button>
 
             <a
@@ -315,7 +324,7 @@ export function Navbar() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-3 rounded-xl text-sm font-medium text-theme-accent bg-theme-accent-subtle border border-theme-border flex items-center justify-between min-h-[44px] touch-manipulation font-mono"
+              className="py-3 text-sm font-medium text-theme-accent flex items-center justify-between min-h-[44px] touch-manipulation font-mono"
             >
               <span className="flex items-center gap-2">
                 <FileText size={15} />
@@ -325,47 +334,51 @@ export function Navbar() {
             </a>
           </div>
 
-          <div className="flex flex-col xs:flex-row items-stretch xs:items-center justify-between gap-3 pt-4 border-t border-theme-border">
-            <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-between gap-4 pt-3 border-t border-theme-border/60">
+            <div className="flex items-center gap-4">
               <a
                 href="https://github.com/Saswat0602"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 xs:flex-none w-auto xs:w-10 h-10 rounded-xl border border-theme-border flex items-center justify-center text-theme-secondary hover:text-theme-primary hover:bg-theme-hover transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-theme-secondary hover:text-theme-primary min-h-[44px]"
                 aria-label="GitHub"
               >
                 <GithubIcon size={16} />
+                <span>GitHub</span>
               </a>
               <a
                 href="https://www.linkedin.com/in/saswat0602"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 xs:flex-none w-auto xs:w-10 h-10 rounded-xl border border-theme-border flex items-center justify-center text-theme-secondary hover:text-theme-primary hover:bg-theme-hover transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-theme-secondary hover:text-theme-primary min-h-[44px]"
                 aria-label="LinkedIn"
               >
                 <LinkedinIcon size={16} />
+                <span>LinkedIn</span>
               </a>
             </div>
 
             <CoordinateInkButton
               href="/#contact"
               onClick={(e) => handleNavClick(e, "/#contact")}
-              label="Let's Connect"
+              label="Connect"
               variant="primary"
               size="sm"
               rounded="xl"
               icon={<ArrowUpRight size={14} />}
-              className="flex-1 xs:flex-none min-h-[44px]"
+              className="min-h-[40px]"
             />
           </div>
         </div>
       )}
 
-      {/* Global Developer Terminal & AI Command Runner Modal */}
-      <DevTerminalModal
-        isOpen={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
-      />
     </header>
+
+    {/* Global Developer Terminal & AI Command Runner Modal (outside backdrop-filter header) */}
+    <DevTerminalModal
+      isOpen={terminalOpen}
+      onClose={() => setTerminalOpen(false)}
+    />
+    </>
   );
 }

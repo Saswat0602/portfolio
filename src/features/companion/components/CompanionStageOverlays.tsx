@@ -200,7 +200,7 @@ export function CompanionStageOverlays({
         <>
           <div
             data-mochi-el="cloneBubble"
-            className="pointer-events-none absolute left-0 top-0 z-[46] w-max max-w-[210px]"
+            className="hidden md:block pointer-events-none absolute left-0 top-0 z-[46] w-max max-w-[210px]"
           >
             {cloneSpeech && (
               <div
@@ -239,7 +239,7 @@ export function CompanionStageOverlays({
       <div
         data-mochi-el="speech"
         aria-live="polite"
-        className="pointer-events-none absolute left-0 top-0 z-[47] w-max max-w-[min(320px,86vw)] will-change-transform transition-opacity duration-150"
+        className="hidden md:block pointer-events-none absolute left-0 top-0 z-[47] w-max max-w-[min(320px,86vw)] will-change-transform transition-opacity duration-150"
         style={{ opacity: devJoke || speechShown ? 1 : 0 }}
       >
         {devJoke ? (

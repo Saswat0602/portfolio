@@ -78,7 +78,21 @@ export function PlaygroundHub() {
   ];
 
   return (
-    <div className="w-full flex flex-col gap-10 sm:gap-14">
+    <>
+      <div className="md:hidden py-16 px-4 text-center flex flex-col items-center gap-4">
+        <p className="text-sm font-mono text-theme-secondary">
+          Interactive Playground Labs are hidden on mobile viewports for performance and clarity.
+        </p>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-xs font-mono text-theme-accent underline underline-offset-4"
+        >
+          <ArrowLeft size={14} />
+          <span>Return Home</span>
+        </Link>
+      </div>
+
+      <div className="hidden md:flex w-full flex-col gap-10 sm:gap-14">
       {/* Top Navigation & Breadcrumb */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-theme-border pb-6">
         <Link
@@ -111,8 +125,8 @@ export function PlaygroundHub() {
         </p>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl border border-theme-border bg-theme-surface/70 backdrop-blur-xl max-w-full">
+      {/* Filter Tabs — single-row scroll on mobile, wrapped on sm+ */}
+      <div className="flex flex-nowrap overflow-x-auto scrollbar-none sm:flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl border border-theme-border bg-theme-surface/70 backdrop-blur-xl max-w-full">
         {tabs.map((tab) => {
           const isSelected = activeTab === tab.id;
           const Icon = tab.icon;
@@ -121,7 +135,7 @@ export function PlaygroundHub() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-mono transition-all cursor-pointer ${isSelected
+              className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap flex-shrink-0 min-h-[40px] sm:min-h-0 transition-all cursor-pointer ${isSelected
                 ? "bg-theme-accent text-white dark:text-zinc-950 font-bold shadow-sm"
                 : "text-theme-secondary hover:text-theme-primary hover:bg-theme-hover"
                 }`}
@@ -353,6 +367,7 @@ export function PlaygroundHub() {
           <TiltCardShowcase />
         </section>
       )}
-    </div>
+      </div>
+    </>
   );
 }

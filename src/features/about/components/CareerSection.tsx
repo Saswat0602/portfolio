@@ -1,11 +1,11 @@
 "use client";
 
 import "./CareerSection.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { userData } from "@/lib/data";
-import { Calendar, MapPin, CheckCircle2, Compass } from "lucide-react";
+import { Calendar, MapPin, CheckCircle2, Compass, ChevronDown } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -13,6 +13,11 @@ if (typeof window !== "undefined") {
 
 export function CareerSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const [expandedMobile, setExpandedMobile] = useState<Record<number, boolean>>({});
+
+  const toggleMobileExpand = (idx: number) => {
+    setExpandedMobile((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -21,9 +26,9 @@ export function CareerSection() {
       const careerTimeline = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 60%",
-          end: "bottom 30%",
-          scrub: 1.2,
+          start: "top 75%",
+          end: "bottom 90%",
+          scrub: 0.8,
           invalidateOnRefresh: true,
         },
       });
@@ -58,17 +63,17 @@ export function CareerSection() {
     <div id="experience" className="career-section text-theme-primary" ref={sectionRef}>
       <div className="career-container">
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-theme-border bg-theme-accent-subtle text-theme-accent text-xs font-mono uppercase tracking-wider mb-4 font-medium">
-            <Compass size={13} className="flex-shrink-0" />
-            <span>Professional Experience &amp; Chronology</span>
+        <div className="flex flex-col items-center text-center mb-5 sm:mb-16">
+          <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 sm:mb-3 font-medium">
+            <Compass size={12} className="flex-shrink-0" />
+            <span>Professional Experience</span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight mb-3 sm:mb-4 break-words">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight mb-2 sm:mb-4 break-words">
             Professional Experience
           </h2>
 
-          <p className="max-w-2xl text-xs sm:text-sm md:text-base text-theme-secondary font-light leading-relaxed px-2">
+          <p className="hidden sm:block max-w-2xl text-sm md:text-base text-theme-secondary font-light leading-relaxed px-2">
             Software Development Engineer at NetTantra Technologies, engineering scalable full-stack web and mobile systems alongside automated video generation pipelines, agentic copilots, and pgvector RAG.
           </p>
         </div>
@@ -82,6 +87,7 @@ export function CareerSection() {
           {experiences.map((exp, index) => {
             const isEven = index % 2 === 0;
             const isPresent = exp.duration.toLowerCase().includes("present");
+            const isMobileOpen = Boolean(expandedMobile[index]);
 
             return (
               <div
@@ -91,62 +97,97 @@ export function CareerSection() {
                 {/* Column 1: Role, Company, Date & Skills */}
                 <div className="career-info-in">
                   <div className="career-role">
-                    {/* Clean unified Date Range & Location metadata pill */}
-                    <div className="flex flex-wrap items-center gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-theme-accent-subtle text-theme-accent border border-theme-border shadow-2xs">
-                        <Calendar size={12} className="flex-shrink-0" />
+                    {/* Mobile clean open metadata line (Zero pill boxes), Desktop retains rich pills */}
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1 sm:mb-3 text-[11px] sm:text-xs font-mono">
+                      <span className="inline-flex items-center gap-1 md:px-3 md:py-1 md:rounded-lg font-semibold text-theme-accent md:bg-theme-accent-subtle md:border md:border-theme-border">
+                        <Calendar size={11} className="flex-shrink-0 hidden sm:inline" />
                         <span>{exp.duration}</span>
                       </span>
 
                       {isPresent && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                          CURRENT
-                        </span>
+                        <>
+                          <span className="md:hidden text-theme-muted">·</span>
+                          <span className="md:px-2 md:py-0.5 md:rounded-full text-[10px] font-semibold text-emerald-400 md:bg-emerald-500/10 md:border md:border-emerald-500/25">
+                            CURRENT
+                          </span>
+                        </>
                       )}
 
-                      <span className="text-[11px] font-mono text-theme-muted inline-flex items-center gap-1">
-                        <MapPin size={11} className="flex-shrink-0" />
+                      <span className="hidden sm:inline-flex text-[11px] text-theme-muted items-center gap-1">
+                        <MapPin size={10} className="flex-shrink-0" />
                         <span>{exp.location.split("·")[0].trim()}</span>
                       </span>
                     </div>
 
                     {/* Role Title & Company */}
-                    <h4 className="text-xl sm:text-2xl font-bold font-sans text-theme-primary mb-1 tracking-tight">
+                    <h4 className="text-base sm:text-2xl font-bold font-sans text-theme-primary mb-0.5 sm:mb-1 tracking-tight">
                       {exp.title}
                     </h4>
-                    <h5 className="text-sm font-semibold text-theme-accent mb-3">
+                    <h5 className="text-xs sm:text-sm font-semibold text-theme-accent md:mb-3">
                       {exp.company}
                     </h5>
 
-                    {/* Skill Tags */}
-                    <div className="career-skills">
+                    {/* Skill Tags — hidden on collapsed mobile to avoid boxes, inline text on expand */}
+                    <div className={`${isMobileOpen ? "flex flex-wrap gap-x-3 gap-y-1 mt-2" : "hidden"} md:flex career-skills`}>
                       {exp.skills.map((skill) => (
-                        <span key={skill} className="career-skill-tag">
-                          {skill}
+                        <span
+                          key={skill}
+                          className="text-[11px] font-mono text-theme-muted md:career-skill-tag"
+                        >
+                          <span className="md:hidden">· </span>{skill}
                         </span>
                       ))}
                     </div>
                   </div>
                 </div>
 
-                {/* Column 2: Responsibilities & Impact */}
+                {/* Column 2: Responsibilities & Impact (Frameless on mobile) */}
                 <div className="career-desc-col">
-                  <p className="text-xs sm:text-sm text-theme-secondary font-light leading-relaxed mb-4">
+                  <p
+                    className={`${
+                      isMobileOpen ? "block mb-2.5" : "hidden md:block"
+                    } text-xs sm:text-sm text-theme-secondary font-light leading-relaxed md:mb-4`}
+                  >
                     {exp.description}
                   </p>
 
                   {exp.responsibilities && exp.responsibilities.length > 0 && (
-                    <ul className="flex flex-col gap-2.5">
-                      {exp.responsibilities.map((resp, rIdx) => (
-                        <li
-                          key={rIdx}
-                          className="flex items-start gap-2 text-xs text-theme-secondary leading-normal"
-                        >
-                          <CheckCircle2 size={13} className="text-theme-accent mt-0.5 flex-shrink-0" />
-                          <span>{resp}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleMobileExpand(index)}
+                        aria-expanded={isMobileOpen}
+                        className="md:hidden inline-flex items-center gap-1 text-[11px] font-mono font-medium text-theme-muted hover:text-theme-accent py-1 min-h-[32px] cursor-pointer"
+                      >
+                        <span>
+                          {isMobileOpen
+                            ? "Hide details"
+                            : `View impact (${exp.responsibilities.length})`}
+                        </span>
+                        <ChevronDown
+                          size={12}
+                          className={`transition-transform duration-200 ${
+                            isMobileOpen ? "rotate-180 text-theme-accent" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <ul
+                        className={`${
+                          isMobileOpen ? "flex mt-2" : "hidden"
+                        } md:flex flex-col gap-2 sm:gap-2.5`}
+                      >
+                        {exp.responsibilities.map((resp, rIdx) => (
+                          <li
+                            key={rIdx}
+                            className="flex items-start gap-2 text-xs text-theme-secondary leading-normal"
+                          >
+                            <CheckCircle2 size={13} className="text-theme-accent mt-0.5 flex-shrink-0" />
+                            <span>{resp}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   )}
                 </div>
               </div>
