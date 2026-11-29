@@ -39,7 +39,7 @@ export function Hero() {
     <section
       ref={heroRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full min-h-0 sm:min-h-[88vh] flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-8 pb-10 sm:pt-12 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
+      className="relative w-full min-h-0 sm:min-h-[88vh] flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-6 pb-8 sm:pt-12 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
     >
       {/* Dynamic Background: Blueprint Grid & Ambient Vignette */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
@@ -73,8 +73,8 @@ export function Hero() {
         >
           {/* Mobile crisp badge line with live status dot */}
           <div className="sm:hidden inline-flex items-center gap-2 px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
-            <span>Saswat Ranjan · SDE-1 @ NetTantra</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
+            <span>SDE 1 at NetTantra Technologies</span>
           </div>
 
           {/* Desktop open typographic eyebrow */}
@@ -98,10 +98,10 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-          className="mb-4 sm:mb-6 w-full sm:px-2"
+          className="mb-3.5 sm:mb-6 w-full sm:px-2"
         >
-          {/* Mobile: High-impact left-aligned editorial display headline */}
-          <h1 className="sm:hidden text-[36px] xs:text-[42px] font-black font-sans tracking-tight leading-[1.06] text-theme-primary text-left">
+          {/* Mobile: Bold monumental left-aligned editorial display headline */}
+          <h1 className="sm:hidden text-[38px] xs:text-[43px] font-black font-sans tracking-tight leading-[1.03] text-theme-primary text-left">
             Engineering scalable{" "}
             <span className="text-theme-accent">full-stack</span>{" "}
             systems &amp; AI agents.
@@ -124,10 +124,10 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.14, ease: "easeOut" }}
-          className="max-w-md sm:max-w-3xl text-sm sm:text-base md:text-lg text-theme-secondary mb-6 sm:mb-10 leading-relaxed font-mono sm:font-sans font-light sm:px-2 text-left sm:text-center"
+          className="max-w-md sm:max-w-3xl text-sm sm:text-base md:text-lg text-theme-secondary mb-6 sm:mb-10 leading-relaxed font-sans font-light sm:px-2 text-left sm:text-center"
         >
           <span className="sm:hidden">
-            Specializing in Next.js, React Native, video automation pipelines, and production RAG workflows.
+            I&apos;m <strong className="text-theme-primary font-semibold">Saswat Ranjan</strong>. I build with Next.js and React Native, plus video automation pipelines and production RAG workflows.
           </span>
           <span className="hidden sm:inline">
             Software Engineer (SDE 1) at NetTantra Technologies with 3+ years of production experience shipping high-throughput web apps, cross-platform mobile applications, automated video generation pipelines, and agentic AI integrations.
@@ -152,12 +152,105 @@ export function Hero() {
           ))}
         </motion.div>
 
-        {/* Call to Actions — Clean left-aligned content-width stack on mobile, centered row on sm+ */}
+        {/* Mobile Call to Actions: Full-width Primary + 2-column Secondary row */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+          className="sm:hidden grid grid-cols-2 gap-2.5 w-full mb-7"
+        >
+          <CoordinateInkButton
+            href="/projects"
+            label="Explore Work"
+            variant="primary"
+            size="md"
+            rounded="xl"
+            icon={<ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />}
+            className="col-span-2 w-full min-h-[46px] font-semibold"
+          />
+
+          <CoordinateInkButton
+            href="#contact"
+            onClick={() => notifyAction("backflip", "Incoming message! Doing a celebratory flip!")}
+            label="Direct Contact"
+            variant="secondary"
+            size="sm"
+            rounded="xl"
+            icon={<Mail size={14} />}
+            iconPosition="left"
+            className="w-full min-h-[44px]"
+          />
+
+          <CoordinateInkButton
+            href="/saswat_ranjan_mohanty.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            label="Resume [PDF]"
+            variant="secondary"
+            size="sm"
+            rounded="xl"
+            icon={<FileText size={14} className="text-theme-accent" />}
+            iconPosition="left"
+            className="w-full min-h-[44px] font-mono"
+          />
+        </motion.div>
+
+        {/* Mobile Unified 2x2 Hairline Capability Matrix + Bottom Meta */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.25, ease: "easeOut" }}
+          className="sm:hidden w-full"
+        >
+          <div className="w-full rounded-2xl border border-theme-border/80 bg-theme-surface/40 backdrop-blur-sm grid grid-cols-2 overflow-hidden">
+            <div className="p-3.5 border-r border-b border-theme-border/60">
+              <Layers size={15} className="text-theme-accent mb-2" />
+              <div className="text-xs font-bold text-theme-primary font-sans">Full stack</div>
+              <div className="text-[11px] font-mono text-theme-muted mt-0.5 leading-snug">
+                Next.js 15, React 19, Node
+              </div>
+            </div>
+
+            <div className="p-3.5 border-b border-theme-border/60">
+              <Smartphone size={15} className="text-theme-accent mb-2" />
+              <div className="text-xs font-bold text-theme-primary font-sans">Mobile apps</div>
+              <div className="text-[11px] font-mono text-theme-muted mt-0.5 leading-snug">
+                React Native
+              </div>
+            </div>
+
+            <div className="p-3.5 border-r border-theme-border/60">
+              <Workflow size={15} className="text-theme-accent mb-2" />
+              <div className="text-xs font-bold text-theme-primary font-sans">AI agents</div>
+              <div className="text-[11px] font-mono text-theme-muted mt-0.5 leading-snug">
+                GenAI integration
+              </div>
+            </div>
+
+            <div className="p-3.5">
+              <Cpu size={15} className="text-theme-accent mb-2" />
+              <div className="text-xs font-bold text-theme-primary font-sans">Enterprise RAG</div>
+              <div className="text-[11px] font-mono text-theme-muted mt-0.5 leading-snug">
+                AWS Bedrock
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-theme-muted">
+            <span>3+ years in production</span>
+            <span className="inline-flex items-center gap-1">
+              <MapPin size={11} className="text-theme-accent flex-shrink-0" />
+              <span>Bhubaneswar, India</span>
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Desktop Call to Actions — Centered Magnetic Row (sm+) */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.22, ease: "easeOut" }}
-          className="flex flex-col items-start sm:flex-row sm:items-center sm:justify-center gap-2.5 sm:gap-4 mb-2 sm:mb-8 w-full sm:w-auto"
+          className="hidden sm:flex flex-row items-center justify-center gap-4 mb-8 w-auto"
         >
           <MagneticButton strength={0.25} radius={90} className="w-fit">
             <CoordinateInkButton

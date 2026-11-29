@@ -158,18 +158,16 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
-        {/* Minimal Monogram Logo Mark (No name text) */}
+        {/* Clean Typographic Monogram */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
-          className="group flex items-center transition-transform hover:scale-105 flex-shrink-0"
+          className="group flex items-center justify-center h-10 px-1 transition-transform hover:scale-105 flex-shrink-0"
           aria-label="Saswat Ranjan Mohanty - Home"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/90 hover:border-theme-accent flex items-center justify-center transition-colors shadow-xs">
-            <span className="text-xs sm:text-sm font-black tracking-wider text-theme-accent group-hover:brightness-125 transition-all font-mono">
-              SR
-            </span>
-          </div>
+          <span className="text-sm sm:text-base font-black tracking-widest text-theme-primary group-hover:text-theme-accent transition-colors font-mono">
+            SR
+          </span>
         </Link>
 
         {/* Desktop Nav Links with Liquid-Mercury Gooey Metaball Pill */}
@@ -253,27 +251,27 @@ export function Navbar() {
           />
         </div>
 
-        {/* Mobile Right Bar: Theme Toggle + Terminal + Hamburger Button */}
-        <div className="md:hidden flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <ThemeToggle className="w-9 h-9 rounded-xl" />
+        {/* Mobile Right Bar: Clean frameless minimal icons (44px touch targets) */}
+        <div className="md:hidden flex items-center gap-1 flex-shrink-0">
+          <ThemeToggle className="w-10 h-10 !border-transparent !bg-transparent !shadow-none hover:!bg-theme-surface/50" />
 
           <button
             type="button"
             onClick={() => setTerminalOpen(true)}
-            className="w-9 h-9 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover flex items-center justify-center text-sky-400 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-sky-400 hover:bg-theme-surface/50 transition-colors cursor-pointer"
             aria-label="Open Developer Terminal"
             title="Open Terminal"
           >
-            <Terminal size={16} />
+            <Terminal size={17} />
           </button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="w-9 h-9 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover flex items-center justify-center text-theme-primary transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-theme-primary hover:bg-theme-surface/50 transition-colors cursor-pointer"
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
         </div>
       </div>

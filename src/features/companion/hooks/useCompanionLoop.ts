@@ -119,8 +119,8 @@ export function useCompanionLoop({
         sim.floorY = isDesktop ? r.height - 175 : r.height - 165;
         sim.ceilY = 86;
         if (isCompact) {
-          sim.homeX = Math.max(70, r.width - 54);
-          sim.homeY = Math.max(150, r.height - 138);
+          sim.homeX = Math.max(70, r.width - 52);
+          sim.homeY = 104;
         } else if (tucked) {
           sim.homeX = Math.max(120, r.width - 76);
           sim.homeY = 122;
