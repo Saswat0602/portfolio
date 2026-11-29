@@ -9,7 +9,7 @@ interface HoverRollTextProps {
   active?: boolean;
 }
 
-export function HoverRollText({ text, className = '', active = false }: HoverRollTextProps) {
+export function HoverRollText({ text, className = '' }: HoverRollTextProps) {
   return (
     <span className={`group relative inline-flex overflow-hidden font-medium leading-none select-none ${className}`}>
       {/* Top text (rolls up on hover) */}
@@ -19,9 +19,7 @@ export function HoverRollText({ text, className = '', active = false }: HoverRol
       {/* Bottom text (rolls in from bottom on hover) */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 block transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:hidden ${
-          active ? 'text-theme-accent' : 'text-theme-primary'
-        }`}
+        className="absolute inset-0 block transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:hidden"
       >
         {text}
       </span>

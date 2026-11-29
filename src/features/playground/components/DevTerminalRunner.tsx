@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Terminal as TerminalIcon, CornerDownLeft, Trash2, Sparkles } from "lucide-react";
+import { Terminal as TerminalIcon, CornerDownLeft, Trash2, Sparkles, X } from "lucide-react";
 import { userData } from "@/lib/data";
 
 interface TerminalHistoryItem {
@@ -9,6 +9,10 @@ interface TerminalHistoryItem {
   command: string;
   output: React.ReactNode;
   timestamp: string;
+}
+
+export interface DevTerminalRunnerProps {
+  onClose?: () => void;
 }
 
 const INITIAL_HISTORY: TerminalHistoryItem[] = [
@@ -32,7 +36,7 @@ const INITIAL_HISTORY: TerminalHistoryItem[] = [
   },
 ];
 
-export function DevTerminalRunner() {
+export function DevTerminalRunner({ onClose }: DevTerminalRunnerProps = {}) {
   const [inputVal, setInputVal] = useState<string>("");
   const [history, setHistory] = useState<TerminalHistoryItem[]>(INITIAL_HISTORY);
   const [commandIndex, setCommandIndex] = useState<number>(-1);
@@ -234,7 +238,19 @@ export function DevTerminalRunner() {
         <div className="px-4 py-3 bg-zinc-900/90 border-b border-zinc-800/80 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
+              {onClose ? (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 flex items-center justify-center group cursor-pointer transition-colors"
+                  title="Close Terminal (ESC)"
+                  aria-label="Close Terminal"
+                >
+                  <X size={8} className="opacity-0 group-hover:opacity-100 text-zinc-950 transition-opacity" />
+                </button>
+              ) : (
+                <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
+              )}
               <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
             </div>
@@ -244,15 +260,33 @@ export function DevTerminalRunner() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setHistory([])}
-            className="flex items-center gap-1 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors"
-            title="Clear Terminal"
-          >
-            <Trash2 size={12} />
-            <span className="hidden sm:inline">Clear</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            {onClose && (
+              <span className="text-[10px] font-mono text-zinc-500 hidden sm:inline px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/50">
+                ESC to close
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setHistory([])}
+              className="flex items-center gap-1 text-[11px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+              title="Clear Terminal"
+            >
+              <Trash2 size={12} />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-zinc-400 hover:text-zinc-100 transition-colors p-1 rounded-lg hover:bg-zinc-800 cursor-pointer ml-1"
+                aria-label="Close terminal"
+                title="Close"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Terminal Content Screen */}

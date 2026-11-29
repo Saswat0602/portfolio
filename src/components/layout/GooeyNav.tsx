@@ -9,6 +9,7 @@ import React, {
   MouseEvent,
 } from "react";
 import Link from "next/link";
+import { HoverRollText } from "@/components/ui/motion";
 
 export interface GooeyTabItem {
   id: string;
@@ -198,7 +199,7 @@ export function GooeyNav({
           const isActive = tab.id === displayTabId;
           const isCurrentActive = tab.id === activeTabId;
 
-          const commonClasses = `relative z-10 rounded-full px-3.5 sm:px-4 py-1.5 text-xs sm:text-[13px] font-medium cursor-pointer outline-none whitespace-nowrap transition-colors duration-200 select-none ${
+          const commonClasses = `group relative z-10 rounded-full px-3.5 sm:px-4 py-1.5 text-xs sm:text-[13px] font-medium cursor-pointer outline-none whitespace-nowrap transition-colors duration-200 select-none ${
             isActive
               ? "text-zinc-50 dark:text-zinc-950 font-semibold"
               : "text-theme-secondary hover:text-theme-primary"
@@ -218,7 +219,7 @@ export function GooeyNav({
                 onClick={(e) => handleSelect(tab, e)}
                 className={commonClasses}
               >
-                {tab.label}
+                <HoverRollText text={tab.label} />
               </Link>
             );
           }
@@ -236,7 +237,7 @@ export function GooeyNav({
               onClick={(e) => handleSelect(tab, e)}
               className={commonClasses}
             >
-              {tab.label}
+              <HoverRollText text={tab.label} />
             </button>
           );
         })}

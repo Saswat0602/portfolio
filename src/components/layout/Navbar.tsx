@@ -142,25 +142,16 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
-        {/* Brand / Logo */}
+        {/* Minimal Monogram Logo Mark (No name text) */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
-          className="group flex items-center gap-2.5 sm:gap-3 transition-transform hover:scale-[1.02] min-w-0 flex-shrink"
+          className="group flex items-center transition-transform hover:scale-105 flex-shrink-0"
+          aria-label="Saswat Ranjan Mohanty - Home"
         >
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-theme-accent p-[1px] shadow-sm transition-colors duration-300 flex-shrink-0">
-            <div className="w-full h-full bg-theme-surface rounded-[7px] flex items-center justify-center transition-colors">
-              <span className="text-xs font-black tracking-wider text-theme-accent group-hover:brightness-125 transition-all font-mono">
-                SR
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-theme-primary group-hover:text-theme-accent transition-colors truncate max-w-[135px] xs:max-w-[200px] sm:max-w-none font-sans">
-              Saswat Ranjan Mohanty
-            </span>
-            <span className="text-[10px] sm:text-[11px] font-mono text-theme-secondary hidden xs:block truncate">
-              Software Engineer • Applied AI
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/90 hover:border-theme-accent flex items-center justify-center transition-colors shadow-xs">
+            <span className="text-xs sm:text-sm font-black tracking-wider text-theme-accent group-hover:brightness-125 transition-all font-mono">
+              SR
             </span>
           </div>
         </Link>
@@ -296,10 +287,10 @@ export function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="px-4 py-3 rounded-xl text-sm font-medium text-theme-secondary hover:text-theme-primary hover:bg-theme-hover active:bg-theme-accent-subtle transition-colors flex items-center justify-between min-h-[44px] touch-manipulation"
+                className="group px-4 py-3 rounded-xl text-sm font-medium text-theme-secondary hover:text-theme-primary hover:bg-theme-hover active:bg-theme-accent-subtle transition-colors flex items-center justify-between min-h-[44px] touch-manipulation"
               >
-                <span>{link.label}</span>
-                <ArrowUpRight size={14} className="text-theme-muted" />
+                <HoverRollText text={link.label} />
+                <ArrowUpRight size={14} className="text-theme-muted group-hover:text-theme-accent transition-colors" />
               </Link>
             ))}
 
