@@ -235,10 +235,25 @@ export const POKE_QUIPS = {
     "Squish! Calibration confirms maximum softness!",
     "Aww, thanks for the cheek boop! *happy wiggle*",
   ],
+  cheekPuff: [
+    "Puffing my cheeks like a blowfish!! Don't pop me! 🐡",
+    "*POOF* Full cheek defense shield activated!!",
+    "Keep pinching and I'm stealing your cursor next!!",
+  ],
   faceBoop: [
     "Boop!! Diagnostics: 100% adorable!",
     "Nose boop registered at 60 FPS!",
     "Beep-boop! You found the secret boop sensor!",
+  ],
+  faceSneeze: [
+    "A-A-ACHOO!! Too many nose boops tickled my CPU!! 🤧",
+    "*SNEEZE!* Bless me!! My nose sensor is tingling!",
+    "ACHOO!! Just sneezed out two unused React props!!",
+  ],
+  faceShades: [
+    "Tactical sunglasses deployed! Boop defense: 100%! 😎",
+    "Too cool to boop! Deal with it 😎",
+    "Auto-equipping Cyber Shades against excessive nose boops!",
   ],
   bellyHappy: [
     "Hehe! That belly tickles!! Tap again!",
@@ -255,12 +270,34 @@ export const POKE_QUIPS = {
     "MAXIMUM RAGE MODE!! LOOK AT MY BURNING HEAD!! 🔥😤",
     "TOO MANY POKES!! THERMAL THROTTLING AT 9000°C!! 🔥",
   ],
+  angryExtra: [
+    "STOP POKING THE VOLCANO!! FLAMES AT 200%!! 🔥🔥",
+    "HINT: PAT MY HEAD TO PUT OUT THE FIRE!! 🔥😡",
+    "CRITICAL MELTDOWN!! HEADPATS REQUIRED IMMEDIATELY!! 🔥",
+  ],
+  headSoothe: [
+    "Hmph... okay, headpats actually put out the fire... >///<",
+    "*vents steam* Fine, you win—headpats extinguish rage!",
+    "Phew! Headpats cooled my core down by 8000°C! 💕",
+  ],
   coolDown: [
     "Phew... *vents steam* ...okay okay, cooling down! Happy again!",
     "Deep breath... cooling fans back online. Friends again?",
     "Okay, fire extinguished! Back to good vibes!",
   ],
 } as const;
+
+export const ACCESSORY_EQUIP_QUIPS: Record<Exclude<AccessoryId, "none">, string> = {
+  halo: "Halo Ring equipped!! Pure zero-bug angelic energy ✨",
+  shades: "Cyber Shades on!! Looking effortlessly cool 😎",
+  headphones: "Studio Headphones on!! Vibing at 128 BPM 🎧",
+  cat: "Cat Ears unlocked!! Meow? Wait—why do these look so good?! 🐱",
+  crown: "Gold Crown unlocked!! Bow before King Mochi!! 👑",
+  wizard: "Wizard Hat equipped!! Casting `npm run magic`!! 🧙",
+  propeller: "Propeller Cap spinning up!! Ready for takeoff!! 🧢",
+  chef: "Chef Hat on!! Cooking up zero-latency commits!! 👨‍🍳",
+  box: "Stealth Box deployed!! Nothing to see here! 📦",
+};
 
 export const CHAT_FALLBACK_QUIPS: readonly string[] = [
   "Filing that message directly into my priority snack queue!",

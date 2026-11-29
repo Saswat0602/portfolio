@@ -1,6 +1,7 @@
 import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
   ACCESSORIES,
+  ACCESSORY_EQUIP_QUIPS,
   ART_RATINGS,
   BSOD_QUIPS,
   BUG_TAGS,
@@ -532,38 +533,146 @@ export function useCompanionActions(
     );
   }, [liveRef, say, simRef, spawnParticles]);
 
-  const handleFirstZoneTap = useCallback(
-    (zone: TouchZone) => {
+  const pushTapFx = useCallback(
+    (text: string, color: string, x: number, y: number) => {
+      const sim = simRef.current;
+      if (sim.floatingTexts.length > 10) sim.floatingTexts.shift();
+      sim.floatingTexts.push({
+        text,
+        x: clamp(x, 48, Math.max(80, sim.w - 48)),
+        y: clamp(y - 16, 44, Math.max(60, sim.h - 44)),
+        vy: -54,
+        age: 0,
+        life: 0.95,
+        color,
+      });
+      sim.soundRings.push({ x, y, r: 10, maxR: 62, age: 0, color });
+    },
+    [simRef]
+  );
+
+  const triggerAngryMode = useCallback(
+    (fxX: number, fxY: number, label = "🔥 OVERHEAT!") => {
+      const sim = simRef.current;
+      setMood("angry");
+      playComedySound("fire", liveRef.current.soundOn, 1.05);
+      spawnParticles("star", sim.x, sim.y - 68, 12, "#F97316");
+      pushTapFx(label, "#EF4444", fxX, fxY);
+      say(pickRandom(POKE_QUIPS.angry), 2800, true);
+    },
+    [liveRef, pushTapFx, say, setMood, simRef, spawnParticles]
+  );
+
+  const handleCheekOrFaceTap = useCallback(
+    (zone: "cheek" | "face", n: number, fxX: number, fxY: number) => {
       const sim = simRef.current;
       const sound = liveRef.current.soundOn;
+
       if (zone === "cheek") {
-        setMood("shy");
-        playComedySound("squeak", sound, 1.15);
-        spawnParticles("heart", sim.x, sim.y - 36, 5, "#FDA4AF");
-        say(pickRandom(POKE_QUIPS.cheekShy), 2400, true);
+        sim.sx = 1.32;
+        sim.sy = 0.74;
+        if (n === 1) {
+          setMood("shy");
+          playComedySound("squeak", sound, 1.15);
+          spawnParticles("heart", sim.x, sim.y - 36, 5, "#FDA4AF");
+          pushTapFx("SQUISH!", "#FB7185", fxX, fxY);
+          say(pickRandom(POKE_QUIPS.cheekShy), 2400, true);
+        } else if (n === 2) {
+          setMood("lovestruck");
+          playComedySound("giggle", sound, 1.24);
+          spawnParticles("heart", sim.x, sim.y - 42, 7, "#F43F5E");
+          pushTapFx("BLUSH ♥", "#F43F5E", fxX, fxY);
+          say(pickRandom(POKE_QUIPS.cheekHappy), 2400, true);
+        } else if (n === 3) {
+          sim.sx = 1.38;
+          sim.sy = 1.14;
+          setMood("smug");
+          playComedySound("poof", sound, 1.0);
+          spawnParticles("dust", sim.x, sim.y - 30, 8);
+          pushTapFx("PUFF! 🐡", "#F59E0B", fxX, fxY);
+          say(pickRandom(POKE_QUIPS.cheekPuff), 2500, true);
+        } else if (n === 4) {
+          setMood("grumpy");
+          playComedySound("boing", sound, 0.86);
+          pushTapFx("HEY! 😠", "#F59E0B", fxX, fxY);
+          say(pickRandom(POKE_QUIPS.grumpy), 2400, true);
+        } else {
+          triggerAngryMode(fxX, fxY, "🔥 CHEEK RAGE!");
+        }
         return;
       }
-      if (zone === "face") {
-        setMood("happy");
-        sim.faceScale = 0.72;
-        playComedySound("pop", sound, 1.25);
-        spawnParticles("star", sim.x, sim.y - 36, 6, "#FACC15");
-        say(pickRandom(POKE_QUIPS.faceBoop), 2300, true);
-        return;
+
+      sim.faceScale = 0.66;
+      const pitch = 1.0 + Math.min(n, 6) * 0.08;
+      if (n === 3) {
+        setMood("playful");
+        sim.faceScale = 0.58;
+        playComedySound("sneeze", sound, 1.1);
+        spawnParticles("tissue", sim.x, sim.y - 26, 7);
+        spawnParticles("confetti", sim.x, sim.y - 36, 8);
+        pushTapFx("ACHOO! 🤧", "#38BDF8", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.faceSneeze), 2500, true);
+      } else if (n === 5) {
+        setAccessory("shades");
+        setMood("smug");
+        playComedySound("chime", sound, 1.25);
+        spawnParticles("star", sim.x, sim.y - 44, 8, "#38BDF8");
+        pushTapFx("COOL MODE 😎", "#38BDF8", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.faceShades), 2600, true);
+      } else if (n >= 6) {
+        triggerAngryMode(fxX, fxY, "🔥 BOOP RAGE!");
+      } else {
+        setMood(n % 2 === 1 ? "happy" : "shy");
+        playComedySound("marimba", sound, pitch);
+        spawnParticles("star", sim.x, sim.y - 36, 5, "#FACC15");
+        pushTapFx(n === 1 ? "BOOP!" : `BOOP ×${n}!`, "#FACC15", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.faceBoop), 2200, true);
       }
-      setMood("happy");
-      playComedySound(zone === "head" ? "chime" : "giggle", sound, 1.2);
-      spawnParticles(zone === "head" ? "heart" : "confetti", sim.x, sim.y - 44, 7, "#FB7185");
-      say(pickRandom(zone === "head" ? POKE_QUIPS.headHappy : POKE_QUIPS.bellyHappy), 2300, true);
     },
-    [liveRef, say, setMood, simRef, spawnParticles]
+    [liveRef, pushTapFx, say, setAccessory, setMood, simRef, spawnParticles, triggerAngryMode]
+  );
+
+  const handleAngryTap = useCallback(
+    (zone: TouchZone, n: number, fxX: number, fxY: number) => {
+      const sim = simRef.current;
+      const sound = liveRef.current.soundOn;
+      if (zone === "head") {
+        pokeRef.current.count = 0;
+        sim.tapCombo.heat = 0.15;
+        setMood("shy");
+        playComedySound("poof", sound, 1.15);
+        spawnParticles("dust", sim.x, sim.y - 68, 10);
+        pushTapFx("❄ COOLED!", "#38BDF8", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.headSoothe), 2600, true);
+        return;
+      }
+      if (n === 6) {
+        sim.sx = 1.28;
+        sim.sy = 0.78;
+        playComedySound("fire", sound, 1.2);
+        spawnParticles("star", sim.x, sim.y - 68, 14, "#FDE047");
+        pushTapFx("🔥🔥 MAX RAGE!", "#EF4444", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.angryExtra), 2500, true);
+        return;
+      }
+      pokeRef.current.count = 0;
+      sim.tapCombo.heat = 0;
+      setMood("happy");
+      playComedySound("poof", sound, 1.05);
+      spawnParticles("dust", sim.x, sim.y - 54, 10);
+      pushTapFx("💨 VENTED!", "#10B981", fxX, fxY);
+      say(pickRandom(POKE_QUIPS.coolDown), 2600, true);
+    },
+    [liveRef, pokeRef, pushTapFx, say, setMood, simRef, spawnParticles]
   );
 
   const handleBodyPoke = useCallback(
-    (zone: TouchZone = "belly") => {
+    (zone: TouchZone = "belly", tapX?: number, tapY?: number) => {
       const sim = simRef.current;
       const sound = liveRef.current.soundOn;
-      sim.vAntBend = (Math.random() > 0.5 ? 1 : -1) * 320;
+      const fxX = tapX ?? sim.x;
+      const fxY = tapY ?? sim.y - 24;
+      sim.vAntBend = (Math.random() > 0.5 ? 1 : -1) * 380;
 
       if (liveRef.current.displayMood === "sleepy") {
         setMood("happy");
@@ -571,62 +680,73 @@ export function useCompanionActions(
         sim.sy = 1.16;
         playComedySound("chime", sound, 1.15);
         spawnParticles("dust", sim.x, sim.y + 34, 6);
+        pushTapFx("AWAKE! ✨", "#38BDF8", fxX, fxY);
         say(pickRandom(POKE_QUIPS.sleepyWake), 2700, true);
         return;
       }
 
       const now = performance.now();
-      if (now - pokeRef.current.lastAt > 5000) pokeRef.current.count = 0;
+      if (now - pokeRef.current.lastAt > 4800) pokeRef.current.count = 0;
       pokeRef.current.lastAt = now;
       pokeRef.current.lastZone = zone;
       pokeRef.current.count += 1;
       const n = pokeRef.current.count;
 
-      // Grounded elastic squash-and-stretch (no involuntary jump or backflip on multi-tap)
-      sim.sx = zone === "cheek" ? 1.28 : 1.18;
-      sim.sy = zone === "cheek" ? 0.78 : 0.84;
+      if (now - sim.tapCombo.lastAt > 3600) sim.tapCombo.count = 0;
+      sim.tapCombo.lastAt = now;
+      sim.tapCombo.count += 1;
+      sim.tapCombo.heat = clamp(sim.tapCombo.heat + 0.2, 0.24, 1);
 
-      if (liveRef.current.displayMood === "angry" && n >= 6) {
-        pokeRef.current.count = 0;
-        setMood("happy");
-        playComedySound("poof", sound, 1.1);
-        spawnParticles("dust", sim.x, sim.y - 54, 10);
-        say(pickRandom(POKE_QUIPS.coolDown), 2600, true);
+      sim.sx = 1.2;
+      sim.sy = 0.82;
+
+      if (liveRef.current.displayMood === "angry") {
+        handleAngryTap(zone, n, fxX, fxY);
+        return;
+      }
+      if (zone === "cheek" || zone === "face") {
+        handleCheekOrFaceTap(zone, n, fxX, fxY);
         return;
       }
 
-      if (n === 1) return handleFirstZoneTap(zone);
+      if (n === 1) {
+        setMood("happy");
+        playComedySound(zone === "head" ? "chime" : "giggle", sound, 1.18);
+        spawnParticles(zone === "head" ? "heart" : "confetti", sim.x, sim.y - 44, 7, "#FB7185");
+        pushTapFx(zone === "head" ? "PAT ♥" : "HEHE! ✨", "#FB7185", fxX, fxY);
+        say(pickRandom(zone === "head" ? POKE_QUIPS.headHappy : POKE_QUIPS.bellyHappy), 2300, true);
+        return;
+      }
       if (n === 2) {
-        const isCheek = zone === "cheek";
-        setMood(isCheek ? "happy" : "shy");
-        playComedySound(isCheek ? "giggle" : "squeak", sound, isCheek ? 1.2 : 1.12);
-        spawnParticles("heart", sim.x, sim.y - 44, 6, isCheek ? "#FB7185" : "#FDA4AF");
-        say(pickRandom(isCheek ? POKE_QUIPS.cheekHappy : POKE_QUIPS.headShy), 2400, true);
+        setMood("shy");
+        playComedySound("squeak", sound, 1.14);
+        spawnParticles("heart", sim.x, sim.y - 44, 6, "#FDA4AF");
+        pushTapFx("SHY! >///<", "#FDA4AF", fxX, fxY);
+        say(pickRandom(POKE_QUIPS.headShy), 2400, true);
         return;
       }
       if (n === 3) {
-        setAccessory(pickNextAccessory(liveRef.current.accessory));
-        setMood("happy");
-        playComedySound("chime", sound, 1.28);
+        const nextAcc = pickNextAccessory(liveRef.current.accessory);
+        setAccessory(nextAcc);
+        setMood(zone === "belly" ? "hype" : "happy");
+        playComedySound("chime", sound, 1.3);
         spawnParticles("confetti", sim.x, sim.y - 48, 12);
-        say(pickRandom(POKE_QUIPS.headAccessory), 2600, true);
+        pushTapFx("✨ GEAR UP!", "#A855F7", fxX, fxY);
+        say(nextAcc !== "none" ? ACCESSORY_EQUIP_QUIPS[nextAcc] : pickRandom(POKE_QUIPS.headAccessory), 2600, true);
         return;
       }
       if (n === 4) {
         setMood("grumpy");
         playComedySound("boing", sound, 0.85);
         spawnParticles("dust", sim.x, sim.y - 32, 6);
+        pushTapFx("HEATING UP! 🌡️", "#F59E0B", fxX, fxY);
         say(pickRandom(POKE_QUIPS.grumpy), 2500, true);
         return;
       }
 
-      // 5+ rapid taps -> Full Angry mode (red body + burning head)
-      setMood("angry");
-      playComedySound("fire", sound, 1.05);
-      spawnParticles("star", sim.x, sim.y - 68, 12, "#F97316");
-      say(pickRandom(POKE_QUIPS.angry), 2800, true);
+      triggerAngryMode(fxX, fxY, zone === "belly" ? "🔥 BOILING OVER!" : "🔥 OVERHEAT!");
     },
-    [handleFirstZoneTap, liveRef, pokeRef, say, setAccessory, setMood, simRef, spawnParticles]
+    [handleAngryTap, handleCheekOrFaceTap, liveRef, pokeRef, pushTapFx, say, setAccessory, setMood, simRef, spawnParticles, triggerAngryMode]
   );
 
   const triggerShakeStage = useCallback(() => {
@@ -826,15 +946,15 @@ export function useCompanionActions(
   const triggerHighFive = useCallback(() => {
     const sim = simRef.current;
     sim.edgePeek = null;
-    sim.vy = -260;
-    sim.sx = 1.24;
-    sim.sy = 0.78;
+    sim.sx = 1.2;
+    sim.sy = 0.84;
     sim.vHrX = 240;
     sim.vHrY = -360;
     playComedySound("chime", liveRef.current.soundOn, 1.3);
     spawnParticles("star", sim.x + 36, sim.y - 16, 9, "#F59E0B");
+    pushTapFx("HIGH FIVE! ⚡", "#F59E0B", sim.x + 36, sim.y - 16);
     say("*SLAP!* HIGH FIVE!! 10/10 TEAMWORK!", 2200, true);
-  }, [liveRef, say, simRef, spawnParticles]);
+  }, [liveRef, pushTapFx, say, simRef, spawnParticles]);
 
   const triggerKonami = useCallback(() => {
     const sim = simRef.current;
@@ -898,6 +1018,8 @@ export function useCompanionActions(
     sim.snacks = [];
     sim.portals = { cyan: null, orange: null, nextColor: "cyan" };
     sim.particles = [];
+    sim.floatingTexts = [];
+    sim.tapCombo = { count: 0, lastAt: 0, heat: 0 };
     sim.clone.active = false;
     sim.ball = null;
     sim.bugs = [];

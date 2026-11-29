@@ -145,6 +145,22 @@ export interface SoundRingEntity {
   color: string;
 }
 
+export interface FloatingTextEntity {
+  text: string;
+  x: number;
+  y: number;
+  vy: number;
+  age: number;
+  life: number;
+  color: string;
+}
+
+export interface TapComboState {
+  count: number;
+  lastAt: number;
+  heat: number;
+}
+
 export interface ArtVerdictState {
   title: string;
   score: string;
@@ -166,6 +182,8 @@ export interface DragState {
   offY: number;
   downAt: number;
   tapZone: TouchZone;
+  tapStageX: number;
+  tapStageY: number;
 }
 
 export interface StrokeTracker {
@@ -276,6 +294,8 @@ export interface SimState {
   criticScanY: number;
   miniClones: MiniCloneEntity[];
   soundRings: SoundRingEntity[];
+  floatingTexts: FloatingTextEntity[];
+  tapCombo: TapComboState;
   beatEnergy: number;
   particles: ParticleEntity[];
   rainDrops: RainDropState[];

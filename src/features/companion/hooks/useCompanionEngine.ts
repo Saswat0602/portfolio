@@ -523,8 +523,15 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
             sim.pet.fxCd = 0.34;
             actions.spawnParticles("heart", sim.x, sim.y - 74, 2, "#FB7185");
             if (sim.pet.strokes === 2) {
-              setMood("happy");
-              actions.say("Hehe... okay, that head-pat actually rocks.", 2400, true);
+              const wasAngry = liveRef.current.displayMood === "angry";
+              setMood(wasAngry ? "shy" : "happy");
+              if (wasAngry) {
+                sim.tapCombo.heat = 0.15;
+                actions.spawnParticles("dust", sim.x, sim.y - 68, 8);
+                actions.say("Hmph... okay, headpats put out the fire >///<", 2600, true);
+              } else {
+                actions.say("Hehe... okay, that head-pat actually rocks.", 2400, true);
+              }
             }
           }
           timersRef.current.pet = setTimeout(() => setPettingActive(false), 1200);
@@ -622,6 +629,8 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
         offY: sim.y - py,
         downAt: now,
         tapZone,
+        tapStageX: px,
+        tapStageY: py,
       };
     },
     [mood, stageRef]

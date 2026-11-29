@@ -488,6 +488,72 @@ function updateAndDrawParticles(
   ctx.globalAlpha = 1;
 }
 
+function updateAndDrawTapFeedback(
+  ctx: CanvasRenderingContext2D,
+  sim: SimState,
+  drawX: number,
+  drawY: number,
+  isDark: boolean,
+  dt: number
+): void {
+  // Subtle combo & mood heat indicator arc under Mochi when tapping
+  if (sim.tapCombo.heat > 0.04 && sim.tapCombo.count >= 2) {
+    const heat = clamp(sim.tapCombo.heat, 0, 1);
+    const barW = 72;
+    const bx = drawX - barW * 0.5;
+    const by = drawY + 68;
+    const barCol =
+      heat > 0.78 ? "#EF4444" : heat > 0.52 ? "#F59E0B" : heat > 0.28 ? "#FB7185" : "#38BDF8";
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, heat * 2.2);
+    ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.72)" : "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, barW, 5, 2.5);
+    ctx.fill();
+
+    ctx.fillStyle = barCol;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, Math.max(6, barW * heat), 5, 2.5);
+    ctx.fill();
+
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = barCol;
+    ctx.fillText(`×${sim.tapCombo.count} TAP`, drawX, by + 17);
+    ctx.restore();
+  }
+
+  for (let i = sim.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = sim.floatingTexts[i];
+    ft.age += dt;
+    if (ft.age >= ft.life) {
+      sim.floatingTexts.splice(i, 1);
+      continue;
+    }
+    ft.y += ft.vy * dt;
+    ft.vy *= Math.exp(-dt * 2.4);
+    const p = ft.age / ft.life;
+    const popScale = p < 0.16 ? 0.72 + (p / 0.16) * 0.38 : 1.1 - p * 0.15;
+    const alpha = p < 0.12 ? p / 0.12 : clamp(1 - (p - 0.35) / 0.65, 0, 1);
+
+    ctx.save();
+    ctx.translate(ft.x, ft.y);
+    ctx.scale(popScale, popScale);
+    ctx.globalAlpha = alpha;
+    ctx.font = '700 11.5px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = isDark ? "rgba(6, 11, 19, 0.85)" : "rgba(255, 255, 255, 0.92)";
+    ctx.lineWidth = 3.2;
+    ctx.lineJoin = "round";
+    ctx.strokeText(ft.text, 0, 0);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, 0, 0);
+    ctx.restore();
+  }
+}
+
 let wasCanvasDirty = false;
 
 export function renderCompanionStageCanvas(
@@ -512,6 +578,8 @@ export function renderCompanionStageCanvas(
     live.playMode === "bugs" ||
     live.trampolineOn ||
     sim.particles.length > 0 ||
+    sim.floatingTexts.length > 0 ||
+    sim.tapCombo.heat > 0.04 ||
     sim.snacks.length > 0 ||
     sim.strokes.length > 0 ||
     sim.activeStroke !== null ||
@@ -546,4 +614,5 @@ export function renderCompanionStageCanvas(
   if (live.trampolineOn) drawTrampoline(ctx, sim, isDark);
   drawSnacks(ctx, sim, isDark);
   updateAndDrawParticles(ctx, sim, isDark, dt);
+  updateAndDrawTapFeedback(ctx, sim, drawX, drawY, isDark, dt);
 }

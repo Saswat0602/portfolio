@@ -242,6 +242,9 @@ export function stepMiniClonesAndRings(
     if (sr.age >= 1) sim.soundRings.splice(i, 1);
   }
 
+  sim.tapCombo.heat = Math.max(0, sim.tapCombo.heat - dt * 0.22);
+  if (sim.tapCombo.heat <= 0.01) sim.tapCombo.count = 0;
+
   if (live.playMode === "laser") {
     for (let i = sim.laserTrail.length - 1; i > 0; i--) {
       sim.laserTrail[i].x += (sim.laserTrail[i - 1].x - sim.laserTrail[i].x) * 0.45;

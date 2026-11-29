@@ -34,7 +34,7 @@ export interface UseCompanionLoopParams {
   consumeSnack: (snack: SnackEntity) => void;
   say: (text: string, holdMs?: number, silent?: boolean) => void;
   spawnParticles: (kind: ParticleKind, x: number, y: number, count?: number, customColor?: string | null) => void;
-  handleBodyPoke: (zone?: TouchZone) => void;
+  handleBodyPoke: (zone?: TouchZone, tapX?: number, tapY?: number) => void;
   setIsHeld: Dispatch<SetStateAction<boolean>>;
   setDizzyActive: Dispatch<SetStateAction<boolean>>;
   setTickledActive: Dispatch<SetStateAction<boolean>>;
@@ -435,6 +435,8 @@ export function useCompanionLoop({
       const wasMoved = sim.drag.moved;
       const charge = sim.squishCharge;
       const tapZone = sim.drag.tapZone;
+      const tapStageX = sim.drag.tapStageX;
+      const tapStageY = sim.drag.tapStageY;
       sim.drag.active = false;
       sim.drag.moved = false;
       sim.squishCharge = 0;
@@ -482,7 +484,7 @@ export function useCompanionLoop({
         setWidgetOpen((v) => !v);
         playComedySound("pop", liveRef.current.soundOn, 1.1);
       } else {
-        handleBodyPoke(tapZone);
+        handleBodyPoke(tapZone, tapStageX, tapStageY);
       }
     };
 
