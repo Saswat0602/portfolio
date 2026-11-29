@@ -9,10 +9,6 @@ import {
   ArrowUpRight,
   MessageCircle,
   FileText,
-  Briefcase,
-  Rocket,
-  Cpu,
-  MessageSquare,
   ChevronDown,
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
@@ -25,8 +21,6 @@ export interface ContactSectionProps {
 interface TopicPreset {
   id: string;
   label: string;
-  badge: string;
-  icon: React.ElementType;
   subject: string;
   starterBody: string;
 }
@@ -34,37 +28,51 @@ interface TopicPreset {
 const TOPIC_PRESETS: TopicPreset[] = [
   {
     id: "fulltime",
-    label: "Full-Time Role",
-    badge: "Full-Time / SDE",
-    icon: Briefcase,
+    label: "Full-Time",
     subject: "Full-Stack & Applied AI Engineer Opportunity",
-    starterBody: `Hi Saswat,\n\nI reviewed your portfolio and would like to speak with you regarding an engineering opportunity with our team.\n\nCompany / Team: \nRole Scope: Full-Stack & Applied AI (SDE)\nLocation / Setup: Remote / Hybrid\nTimeline: \n\nLooking forward to connecting!`,
+    starterBody:
+      "Hi Saswat,\n\nI reviewed your portfolio and would like to discuss an engineering role with our team.\n\nCompany / Team: \nLocation: Remote / Hybrid\n\nBest,",
   },
   {
     id: "freelance",
-    label: "Freelance & Contract",
-    badge: "Freelance / MVP",
-    icon: Rocket,
-    subject: "Freelance Project & Contract Development Inquiry",
-    starterBody: `Hi Saswat,\n\nI would like to hire you for a freelance project / contract development.\n\nProject Scope: (Web Platform / Mobile App / AI Integration / MVP)\nKey Deliverables: \nTarget Timeline & Budget: \n\nLet me know your availability!`,
+    label: "Freelance",
+    subject: "Freelance Project Inquiry",
+    starterBody:
+      "Hi Saswat,\n\nI would like to collaborate on a freelance project.\n\nScope: (Web / Mobile / AI Integration)\nTimeline: \n\nLet me know your availability!",
   },
   {
     id: "ai-agents",
-    label: "Claude Code & AI Systems",
-    badge: "AI Copilots & RAG",
-    icon: Cpu,
-    subject: "Agentic AI & LLM Systems Collaboration",
-    starterBody: `Hi Saswat,\n\nI am interested in your work with Claude Code, multi-agent co-work architectures, AWS Bedrock, and pgvector RAG.\n\nProject Scope: \nKey Requirements: \nTarget Timeline: \n\nBest regards,`,
+    label: "AI Systems",
+    subject: "Agentic AI & RAG Collaboration",
+    starterBody:
+      "Hi Saswat,\n\nI am interested in collaborating on LLM copilots, RAG pipelines, or agent workflows.\n\nProject Scope: \n\nBest regards,",
   },
   {
     id: "advisory",
-    label: "Technical Advisory",
-    badge: "Advisory & Architecture",
-    icon: MessageSquare,
-    subject: "Technical Architecture & Advisory Consultation",
-    starterBody: `Hi Saswat,\n\nI would love to connect and chat about software architecture, system design, or engineering advisory.\n\nDiscussion Topic: \n\nCheers,`,
+    label: "Advisory",
+    subject: "Technical Architecture Discussion",
+    starterBody:
+      "Hi Saswat,\n\nI would love to connect about system architecture or engineering advisory.\n\nTopic: \n\nCheers,",
   },
 ];
+
+async function copyTextSafe(value: string): Promise<boolean> {
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+    const textArea = document.createElement("textarea");
+    textArea.value = value;
+    document.body.appendChild(textArea);
+    textArea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textArea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export function ContactSection({ isStandalone = false }: ContactSectionProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -79,7 +87,6 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
   const [draftSubject, setDraftSubject] = useState(selectedTopic.subject);
   const [draftBody, setDraftBody] = useState(selectedTopic.starterBody);
 
-  // Live Indian Standard Time (IST) clock
   useEffect(() => {
     const updateLocalTime = () => {
       try {
@@ -89,9 +96,9 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
           minute: "2-digit",
           hour12: true,
         }).format(new Date());
-        setLocalTime(`${formatted} IST (UTC+5:30)`);
+        setLocalTime(`${formatted} IST`);
       } catch {
-        setLocalTime("IST (UTC+5:30)");
+        setLocalTime("IST");
       }
     };
 
@@ -107,299 +114,238 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
   };
 
   const handleCopyEmail = async () => {
-    try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(userData.about.email);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = userData.about.email;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textArea);
-      }
+    if (await copyTextSafe(userData.about.email)) {
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2400);
-    } catch {
-      // Fallback handled gracefully
     }
   };
 
   const handleCopyDraft = async () => {
-    try {
-      const fullText = `Subject: ${draftSubject}\n\n${draftBody}`;
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(fullText);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = fullText;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textArea);
-      }
+    const fullText = `Subject: ${draftSubject}\n\n${draftBody}`;
+    if (await copyTextSafe(fullText)) {
       setCopiedDraft(true);
       setTimeout(() => setCopiedDraft(false), 2400);
-    } catch {
-      // Fallback handled gracefully
     }
   };
 
-  // Structured mailto URL with user-edited subject and message
   const mailtoSubject = encodeURIComponent(draftSubject || selectedTopic.subject);
   const mailtoBody = encodeURIComponent(draftBody || selectedTopic.starterBody);
   const mailtoUrl = `mailto:${userData.about.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
-
-  // Direct WhatsApp chat link
   const whatsappUrl = `https://wa.me/919178842947?text=${encodeURIComponent(
     `Hi Saswat,\n\nRegarding ${draftSubject}:`
   )}`;
 
   const content = (
-    <div className="max-w-5xl mx-auto">
-      {/* 1. Header (Open, typography-led, no boxes) */}
-      <div className="mb-6 sm:mb-14">
-        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-mono text-theme-accent uppercase tracking-wider mb-2 sm:mb-3 font-medium">
-          <span>Open for Full-Time Roles &amp; Freelance Projects</span>
-        </div>
-
-        {isStandalone ? (
-          <h1 className="text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-black font-sans text-theme-primary tracking-tight mb-2.5 sm:mb-4 break-words">
-            Let&apos;s build something <span className="text-theme-accent">exceptional</span> together.
-          </h1>
-        ) : (
-          <h2 className="text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-black font-sans text-theme-primary tracking-tight mb-2.5 sm:mb-4 break-words">
-            Let&apos;s build something <span className="text-theme-accent">exceptional</span> together.
-          </h2>
-        )}
-
-        <p className="hidden sm:block max-w-2xl text-base md:text-lg text-theme-secondary font-light leading-relaxed">
-          {userData.contact.message}
-        </p>
-      </div>
-
-      {/* 2. Direct Email Action (Large typography, no box container) */}
-      <div className="pb-6 sm:pb-12 mb-6 sm:mb-12 border-b border-theme-border/60 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
-        <div>
-          <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-theme-muted block mb-1.5 sm:mb-2 font-medium">
-            Direct Inbound Email
+    <div className="max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Column: Direct Contact & Identity */}
+        <div className="lg:col-span-6 flex flex-col">
+          <span className="text-[11px] font-mono text-theme-accent uppercase tracking-widest mb-2.5 font-medium">
+            Open for Roles &amp; Projects
           </span>
-          <a
-            href={mailtoUrl}
-            className="text-[clamp(1rem,4.6vw,1.35rem)] sm:text-4xl md:text-5xl font-mono font-bold text-theme-primary hover:text-theme-accent transition-colors tracking-tight flex items-center gap-2 sm:gap-3 group whitespace-nowrap"
-            title="Click to draft an email"
-          >
-            <span>{userData.about.email}</span>
-            <ArrowUpRight
-              size={22}
-              className="text-theme-muted group-hover:text-theme-accent group-hover:translate-x-1 group-hover:-translate-y-1 transition-all flex-shrink-0 sm:w-[26px] sm:h-[26px]"
-            />
-          </a>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-6 flex-shrink-0">
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="inline-flex items-center gap-2 py-2 text-xs font-mono text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer min-h-[44px]"
-          >
-            {copiedEmail ? (
-              <>
-                <Check size={14} className="text-theme-accent" />
-                <span className="text-theme-accent font-semibold">Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy size={14} className="text-theme-muted" />
-                <span className="underline underline-offset-4 decoration-theme-border hover:decoration-theme-accent">
-                  Copy Email
-                </span>
-              </>
-            )}
-          </button>
+          {isStandalone ? (
+            <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight leading-[1.08] mb-3 break-words">
+              Let&apos;s build something{" "}
+              <span className="text-theme-accent">exceptional</span> together.
+            </h1>
+          ) : (
+            <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight leading-[1.08] mb-3 break-words">
+              Let&apos;s build something{" "}
+              <span className="text-theme-accent">exceptional</span> together.
+            </h2>
+          )}
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 py-2 text-xs font-mono text-emerald-400 hover:text-emerald-300 transition-colors min-h-[44px]"
-          >
-            <MessageCircle size={14} />
-            <span className="underline underline-offset-4 decoration-emerald-500/40">WhatsApp</span>
-          </a>
-        </div>
-      </div>
+          <p className="hidden sm:block text-sm md:text-base text-theme-secondary font-light leading-relaxed mb-7 max-w-lg">
+            {userData.contact.message}
+          </p>
 
-      {/* 3. Direct Channels & Telemetry (Pure inline links, no card boxes) */}
-      <div className="pb-6 sm:pb-12 mb-6 sm:mb-12 border-b border-theme-border/60 flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs font-mono">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-7">
-          <a
-            href={`tel:${userData.about.phone}`}
-            className="flex items-center gap-1.5 text-theme-secondary hover:text-theme-primary transition-colors group"
-          >
-            <span className="text-theme-muted">Tel:</span>
-            <span className="font-semibold text-theme-primary">{userData.about.phone}</span>
-          </a>
-
-          <a
-            href="https://github.com/Saswat0602"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-theme-secondary hover:text-theme-primary transition-colors group"
-          >
-            <GithubIcon size={14} className="text-theme-accent" />
-            <span>GitHub</span>
-            <ArrowUpRight size={11} className="text-theme-muted group-hover:text-theme-primary transition-colors" />
-          </a>
-
-          <a
-            href="https://www.linkedin.com/in/saswat0602"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-theme-secondary hover:text-theme-primary transition-colors group"
-          >
-            <LinkedinIcon size={14} className="text-theme-accent" />
-            <span>LinkedIn</span>
-            <ArrowUpRight size={11} className="text-theme-muted group-hover:text-theme-primary transition-colors" />
-          </a>
-
-          <a
-            href="/saswat_ranjan_mohanty.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-theme-secondary hover:text-theme-primary transition-colors group"
-          >
-            <FileText size={14} className="text-theme-accent" />
-            <span>Resume PDF</span>
-            <ArrowUpRight size={11} className="text-theme-muted group-hover:text-theme-primary transition-colors" />
-          </a>
-        </div>
-
-        <div className="flex items-center gap-2 text-theme-muted text-[11px]">
-          <span>Bhubaneswar, IN</span>
-          <span>•</span>
-          <span>{localTime || "IST (UTC+5:30)"}</span>
-        </div>
-      </div>
-
-      {/* 4. Open-Notepad Mail Launcher (Collapsible on mobile, always open on md+) */}
-      <div>
-        <button
-          type="button"
-          onClick={() => setDraftOpenMobile((v) => !v)}
-          aria-expanded={draftOpenMobile}
-          className="md:hidden w-full flex items-center justify-between py-3 border-b border-theme-border text-xs font-mono font-semibold text-theme-primary min-h-[44px] mb-4 cursor-pointer"
-        >
-          <span className="flex items-center gap-2">
-            <Mail size={14} className="text-theme-accent" />
-            <span>{draftOpenMobile ? "Hide Email Draft Composer" : "Compose & Customize Email Draft"}</span>
-          </span>
-          <ChevronDown
-            size={15}
-            className={`text-theme-muted transition-transform duration-200 ${draftOpenMobile ? "rotate-180 text-theme-accent" : ""}`}
-          />
-        </button>
-
-        <div className={`${draftOpenMobile ? "block" : "hidden"} md:block`}>
-          <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-theme-accent font-semibold block mb-1">
-                Quick Email Starter
-              </span>
-              <h3 className="text-base sm:text-xl font-bold font-sans text-theme-primary tracking-tight">
-                Customize &amp; Launch in Your Mail App
-              </h3>
-            </div>
-
-            <span className="text-xs font-mono text-theme-muted">
-              Tap a topic to auto-fill the draft
+          {/* Primary Email CTA */}
+          <div className="mt-2 mb-5">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-theme-muted block mb-1.5">
+              Direct Email
             </span>
-          </div>
-
-          {/* Soft topic chips */}
-          <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-5 sm:mb-6">
-            {TOPIC_PRESETS.map((topic) => {
-              const isSelected = selectedTopicId === topic.id;
-              return (
-                <button
-                  key={topic.id}
-                  type="button"
-                  onClick={() => handleSelectTopic(topic)}
-                  className={`px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer min-h-[40px] sm:min-h-0 ${
-                    isSelected
-                      ? "bg-theme-accent text-white dark:text-zinc-950 font-semibold shadow-xs"
-                      : "text-theme-secondary hover:text-theme-primary hover:bg-theme-surface border border-transparent hover:border-theme-border/60"
-                  }`}
-                >
-                  {topic.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Seamless Notepad Canvas */}
-          <div className="relative border-l-2 border-theme-accent/60 pl-4 sm:pl-6 py-2 mb-5 sm:mb-6 flex flex-col gap-3 sm:gap-4">
-            {/* Subject Line */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-xs font-mono">
-              <span className="text-theme-muted uppercase tracking-wider text-[11px] flex-shrink-0 font-medium">
-                Subject:
-              </span>
-              <input
-                type="text"
-                value={draftSubject}
-                onChange={(e) => setDraftSubject(e.target.value)}
-                className="flex-1 bg-transparent text-sm sm:text-base font-mono font-medium text-theme-primary focus:outline-none placeholder:text-theme-muted border-b border-theme-border/50 pb-1 focus:border-theme-accent transition-colors"
-              />
-            </div>
-
-            {/* Message Body */}
-            <div className="flex flex-col gap-1 text-xs font-mono">
-              <span className="text-theme-muted uppercase tracking-wider text-[10px]">
-                Draft Template (Editable):
-              </span>
-              <textarea
-                rows={4}
-                value={draftBody}
-                onChange={(e) => setDraftBody(e.target.value)}
-                className="w-full bg-transparent text-xs sm:text-sm font-mono text-theme-secondary focus:text-theme-primary focus:outline-none resize-none leading-relaxed"
-              />
-            </div>
-          </div>
-
-          {/* Action Row */}
-          <div className="flex flex-wrap items-center gap-3">
-            <CoordinateInkButton
+            <a
               href={mailtoUrl}
-              label="Open in Email App"
-              variant="primary"
-              size="md"
-              rounded="xl"
-              icon={<Mail size={15} />}
-              iconPosition="left"
-              className="font-mono text-xs font-bold min-h-[44px]"
-            />
+              className="inline-flex items-center gap-2 text-[clamp(1rem,4.6vw,1.35rem)] sm:text-2xl md:text-[26px] font-mono font-bold text-theme-primary hover:text-theme-accent transition-colors tracking-tight group whitespace-nowrap"
+              title="Open in your mail app"
+            >
+              <span>{userData.about.email}</span>
+              <ArrowUpRight
+                size={20}
+                className="text-theme-muted group-hover:text-theme-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0"
+              />
+            </a>
+          </div>
 
+          {/* Clean Action Row */}
+          <div className="flex flex-wrap items-center gap-2.5 mb-7">
             <button
               type="button"
-              onClick={handleCopyDraft}
-              className="inline-flex items-center gap-2 py-2 text-xs font-mono text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer min-h-[44px]"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-theme-border bg-theme-surface/70 hover:border-theme-accent text-xs font-mono text-theme-secondary hover:text-theme-primary transition-colors cursor-pointer min-h-[40px]"
             >
-              {copiedDraft ? (
+              {copiedEmail ? (
                 <>
-                  <Check size={14} className="text-theme-accent" />
-                  <span className="font-semibold text-theme-accent">Copied!</span>
+                  <Check size={13} className="text-theme-accent" />
+                  <span className="text-theme-accent font-semibold">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy size={14} className="text-theme-muted" />
-                  <span className="underline underline-offset-4 decoration-theme-border">Copy Message Text</span>
+                  <Copy size={13} className="text-theme-muted" />
+                  <span>Copy Email</span>
                 </>
               )}
             </button>
 
-            <span className="text-[11px] font-mono text-theme-muted hidden sm:inline ml-auto">
-              Launches default mail client (Gmail, Apple Mail, Outlook)
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/15 text-xs font-mono text-emerald-400 transition-colors min-h-[40px]"
+            >
+              <MessageCircle size={13} />
+              <span>WhatsApp</span>
+            </a>
+
+            <a
+              href="/saswat_ranjan_mohanty.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-theme-border bg-theme-surface/70 hover:border-theme-accent text-xs font-mono text-theme-secondary hover:text-theme-primary transition-colors min-h-[40px]"
+            >
+              <FileText size={13} className="text-theme-accent" />
+              <span>Resume</span>
+            </a>
+          </div>
+
+          {/* Clean Inline Links & Location */}
+          <div className="pt-4 border-t border-theme-border/60 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-theme-muted">
+            <a
+              href={`tel:${userData.about.phone}`}
+              className="hover:text-theme-primary transition-colors"
+            >
+              {userData.about.phone}
+            </a>
+            <a
+              href="https://github.com/Saswat0602"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-theme-primary transition-colors"
+            >
+              <GithubIcon size={13} className="text-theme-accent" />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/saswat0602"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-theme-primary transition-colors"
+            >
+              <LinkedinIcon size={13} className="text-theme-accent" />
+              <span>LinkedIn</span>
+            </a>
+            <span className="ml-auto text-[11px] hidden sm:inline">
+              Bhubaneswar · {localTime || "IST"}
             </span>
+          </div>
+        </div>
+
+        {/* Right Column: Clean Quick Note Composer */}
+        <div className="lg:col-span-6">
+          <button
+            type="button"
+            onClick={() => setDraftOpenMobile((v) => !v)}
+            aria-expanded={draftOpenMobile}
+            className="md:hidden w-full flex items-center justify-between py-3 border-t border-b border-theme-border/70 text-xs font-mono font-semibold text-theme-primary min-h-[44px] cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <Mail size={14} className="text-theme-accent" />
+              <span>{draftOpenMobile ? "Hide Quick Message" : "Send a Quick Message"}</span>
+            </span>
+            <ChevronDown
+              size={15}
+              className={`text-theme-muted transition-transform duration-200 ${
+                draftOpenMobile ? "rotate-180 text-theme-accent" : ""
+              }`}
+            />
+          </button>
+
+          <div
+            className={`${
+              draftOpenMobile ? "block mt-4" : "hidden"
+            } md:block rounded-2xl border border-theme-border/70 bg-theme-surface/50 p-4 sm:p-6`}
+          >
+            {/* Topic Selector Pills */}
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {TOPIC_PRESETS.map((topic) => {
+                const isSelected = selectedTopicId === topic.id;
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => handleSelectTopic(topic)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-theme-accent text-white dark:text-zinc-950 font-semibold"
+                        : "text-theme-secondary hover:text-theme-primary hover:bg-theme-surface-elevated"
+                    }`}
+                  >
+                    {topic.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Subject */}
+            <input
+              type="text"
+              aria-label="Email subject"
+              value={draftSubject}
+              onChange={(e) => setDraftSubject(e.target.value)}
+              className="w-full bg-transparent text-sm font-mono font-semibold text-theme-primary focus:outline-none border-b border-theme-border/60 pb-2.5 mb-3 focus:border-theme-accent transition-colors"
+            />
+
+            {/* Message */}
+            <textarea
+              rows={5}
+              aria-label="Email message"
+              value={draftBody}
+              onChange={(e) => setDraftBody(e.target.value)}
+              className="w-full bg-transparent text-xs sm:text-sm font-mono text-theme-secondary focus:text-theme-primary focus:outline-none resize-none leading-relaxed mb-4"
+            />
+
+            {/* Actions */}
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-theme-border/60">
+              <CoordinateInkButton
+                href={mailtoUrl}
+                label="Send Email"
+                variant="primary"
+                size="md"
+                rounded="xl"
+                icon={<Mail size={14} />}
+                iconPosition="left"
+                className="font-mono text-xs font-bold min-h-[42px]"
+              />
+
+              <button
+                type="button"
+                onClick={handleCopyDraft}
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-theme-muted hover:text-theme-primary transition-colors cursor-pointer py-2"
+              >
+                {copiedDraft ? (
+                  <>
+                    <Check size={13} className="text-theme-accent" />
+                    <span className="text-theme-accent font-semibold">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={13} />
+                    <span>Copy text</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -413,7 +359,7 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="w-full py-10 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border/60 transition-colors duration-300 max-w-full overflow-hidden"
+      className="w-full py-12 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border/60 transition-colors duration-300 max-w-full overflow-hidden"
     >
       {content}
     </section>
