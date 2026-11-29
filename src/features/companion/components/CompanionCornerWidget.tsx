@@ -249,10 +249,9 @@ export function CompanionCornerWidget() {
         isHeld={isHeld}
         cursorSnatched={cursorSnatched}
         portfolioHover={portfolioHover}
-        onDoubleClick={triggerBackflip}
         onPointerDown={startRigDrag}
         onHeadPet={handleHeadPet}
-        onPokeKey={handleBodyPoke}
+        onPokeKey={() => handleBodyPoke("belly")}
         onHighFive={triggerHighFive}
         initialTransform="translate3d(84vw, 44vh, 0) translate(-50%, -50%) scale(0.76)"
       />

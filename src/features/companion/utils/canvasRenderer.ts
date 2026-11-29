@@ -57,6 +57,28 @@ function drawMoodBackdropFx(
     }
   }
 
+  if (dm === "angry") {
+    const heatG = ctx.createRadialGradient(drawX, drawY - 40, 12, drawX, drawY - 40, 96);
+    heatG.addColorStop(0, "rgba(239, 68, 68, 0.24)");
+    heatG.addColorStop(0.55, "rgba(249, 115, 22, 0.10)");
+    heatG.addColorStop(1, "rgba(239, 68, 68, 0)");
+    ctx.fillStyle = heatG;
+    ctx.beginPath();
+    ctx.arc(drawX, drawY - 40, 96, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 8; i++) {
+      const phase = (t * 1.35 + i * 0.125) % 1;
+      const ex = drawX + Math.sin(i * 2.1 + t * 5.5) * 34;
+      const ey = drawY - 58 - phase * 62;
+      const alpha = (1 - phase) * 0.85;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${alpha.toFixed(2)})` : `rgba(249, 115, 22, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.2 * (1 - phase * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   if (dm === "existential") {
     const cloudX = drawX;
     const cloudY = drawY - 122;
@@ -482,6 +504,7 @@ export function renderCompanionStageCanvas(
     live.displayMood === "dramatic" ||
     live.displayMood === "caffeinated" ||
     live.displayMood === "zen" ||
+    live.displayMood === "angry" ||
     live.displayMood === "existential" ||
     live.playMode === "laser" ||
     live.playMode === "magnet" ||

@@ -501,7 +501,7 @@ export function CompanionHomeDock({
           [
             { id: "styles", label: "Styles & Gear" },
             { id: "modes", label: `Modes (${PLAY_MODES.length})` },
-            { id: "moods", label: "Moods (12)" },
+            { id: "moods", label: `Moods (${MOODS.length})` },
             { id: "toys", label: "Snacks & Toys" },
             { id: "pranks", label: "Pranks" },
           ] as const

@@ -28,6 +28,7 @@ import type {
   PortfolioHoverTarget,
   SimState,
   StickyNoteState,
+  TouchZone,
   ViewMode,
 } from "../types";
 import { clamp } from "../utils/physics";
@@ -107,7 +108,11 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
 
   const elementsRef = useRef<CompanionElements>(createEmptyElements());
   const timersRef = useRef<CompanionTimers>(createEmptyTimers());
-  const pokeRef = useRef({ count: 0, lastAt: 0 });
+  const pokeRef = useRef<{ count: number; lastAt: number; lastZone: TouchZone }>({
+    count: 0,
+    lastAt: 0,
+    lastZone: "belly",
+  });
   const polaroidSeqRef = useRef(1);
   const snackSeqRef = useRef(1);
   const simRef = useRef<SimState>(createInitialSimState());
@@ -517,7 +522,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
           if (sim.pet.fxCd <= 0) {
             sim.pet.fxCd = 0.34;
             actions.spawnParticles("heart", sim.x, sim.y - 74, 2, "#FB7185");
-            if (sim.pet.strokes === 2) actions.say("Hehe... okay, that head-pat actually rocks.", 2400, true);
+            if (sim.pet.strokes === 2) {
+              setMood("happy");
+              actions.say("Hehe... okay, that head-pat actually rocks.", 2400, true);
+            }
           }
           timersRef.current.pet = setTimeout(() => setPettingActive(false), 1200);
         }
@@ -589,6 +597,16 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
       const r = stageRef.current?.getBoundingClientRect();
       const px = r ? e.clientX - r.left : e.clientX;
       const py = r ? e.clientY - r.top : e.clientY;
+      const svgRect = e.currentTarget.getBoundingClientRect();
+      let tapZone: TouchZone = "belly";
+      if (svgRect.width > 0 && svgRect.height > 0) {
+        const nx = ((e.clientX - svgRect.left) / svgRect.width) * 340;
+        const ny = ((e.clientY - svgRect.top) / svgRect.height) * 320;
+        if (ny < 122) tapZone = "head";
+        else if (ny < 182 && nx >= 142 && nx <= 198) tapZone = "face";
+        else if (ny < 182) tapZone = "cheek";
+        else tapZone = "belly";
+      }
       const sim = simRef.current;
       sim.edgePeek = null;
       sim.drag = {
@@ -603,6 +621,7 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
         offX: sim.x - px,
         offY: sim.y - py,
         downAt: now,
+        tapZone,
       };
     },
     [mood, stageRef]

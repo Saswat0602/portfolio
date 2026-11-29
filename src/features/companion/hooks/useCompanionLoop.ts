@@ -6,6 +6,7 @@ import type {
   ParticleKind,
   SimState,
   SnackEntity,
+  TouchZone,
   ViewMode,
 } from "../types";
 import { FLING_QUIPS, TICKLE_QUIPS } from "@/lib/data";
@@ -33,7 +34,7 @@ export interface UseCompanionLoopParams {
   consumeSnack: (snack: SnackEntity) => void;
   say: (text: string, holdMs?: number, silent?: boolean) => void;
   spawnParticles: (kind: ParticleKind, x: number, y: number, count?: number, customColor?: string | null) => void;
-  handleBodyPoke: () => void;
+  handleBodyPoke: (zone?: TouchZone) => void;
   setIsHeld: Dispatch<SetStateAction<boolean>>;
   setDizzyActive: Dispatch<SetStateAction<boolean>>;
   setTickledActive: Dispatch<SetStateAction<boolean>>;
@@ -433,6 +434,7 @@ export function useCompanionLoop({
       if (!sim.drag.active) return;
       const wasMoved = sim.drag.moved;
       const charge = sim.squishCharge;
+      const tapZone = sim.drag.tapZone;
       sim.drag.active = false;
       sim.drag.moved = false;
       sim.squishCharge = 0;
@@ -480,7 +482,7 @@ export function useCompanionLoop({
         setWidgetOpen((v) => !v);
         playComedySound("pop", liveRef.current.soundOn, 1.1);
       } else {
-        handleBodyPoke();
+        handleBodyPoke(tapZone);
       }
     };
 

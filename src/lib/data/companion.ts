@@ -18,6 +18,9 @@ export type PlayModeId = "interact" | "laser" | "magnet" | "catch" | "paint" | "
 
 export type MoodId =
   | "playful"
+  | "happy"
+  | "shy"
+  | "angry"
   | "smug"
   | "dramatic"
   | "caffeinated"
@@ -116,7 +119,7 @@ export const ACCESSORIES: readonly AccessoryMeta[] = [
 ] as const;
 
 export const PLAY_MODES: readonly PlayModeMeta[] = [
-  { id: "interact", label: "Interact", hint: "Rub head · Hold to squish-launch · Drag to fling · Click to poke" },
+  { id: "interact", label: "Interact", hint: "Tap head, cheeks, face or belly · Multi-tap for moods & gear · Hold to launch · Drag to fling" },
   { id: "laser", label: "Laser", hint: "Move pointer to tease with crimson laser (Esc to exit)" },
   { id: "magnet", label: "Magnet", hint: "Orbits cursor · Click anywhere to fire magnetic repel pulse" },
   { id: "catch", label: "Catch", hint: "Move cursor paddle to rally the glowing sphere!" },
@@ -207,28 +210,55 @@ export const POKE_QUIPS = {
     "WHO DARES INTERRUPT MY GARBAGE COLLECTION NAP?!",
     "5 MORE MINUTES—OH! PRODUCTION IS ON FIRE?! IM AWAKE!",
   ],
-  first: [
-    "Hey! Watch the matte clearcoat!",
-    "Boop! Keep poking and see what my spring torque does.",
-    "Excuse me, that tickles my collision box!",
-    "Yo! Treat a 60FPS SVG with a little luxury!",
+  headHappy: [
+    "Pat pat!! +100 morale, zero warnings!",
+    "Ooh gentle headpats! My antenna approves!",
+    "Hehe, keep patting my head—pure serotonin!",
   ],
-  second: [
-    "Excuse me? Two pokes in a row?!",
-    "Strike two, buddy. My eyebrows are officially lowering.",
-    "Do I look like a mechanical keyboard switch to you?!",
-    "Keep testing my patience and I steal your cursor!",
+  headShy: [
+    "W-wait... too many headpats, my LEDs are blushing! >///<",
+    "Staaahp! You're messing up my matte clearcoat hair!!",
+    "Okay okay, stop looking at me like that!! *blushes*",
   ],
-  third: [
-    "One more poke and I enter Beyblade panic mode!!",
-    "WARNING: Threat level Midnight! Back away from the vinyl!",
-    "Three pokes?! Initiating orbital defense spin in 3... 2...",
-    "That is IT—one more boop and nobody gets clean commits!",
+  headAccessory: [
+    "Ooh!! New headgear unlocked from headpatting!! How do I look?",
+    "Surprise style swap!! Fashion module activated!",
+    "Tadaaa!! Fresh accessory equipped! Tap again if you dare!",
   ],
-  spinTop: [
-    "PANIC SPINNING TOP ENGAGED!! WOOOOOO!!",
-    "MAXIMUM GYROSCOPE OVERDRIVE!!",
-    "YOU ASKED FOR IT—BEYBLADE PROTOCOL ACTIVATED!!",
+  cheekShy: [
+    "Eep!! Don't pinch my cheeks in public!! >///<",
+    "Hey! My cheeks are 100% squishy designer vinyl—hands off!",
+    "Bwah! Why are you squishing my face?! *blushes fiercely*",
+  ],
+  cheekHappy: [
+    "Hehe okay, cheek squishes actually rock!",
+    "Squish! Calibration confirms maximum softness!",
+    "Aww, thanks for the cheek boop! *happy wiggle*",
+  ],
+  faceBoop: [
+    "Boop!! Diagnostics: 100% adorable!",
+    "Nose boop registered at 60 FPS!",
+    "Beep-boop! You found the secret boop sensor!",
+  ],
+  bellyHappy: [
+    "Hehe! That belly tickles!! Tap again!",
+    "Boing! Soft marshmallow physics engaged!",
+    "Yay! Attention! Keep tapping to see my moods!",
+  ],
+  grumpy: [
+    "Okay buddy, personal space... my eyebrows are lowering.",
+    "Strike four! Do I look like a mechanical switch to you?!",
+    "Hey! Stop poking me or I am going nuclear!!",
+  ],
+  angry: [
+    "THAT'S IT!! OVERHEATING!! MY HEAD IS LITERALLY ON FIRE!! 🔥😡",
+    "MAXIMUM RAGE MODE!! LOOK AT MY BURNING HEAD!! 🔥😤",
+    "TOO MANY POKES!! THERMAL THROTTLING AT 9000°C!! 🔥",
+  ],
+  coolDown: [
+    "Phew... *vents steam* ...okay okay, cooling down! Happy again!",
+    "Deep breath... cooling fans back online. Friends again?",
+    "Okay, fire extinguished! Back to good vibes!",
   ],
 } as const;
 
@@ -255,9 +285,45 @@ export const MOODS: readonly MoodMeta[] = [
       "Catch me if you can—my springs are freshly oiled!",
       "Toss me a snack or switch to Laser, Catch, Magnet, or Paint!",
       "Hold me down to charge a giant squish-launch jump!",
-      "Double-click me for an Olympic-grade 360 backflip!",
+      "Multi-tap my head, cheeks, or belly to see my moods & gear!",
       "I run on zero layout shift and pure Saturday cartoon physics.",
       "Swipe the Tickle Feather near me—I dare you!",
+    ],
+  },
+  {
+    id: "happy",
+    label: "Happy",
+    pitch: 1.18,
+    quips: [
+      "Yay!! Everything compiled green on the first try!",
+      "Pure 60FPS serotonin right now!! *happy bounce*",
+      "You + this portfolio = immaculate engineering vibes!",
+      "Smiling from ear to antenna! Keep tapping for surprises!",
+      "Life is good when zero hydration warnings exist!",
+    ],
+  },
+  {
+    id: "shy",
+    label: "Shy",
+    pitch: 1.22,
+    quips: [
+      "Eep! Why are you staring at my pixels like that?! >///<",
+      "Staaahp... you're making my LEDs turn rosy pink!!",
+      "Um, hi... please be gentle with my collision box >///<",
+      "*bashful antenna wiggle* I wasn't expecting company!",
+      "Wait... do I really look cute in this outfit? *hides face*",
+    ],
+  },
+  {
+    id: "angry",
+    label: "Angry",
+    pitch: 0.68,
+    quips: [
+      "MY HEAD IS LITERALLY ON FIRE!! WHO TOUCHED PROD?! 🔥😡",
+      "CPU AT 105°C!! STOP POKE-TESTING MY PATIENCE!! 🔥",
+      "RED ALERT!! FULL THERMAL RAGE ACTIVATED!! 🔥😤",
+      "ONE MORE UNTESTED HOTFIX AND I MELT THE VIEWPORT!! 🔥",
+      "BOILING OVER!! DO NOT COME NEAR ME WITH THAT CURSOR!! 🔥😡",
     ],
   },
   {

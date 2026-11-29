@@ -242,10 +242,9 @@ export function CompanionStudio({ defaultFullscreen = false }: CompanionStudioPr
           isHeld={isHeld}
           cursorSnatched={cursorSnatched}
           portfolioHover={portfolioHover}
-          onDoubleClick={triggerBackflip}
           onPointerDown={startRigDrag}
           onHeadPet={handleHeadPet}
-          onPokeKey={handleBodyPoke}
+          onPokeKey={() => handleBodyPoke("belly")}
           onHighFive={triggerHighFive}
         />
 

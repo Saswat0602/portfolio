@@ -1,5 +1,6 @@
 import { useCallback, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import {
+  ACCESSORIES,
   ART_RATINGS,
   BSOD_QUIPS,
   BUG_TAGS,
@@ -32,12 +33,20 @@ import type {
   SimState,
   SnackEntity,
   StickyNoteState,
+  TouchZone,
 } from "../types";
 import { clamp } from "../utils/physics";
 import { getAudioContext, playComedySound } from "../utils/audio";
 
 function pickRandom<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
+}
+
+const TOUCH_ACCESSORIES = ACCESSORIES.filter((a) => a.id !== "none" && a.id !== "box");
+
+function pickNextAccessory(current: AccessoryId): AccessoryId {
+  const idx = TOUCH_ACCESSORIES.findIndex((a) => a.id === current);
+  return TOUCH_ACCESSORIES[(idx + 1) % TOUCH_ACCESSORIES.length]?.id ?? "cat";
 }
 
 export interface CompanionActionSetters {
@@ -80,7 +89,7 @@ export interface CompanionActionRefs {
   simRef: MutableRefObject<SimState>;
   liveRef: MutableRefObject<LiveSnapshot>;
   timersRef: MutableRefObject<CompanionTimers>;
-  pokeRef: MutableRefObject<{ count: number; lastAt: number }>;
+  pokeRef: MutableRefObject<{ count: number; lastAt: number; lastZone: TouchZone }>;
   polaroidSeqRef: MutableRefObject<number>;
   snackSeqRef: MutableRefObject<number>;
 }
@@ -523,58 +532,102 @@ export function useCompanionActions(
     );
   }, [liveRef, say, simRef, spawnParticles]);
 
-  const handleBodyPoke = useCallback(() => {
-    const sim = simRef.current;
-    if (liveRef.current.displayMood === "sleepy") {
-      setMood("playful");
-      sim.vy = -680;
-      sim.sx = 0.74;
-      sim.sy = 1.34;
-      playComedySound("slideUp", liveRef.current.soundOn, 1.35);
-      spawnParticles("dust", sim.x, sim.y + 42, 8);
-      say(pickRandom(POKE_QUIPS.sleepyWake), 2900, true);
-      return;
-    }
+  const handleFirstZoneTap = useCallback(
+    (zone: TouchZone) => {
+      const sim = simRef.current;
+      const sound = liveRef.current.soundOn;
+      if (zone === "cheek") {
+        setMood("shy");
+        playComedySound("squeak", sound, 1.15);
+        spawnParticles("heart", sim.x, sim.y - 36, 5, "#FDA4AF");
+        say(pickRandom(POKE_QUIPS.cheekShy), 2400, true);
+        return;
+      }
+      if (zone === "face") {
+        setMood("happy");
+        sim.faceScale = 0.72;
+        playComedySound("pop", sound, 1.25);
+        spawnParticles("star", sim.x, sim.y - 36, 6, "#FACC15");
+        say(pickRandom(POKE_QUIPS.faceBoop), 2300, true);
+        return;
+      }
+      setMood("happy");
+      playComedySound(zone === "head" ? "chime" : "giggle", sound, 1.2);
+      spawnParticles(zone === "head" ? "heart" : "confetti", sim.x, sim.y - 44, 7, "#FB7185");
+      say(pickRandom(zone === "head" ? POKE_QUIPS.headHappy : POKE_QUIPS.bellyHappy), 2300, true);
+    },
+    [liveRef, say, setMood, simRef, spawnParticles]
+  );
 
-    const now = performance.now();
-    if (now - pokeRef.current.lastAt > 4500) pokeRef.current.count = 0;
-    pokeRef.current.lastAt = now;
-    pokeRef.current.count += 1;
-    const n = pokeRef.current.count;
+  const handleBodyPoke = useCallback(
+    (zone: TouchZone = "belly") => {
+      const sim = simRef.current;
+      const sound = liveRef.current.soundOn;
+      sim.vAntBend = (Math.random() > 0.5 ? 1 : -1) * 320;
 
-    sim.sx = 1.24;
-    sim.sy = 0.78;
-    sim.vy = liveRef.current.gravityFlipped ? 180 : -180;
-    sim.vAntBend = (Math.random() > 0.5 ? 1 : -1) * 380;
+      if (liveRef.current.displayMood === "sleepy") {
+        setMood("happy");
+        sim.sx = 0.88;
+        sim.sy = 1.16;
+        playComedySound("chime", sound, 1.15);
+        spawnParticles("dust", sim.x, sim.y + 34, 6);
+        say(pickRandom(POKE_QUIPS.sleepyWake), 2700, true);
+        return;
+      }
 
-    if (n === 1) {
-      playComedySound("boing", liveRef.current.soundOn, 1.2);
-      say(pickRandom(POKE_QUIPS.first), 2200, true);
-    } else if (n === 2) {
-      setMood("grumpy");
-      playComedySound("boing", liveRef.current.soundOn, 0.95);
-      say(pickRandom(POKE_QUIPS.second), 2300, true);
-    } else if (n === 3) {
-      setMood("paranoid");
-      playComedySound("squeak", liveRef.current.soundOn, 1.0);
-      say(pickRandom(POKE_QUIPS.third), 2500, true);
-    } else {
-      pokeRef.current.count = 0;
-      if (timersRef.current.spinTop) clearTimeout(timersRef.current.spinTop);
-      setSpinTopActive(true);
-      sim.vx = (Math.random() > 0.5 ? 1 : -1) * 460;
-      sim.vy = -260;
-      playComedySound("slideUp", liveRef.current.soundOn, 1.5);
-      spawnParticles("confetti", sim.x, sim.y, 14);
-      say(pickRandom(POKE_QUIPS.spinTop), 2600, true);
-      timersRef.current.spinTop = setTimeout(() => {
-        setSpinTopActive(false);
-        setDizzyActive(true);
-        if (timersRef.current.dizzy) clearTimeout(timersRef.current.dizzy);
-        timersRef.current.dizzy = setTimeout(() => setDizzyActive(false), 1800);
-      }, 2100);
-    }
-  }, [liveRef, pokeRef, say, setDizzyActive, setMood, setSpinTopActive, simRef, spawnParticles, timersRef]);
+      const now = performance.now();
+      if (now - pokeRef.current.lastAt > 5000) pokeRef.current.count = 0;
+      pokeRef.current.lastAt = now;
+      pokeRef.current.lastZone = zone;
+      pokeRef.current.count += 1;
+      const n = pokeRef.current.count;
+
+      // Grounded elastic squash-and-stretch (no involuntary jump or backflip on multi-tap)
+      sim.sx = zone === "cheek" ? 1.28 : 1.18;
+      sim.sy = zone === "cheek" ? 0.78 : 0.84;
+
+      if (liveRef.current.displayMood === "angry" && n >= 6) {
+        pokeRef.current.count = 0;
+        setMood("happy");
+        playComedySound("poof", sound, 1.1);
+        spawnParticles("dust", sim.x, sim.y - 54, 10);
+        say(pickRandom(POKE_QUIPS.coolDown), 2600, true);
+        return;
+      }
+
+      if (n === 1) return handleFirstZoneTap(zone);
+      if (n === 2) {
+        const isCheek = zone === "cheek";
+        setMood(isCheek ? "happy" : "shy");
+        playComedySound(isCheek ? "giggle" : "squeak", sound, isCheek ? 1.2 : 1.12);
+        spawnParticles("heart", sim.x, sim.y - 44, 6, isCheek ? "#FB7185" : "#FDA4AF");
+        say(pickRandom(isCheek ? POKE_QUIPS.cheekHappy : POKE_QUIPS.headShy), 2400, true);
+        return;
+      }
+      if (n === 3) {
+        setAccessory(pickNextAccessory(liveRef.current.accessory));
+        setMood("happy");
+        playComedySound("chime", sound, 1.28);
+        spawnParticles("confetti", sim.x, sim.y - 48, 12);
+        say(pickRandom(POKE_QUIPS.headAccessory), 2600, true);
+        return;
+      }
+      if (n === 4) {
+        setMood("grumpy");
+        playComedySound("boing", sound, 0.85);
+        spawnParticles("dust", sim.x, sim.y - 32, 6);
+        say(pickRandom(POKE_QUIPS.grumpy), 2500, true);
+        return;
+      }
+
+      // 5+ rapid taps -> Full Angry mode (red body + burning head)
+      setMood("angry");
+      playComedySound("fire", sound, 1.05);
+      spawnParticles("star", sim.x, sim.y - 68, 12, "#F97316");
+      say(pickRandom(POKE_QUIPS.angry), 2800, true);
+    },
+    [handleFirstZoneTap, liveRef, pokeRef, say, setAccessory, setMood, simRef, spawnParticles]
+  );
 
   const triggerShakeStage = useCallback(() => {
     if (timersRef.current.shake) clearTimeout(timersRef.current.shake);

@@ -96,3 +96,55 @@
   transform-origin: center top;
   animation: mochiTear 420ms ease-in-out infinite;
 }
+
+@keyframes mochiHeadFlame {
+  0%,
+  100% {
+    transform: scaleX(0.95) scaleY(0.96) skewX(-2deg);
+  }
+  25% {
+    transform: scaleX(1.06) scaleY(1.08) skewX(3deg);
+  }
+  50% {
+    transform: scaleX(0.92) scaleY(1.12) skewX(-3deg);
+  }
+  75% {
+    transform: scaleX(1.04) scaleY(0.98) skewX(2deg);
+  }
+}
+
+.mochi-head-flame {
+  transform-origin: 170px 84px;
+  animation: mochiHeadFlame 340ms ease-in-out infinite;
+}
+
+.mochi-head-flame-core {
+  transform-origin: 170px 84px;
+  animation: mochiHeadFlame 240ms ease-in-out infinite reverse;
+}
+
+@keyframes mochiEmberRise {
+  0% {
+    transform: translate3d(0, 4px, 0) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(6px, -28px, 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.mochi-ember-1 {
+  animation: mochiEmberRise 0.9s ease-out infinite;
+}
+
+.mochi-ember-2 {
+  animation: mochiEmberRise 1.1s ease-out 0.35s infinite;
+}
+
+.mochi-ember-3 {
+  animation: mochiEmberRise 0.85s ease-out 0.65s infinite;
+}

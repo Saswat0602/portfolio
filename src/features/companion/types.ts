@@ -151,6 +151,8 @@ export interface ArtVerdictState {
   note: string;
 }
 
+export type TouchZone = "head" | "cheek" | "face" | "belly";
+
 export interface DragState {
   active: boolean;
   moved: boolean;
@@ -163,6 +165,7 @@ export interface DragState {
   offX: number;
   offY: number;
   downAt: number;
+  tapZone: TouchZone;
 }
 
 export interface StrokeTracker {

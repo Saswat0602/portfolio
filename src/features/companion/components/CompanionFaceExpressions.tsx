@@ -28,7 +28,8 @@ export function CompanionFaceExpressions({
   isHeld,
 }: CompanionFaceExpressionsProps) {
   const isLightFace = charStyle === "vinyl" || charStyle === "paper";
-  const primaryInk = spicyActive
+  const isRedHot = spicyActive || displayMood === "angry";
+  const primaryInk = isRedHot
     ? "#FFFFFF"
     : isLightFace
       ? "#18181B"
@@ -90,6 +91,67 @@ export function CompanionFaceExpressions({
         />
         <ellipse cx="170" cy="176" rx="7" ry="4" fill="#F43F5E" />
         <polygon points="168,125 174,113 181,123" fill="#F59E0B" stroke={primaryInk} strokeWidth="1.2" />
+      </g>
+    );
+  }
+
+  if (m === "happy") {
+    return (
+      <g>
+        <ellipse cx="124" cy="166" rx="11" ry="6" fill={cheekCol} opacity="0.62" />
+        <ellipse cx="216" cy="166" rx="11" ry="6" fill={cheekCol} opacity="0.62" />
+        <g stroke={primaryInk} strokeWidth="4.4" strokeLinecap="round" fill="none">
+          <path d="M 131 154 Q 144 134, 157 154" />
+          <path d="M 183 154 Q 196 134, 209 154" />
+        </g>
+        <path
+          d="M 154 166 Q 170 190, 186 166 Z"
+          fill="#FB7185"
+          stroke={primaryInk}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="170" cy="176" rx="6.5" ry="3.5" fill="#F43F5E" />
+        <path d="M 118 134 L 120 139 L 125 141 L 120 143 L 118 148 L 116 143 L 111 141 L 116 139 Z" fill="#FACC15" />
+        <path d="M 222 134 L 224 139 L 229 141 L 224 143 L 222 148 L 220 143 L 215 141 L 220 139 Z" fill="#FACC15" />
+      </g>
+    );
+  }
+
+  if (m === "angry" && !spicyActive) {
+    return (
+      <g>
+        {/* Sharp fiery eyes */}
+        <g data-mochi-el="eyeL">
+          <path d="M 131 142 L 157 148 A 11 11 0 1 1 131 142 Z" fill="#FEF08A" stroke={primaryInk} strokeWidth="2.2" />
+          <circle cx="144" cy="151" r="4.2" fill="#991B1B" />
+          <circle cx="142" cy="149" r="1.6" fill="#FFFFFF" />
+        </g>
+        <g data-mochi-el="eyeR">
+          <path d="M 209 142 L 183 148 A 11 11 0 1 0 209 142 Z" fill="#FEF08A" stroke={primaryInk} strokeWidth="2.2" />
+          <circle cx="196" cy="151" r="4.2" fill="#991B1B" />
+          <circle cx="194" cy="149" r="1.6" fill="#FFFFFF" />
+        </g>
+        {/* Furrowed V-brows */}
+        <g stroke={primaryInk} strokeWidth="5.4" strokeLinecap="round">
+          <line x1="125" y1="125" x2="160" y2="141" />
+          <line x1="215" y1="125" x2="180" y2="141" />
+        </g>
+        {/* Gritted / snarling angry mouth */}
+        <path
+          d="M 152 179 L 158 172 L 164 179 L 170 172 L 176 179 L 182 172 L 188 179"
+          fill="none"
+          stroke={primaryInk}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Anime anger vein mark */}
+        <g stroke="#FDE047" strokeWidth="2.6" strokeLinecap="round" fill="none">
+          <path d="M 213 112 Q 217 118, 211 121" />
+          <path d="M 222 114 Q 218 120, 224 123" />
+          <path d="M 212 125 Q 218 121, 222 127" />
+        </g>
       </g>
     );
   }
@@ -197,9 +259,11 @@ export function CompanionFaceExpressions({
         ? "M 159 179 Q 170 171, 181 179"
         : m === "smug"
           ? "M 161 175 Q 173 181, 184 169"
-          : m === "paranoid"
-            ? "M 160 177 Q 165 173, 170 177 T 180 177"
-            : "M 161 173 Q 170 182, 179 173";
+          : m === "shy"
+            ? "M 162 175 Q 166 171.5, 170 175 Q 174 178.5, 178 175"
+            : m === "paranoid"
+              ? "M 160 177 Q 165 173, 170 177 T 180 177"
+              : "M 161 173 Q 170 182, 179 173";
 
   return (
     <g>
@@ -207,6 +271,21 @@ export function CompanionFaceExpressions({
         <g fill={cheekCol} opacity="0.42">
           <ellipse cx="124" cy="166" rx="9" ry="5" />
           <ellipse cx="216" cy="166" rx="9" ry="5" />
+        </g>
+      )}
+
+      {m === "shy" && (
+        <g>
+          <ellipse cx="123" cy="167" rx="13" ry="6.5" fill={cheekCol} opacity="0.68" />
+          <ellipse cx="217" cy="167" rx="13" ry="6.5" fill={cheekCol} opacity="0.68" />
+          <g stroke="#F43F5E" strokeWidth="1.8" strokeLinecap="round" opacity="0.85">
+            <line x1="116" y1="170" x2="120" y2="163" />
+            <line x1="122" y1="170" x2="126" y2="163" />
+            <line x1="128" y1="170" x2="132" y2="163" />
+            <line x1="208" y1="170" x2="212" y2="163" />
+            <line x1="214" y1="170" x2="218" y2="163" />
+            <line x1="220" y1="170" x2="224" y2="163" />
+          </g>
         </g>
       )}
 
@@ -242,6 +321,12 @@ export function CompanionFaceExpressions({
         <g stroke={primaryInk} strokeWidth="4.2" strokeLinecap="round">
           <line x1="130" y1="139" x2="158" y2="141" />
           <line x1="182" y1="141" x2="210" y2="139" />
+        </g>
+      )}
+      {m === "shy" && (
+        <g stroke={primaryInk} strokeWidth="3.2" strokeLinecap="round" fill="none">
+          <path d="M 129 133 Q 143 128, 156 123" />
+          <path d="M 184 123 Q 197 128, 211 133" />
         </g>
       )}
       {m === "paranoid" && (

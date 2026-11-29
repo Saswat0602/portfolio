@@ -26,7 +26,6 @@ export interface CompanionRigSvgProps {
   isHeld: boolean;
   cursorSnatched: boolean;
   portfolioHover: PortfolioHoverTarget;
-  onDoubleClick: () => void;
   onPointerDown: (e: ReactPointerEvent<SVGSVGElement>) => void;
   onHeadPet: (e: ReactPointerEvent<SVGRectElement>) => void;
   onPokeKey: () => void;
@@ -48,7 +47,6 @@ export function CompanionRigSvg({
   isHeld,
   cursorSnatched,
   portfolioHover,
-  onDoubleClick,
   onPointerDown,
   onHeadPet,
   onPokeKey,
@@ -57,6 +55,8 @@ export function CompanionRigSvg({
 }: CompanionRigSvgProps) {
   const charStyle = styleMeta.id;
   const displayMood = activeMoodMeta.id;
+  const isAngry = displayMood === "angry";
+  const isRedHot = spicyActive || isAngry;
 
   const faceNode = (
     <g data-mochi-el="faceGroup">
@@ -78,11 +78,13 @@ export function CompanionRigSvg({
   );
 
   const footFill =
-    charStyle === "crt"
-      ? "#E03E2D"
-      : charStyle === "astro"
-        ? "#2563EB"
-        : "#18181B";
+    isRedHot
+      ? "#991B1B"
+      : charStyle === "crt"
+        ? "#E03E2D"
+        : charStyle === "astro"
+          ? "#2563EB"
+          : "#18181B";
 
   return (
     <div
@@ -96,11 +98,7 @@ export function CompanionRigSvg({
         className="w-full h-full block overflow-visible cursor-grab active:cursor-grabbing outline-none focus:outline-none focus-visible:outline-none select-none"
         role="button"
         tabIndex={0}
-        aria-label={`MOCHI-04 ${styleMeta.label} companion in ${activeMoodMeta.label} mood. Drag to fling, poke, or double-click to backflip.`}
-        onDoubleClick={(e) => {
-          e.stopPropagation();
-          onDoubleClick();
-        }}
+        aria-label={`MOCHI-04 ${styleMeta.label} companion in ${activeMoodMeta.label} mood. Tap head, cheeks, or belly to interact, hold to charge jump, or drag to fling.`}
         onPointerDown={onPointerDown}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -171,7 +169,7 @@ export function CompanionRigSvg({
                   width="172"
                   height="156"
                   rx="26"
-                  fill={spicyActive ? "#EF4444" : "url(#mochi-crt-shell)"}
+                  fill={isRedHot ? "#EF4444" : "url(#mochi-crt-shell)"}
                   stroke="rgba(20, 20, 22, 0.24)"
                   strokeWidth="2"
                 />
@@ -193,7 +191,7 @@ export function CompanionRigSvg({
               <g>
                 <polygon
                   points="102,248 134,198 170,224 206,198 238,248 170,262"
-                  fill={spicyActive ? "#F87171" : "#FAF8F3"}
+                  fill={isRedHot ? "#F87171" : "#FAF8F3"}
                   stroke="#D4A037"
                   strokeWidth="1.8"
                   strokeLinejoin="round"
@@ -201,7 +199,7 @@ export function CompanionRigSvg({
                 <line x1="170" y1="224" x2="170" y2="262" stroke="#D4A037" strokeWidth="1.4" />
                 <polygon
                   points="170,66 244,122 224,218 116,218 96,122"
-                  fill={spicyActive ? "#EF4444" : "url(#mochi-paper-mask)"}
+                  fill={isRedHot ? "#EF4444" : "url(#mochi-paper-mask)"}
                   stroke="rgba(22, 22, 24, 0.22)"
                   strokeWidth="1.8"
                   strokeLinejoin="round"
@@ -226,7 +224,7 @@ export function CompanionRigSvg({
                   width="156"
                   height="162"
                   rx="68"
-                  fill={spicyActive ? "#EF4444" : "url(#mochi-astro-suit)"}
+                  fill={isRedHot ? "#EF4444" : "url(#mochi-astro-suit)"}
                   stroke="#2563EB"
                   strokeWidth="1.8"
                   strokeOpacity="0.45"
@@ -250,7 +248,7 @@ export function CompanionRigSvg({
               <g>
                 <path
                   d="M 94 188 C 90 106, 124 74, 170 74 C 216 74, 250 106, 246 188 C 244 236, 214 252, 170 252 C 126 252, 96 236, 94 188 Z"
-                  fill={spicyActive ? "url(#mochi-spicy-grad)" : "url(#mochi-vinyl-grad)"}
+                  fill={isRedHot ? "url(#mochi-spicy-grad)" : "url(#mochi-vinyl-grad)"}
                   stroke="rgba(22, 22, 24, 0.16)"
                   strokeWidth="1.8"
                 />
@@ -262,7 +260,7 @@ export function CompanionRigSvg({
 
             <AuraAndBitChassis
               charStyle={charStyle}
-              spicyActive={spicyActive}
+              spicyActive={isRedHot}
               faceNode={faceNode}
             />
 
@@ -274,6 +272,43 @@ export function CompanionRigSvg({
             />
 
             <rect x="104" y="62" width="132" height="46" rx="22" fill="transparent" onPointerMove={onHeadPet} />
+
+            {isAngry && (
+              <g
+                pointerEvents="none"
+                transform={
+                  charStyle === "crt"
+                    ? "translate(-10 0)"
+                    : charStyle === "paper"
+                      ? "translate(0 -10)"
+                      : undefined
+                }
+              >
+                {/* Burning Head Outer Flame */}
+                <g className="mochi-head-flame">
+                  <path
+                    d="M 118 88 C 110 64, 126 42, 134 52 C 132 24, 152 12, 158 34 C 166 4, 184 6, 184 36 C 196 16, 214 32, 206 54 C 220 44, 230 66, 222 88 C 204 76, 136 76, 118 88 Z"
+                    fill="#EF4444"
+                    opacity="0.95"
+                  />
+                  <path
+                    d="M 128 84 C 122 66, 136 48, 144 58 C 144 34, 160 24, 165 44 C 172 18, 186 22, 184 48 C 194 34, 206 46, 198 64 C 208 58, 214 72, 210 84 C 192 75, 146 75, 128 84 Z"
+                    fill="#F97316"
+                  />
+                </g>
+                {/* Hot Inner Core */}
+                <g className="mochi-head-flame-core">
+                  <path
+                    d="M 142 82 C 140 64, 154 50, 162 60 C 164 40, 178 38, 178 60 C 188 48, 198 64, 194 82 C 180 76, 156 76, 142 82 Z"
+                    fill="#FDE047"
+                  />
+                </g>
+                {/* Rising Head Embers */}
+                <circle cx="136" cy="34" r="3" fill="#FB923C" className="mochi-ember-1" />
+                <circle cx="172" cy="14" r="3.4" fill="#FDE047" className="mochi-ember-2" />
+                <circle cx="204" cy="30" r="2.8" fill="#EF4444" className="mochi-ember-3" />
+              </g>
+            )}
 
             {displayMood === "paranoid" && (
               <g pointerEvents="none">
@@ -314,9 +349,23 @@ export function CompanionRigSvg({
 
           <g data-mochi-el="handL" pointerEvents="none">
             {charStyle === "paper" ? (
-              <polygon points="-14,0 0,-14 14,0 0,14" fill="#FFFFFF" stroke="#D4A037" strokeWidth="1.6" />
+              <polygon
+                points="-14,0 0,-14 14,0 0,14"
+                fill={isRedHot ? "#F87171" : "#FFFFFF"}
+                stroke="#D4A037"
+                strokeWidth="1.6"
+              />
             ) : (
-              <rect x="-15" y="-12" width="30" height="24" rx="12" fill="#FFFBF3" stroke="rgba(22, 22, 24, 0.2)" strokeWidth="1.5" />
+              <rect
+                x="-15"
+                y="-12"
+                width="30"
+                height="24"
+                rx="12"
+                fill={isRedHot ? "#EF4444" : "#FFFBF3"}
+                stroke="rgba(22, 22, 24, 0.2)"
+                strokeWidth="1.5"
+              />
             )}
           </g>
 
@@ -334,9 +383,23 @@ export function CompanionRigSvg({
               />
             )}
             {charStyle === "paper" ? (
-              <polygon points="-14,0 0,-14 14,0 0,14" fill="#FFFFFF" stroke="#D4A037" strokeWidth="1.6" />
+              <polygon
+                points="-14,0 0,-14 14,0 0,14"
+                fill={isRedHot ? "#F87171" : "#FFFFFF"}
+                stroke="#D4A037"
+                strokeWidth="1.6"
+              />
             ) : (
-              <rect x="-15" y="-12" width="30" height="24" rx="12" fill="#FFFBF3" stroke="rgba(22, 22, 24, 0.2)" strokeWidth="1.5" />
+              <rect
+                x="-15"
+                y="-12"
+                width="30"
+                height="24"
+                rx="12"
+                fill={isRedHot ? "#EF4444" : "#FFFBF3"}
+                stroke="rgba(22, 22, 24, 0.2)"
+                strokeWidth="1.5"
+              />
             )}
 
             {photoPosing && (

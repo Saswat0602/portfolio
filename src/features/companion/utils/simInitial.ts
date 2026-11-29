@@ -63,6 +63,7 @@ export function createInitialSimState(): SimState {
       offX: 0,
       offY: 0,
       downAt: 0,
+      tapZone: "belly",
     },
     squishCharge: 0,
     squishTickCd: 0,

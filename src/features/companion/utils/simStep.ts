@@ -553,11 +553,19 @@ function resolveHandTargets(
   if (dm === "grumpy") {
     return { tHLX: 146, tHLY: 204, tHRX: 194, tHRY: 204, rHL: 28, rHR: -28 };
   }
+  if (dm === "angry") {
+    const shake = Math.sin(t * 28) * 5;
+    return { tHLX: 96, tHLY: 172 + shake, tHRX: 244, tHRY: 172 - shake, rHL: -38, rHR: 38 };
+  }
+  if (dm === "shy") {
+    const fidget = Math.sin(t * 5.2) * 3;
+    return { tHLX: 132, tHLY: 186 + fidget, tHRX: 208, tHRY: 186 - fidget, rHL: 34, rHR: -34 };
+  }
   if (live.tickledActive || live.isHeld) {
     const fl = Math.sin(t * 24) * 18;
     return { tHLX: 76, tHLY: 168 - fl, tHRX: 264, tHRY: 168 + fl, rHL: -34, rHR: 34 };
   }
-  if (dm === "hype" || dm === "lovestruck" || live.pettingActive) {
+  if (dm === "hype" || dm === "happy" || dm === "lovestruck" || live.pettingActive) {
     const wave = Math.sin(t * 10) * 10;
     return { tHLX: 84, tHLY: 132 + wave, tHRX: 256, tHRY: 132 - wave, rHL: -30, rHR: 30 };
   }
@@ -634,6 +642,8 @@ export function stepRigAndCommitDom(
   else if (live.dizzyActive) targetRot = Math.sin(t * 14) * 14;
   else if (live.playMode === "dj") targetRot = Math.sin(t * 6.5) * (6 + sim.beatEnergy * 8);
   else if (dm === "dramatic") targetRot = -14 + Math.sin(t * 2.2) * 8;
+  else if (dm === "shy") targetRot = 7 + Math.sin(t * 2.6) * 2.5;
+  else if (dm === "angry") targetRot = Math.sin(t * 36) * 3.5;
   else if (dm === "smug") targetRot = -6;
   else if (dm === "sleepy") targetRot = -5 + Math.sin(t * 1.1) * 1.5;
 
@@ -710,11 +720,18 @@ export function stepRigAndCommitDom(
   const rm = live.reducedMotion;
   const cafVibX = !rm && dm === "caffeinated" ? Math.sin(t * 90) * 2.2 : 0;
   const cafVibY = !rm && dm === "caffeinated" ? Math.cos(t * 86) * 1.6 : 0;
+  const angryVibX = !rm && dm === "angry" ? Math.sin(t * 68) * 1.8 : 0;
+  const angryVibY = !rm && dm === "angry" ? Math.cos(t * 62) * 1.2 : 0;
   const squishJitX = !rm && sim.squishCharge > 0.25 ? Math.sin(t * 48) * sim.squishCharge * 2.0 : 0;
   const isHomeIdle = live.viewMode === "home" && live.playMode === "interact" && !sim.drag.active;
-  const idleBob = rm || isHomeIdle ? 0 : dm === "playful" && !sim.drag.active ? Math.sin(t * 3.8) * 3 : Math.sin(t * 2.0) * 1.8;
-  const drawX = sim.x + cafVibX + squishJitX;
-  const drawY = sim.y + idleBob + cafVibY + sim.crouchY * 18;
+  const idleBob =
+    rm || isHomeIdle
+      ? 0
+      : (dm === "playful" || dm === "happy") && !sim.drag.active
+        ? Math.sin(t * 4.4) * 3.2
+        : Math.sin(t * 2.0) * 1.8;
+  const drawX = sim.x + cafVibX + angryVibX + squishJitX;
+  const drawY = sim.y + idleBob + cafVibY + angryVibY + sim.crouchY * 18;
   const sc =
     live.viewMode === "portfolio"
       ? 0.56
