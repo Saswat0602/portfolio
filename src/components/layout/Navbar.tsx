@@ -10,6 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { GooeyNav } from "./GooeyNav";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { HoverRollText } from "@/components/ui/motion";
+import { SRLogoMark } from "@/components/ui/SRLogoMark";
 import { DevTerminalModal } from "@/features/playground/components/DevTerminalModal";
 
 export function Navbar() {
@@ -158,16 +159,18 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
-        {/* Clean Typographic Monogram */}
+        {/* Clean Geometric SR Vector Mark */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
-          className="group flex items-center justify-center h-10 px-1 transition-transform hover:scale-105 flex-shrink-0"
+          className="group/sr flex items-center justify-center h-10 px-1 text-theme-primary transition-transform active:scale-95 flex-shrink-0"
           aria-label="Saswat Ranjan Mohanty - Home"
         >
-          <span className="text-sm sm:text-base font-black tracking-widest text-theme-primary group-hover:text-theme-accent transition-colors font-mono">
-            SR
-          </span>
+          <SRLogoMark
+            variant="monolith"
+            interactive
+            className="w-8 sm:w-9 h-auto"
+          />
         </Link>
 
         {/* Desktop Nav Links with Liquid-Mercury Gooey Metaball Pill */}
