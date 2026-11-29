@@ -71,10 +71,9 @@ export function Hero() {
           transition={{ duration: 0.45, ease: "easeOut" }}
           className="inline-flex flex-wrap items-center justify-start sm:justify-center gap-2 mb-4 sm:mb-7 max-w-full"
         >
-          {/* Mobile crisp badge line with live status dot */}
-          <div className="sm:hidden inline-flex items-center gap-2 px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary max-w-[calc(100%-5.25rem)] truncate">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
-            <span className="truncate">SDE 1 @ NetTantra</span>
+          {/* Mobile crisp badge line: full role and company, no green dot, no truncation */}
+          <div className="sm:hidden inline-flex items-center px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary">
+            <span>SDE 1 at NetTantra Technologies</span>
           </div>
 
           {/* Desktop open typographic eyebrow */}
