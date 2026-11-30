@@ -42,11 +42,18 @@ export function DevTerminalRunner({ onClose }: DevTerminalRunnerProps = {}) {
   const [commandIndex, setCommandIndex] = useState<number>(-1);
   const [enteredCommands, setEnteredCommands] = useState<string[]>([]);
 
-  const terminalEndRef = useRef<HTMLDivElement | null>(null);
+  const terminalBodyRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    if (terminalBodyRef.current) {
+      terminalBodyRef.current.scrollTop = terminalBodyRef.current.scrollHeight;
+    }
   }, [history]);
 
   const executeCommand = (cmd: string) => {
@@ -291,7 +298,8 @@ export function DevTerminalRunner({ onClose }: DevTerminalRunnerProps = {}) {
 
         {/* Terminal Content Screen */}
         <div
-          onClick={() => inputRef.current?.focus()}
+          ref={terminalBodyRef}
+          onClick={() => inputRef.current?.focus({ preventScroll: true })}
           className="p-4 sm:p-6 min-h-[300px] max-h-[460px] overflow-y-auto flex flex-col gap-4 font-mono text-xs cursor-text"
         >
           {history.map((item) => (
@@ -329,8 +337,6 @@ export function DevTerminalRunner({ onClose }: DevTerminalRunnerProps = {}) {
               <CornerDownLeft size={13} />
             </button>
           </div>
-
-          <div ref={terminalEndRef} />
         </div>
       </div>
 

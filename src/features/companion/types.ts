@@ -302,6 +302,8 @@ export interface SimState {
   time: number;
   lastInteractionAt: number;
   edgePeek: "left" | "right" | null;
+  /** When non-null, locks speech bubble placement direction until the bubble hides. */
+  speechLockedBelow: boolean | null;
 }
 
 export interface LiveSnapshot {

@@ -239,7 +239,7 @@ export function CompanionStageOverlays({
       <div
         data-mochi-el="speech"
         aria-live="polite"
-        className="hidden md:block pointer-events-none absolute left-0 top-0 z-[47] w-max max-w-[min(320px,86vw)] will-change-transform transition-opacity duration-150"
+        className="pointer-events-none absolute left-0 top-0 z-[47] w-max max-w-[min(320px,86vw)] will-change-transform transition-opacity duration-150"
         style={{ opacity: devJoke || speechShown ? 1 : 0 }}
       >
         {devJoke ? (
@@ -277,6 +277,15 @@ export function CompanionStageOverlays({
               </div>
             </div>
             <p className="m-0">{devJoke}</p>
+            {/* Bubble Tail pointing down towards Mochi */}
+            <div
+              className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 pointer-events-none"
+              style={{
+                backgroundColor: ui.surface,
+                borderRight: "1px solid rgba(245, 158, 11, 0.55)",
+                borderBottom: "1px solid rgba(245, 158, 11, 0.55)",
+              }}
+            />
           </div>
         ) : speechShown ? (
           <div
@@ -289,6 +298,15 @@ export function CompanionStageOverlays({
             }}
           >
             {speechShown}
+            {/* Bubble Tail pointing down towards Mochi */}
+            <div
+              className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 pointer-events-none"
+              style={{
+                backgroundColor: ui.surface,
+                borderRight: `1px solid ${ui.borderStrong}`,
+                borderBottom: `1px solid ${ui.borderStrong}`,
+              }}
+            />
           </div>
         ) : null}
       </div>

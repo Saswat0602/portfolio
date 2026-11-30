@@ -99,6 +99,7 @@ export function createInitialSimState(): SimState {
     time: 0,
     lastInteractionAt: 0,
     edgePeek: null,
+    speechLockedBelow: null,
   };
 }
 

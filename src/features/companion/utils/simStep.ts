@@ -804,12 +804,16 @@ export function stepRigAndCommitDom(
   if (elements.speech) {
     const maxBW = Math.min(320, sim.w - 32);
     const bx = Math.round(clamp(sim.x, maxBW * 0.5 + 16, sim.w - maxBW * 0.5 - 16));
-    const topOffset = (live.accessory !== "none" ? 114 : 96) * sc;
-    const placeBelow = live.gravityFlipped || sim.y < 185;
+    const topOffset = (live.accessory !== "none" ? 58 : 46) * sc + 10;
+    const bubbleH = elements.speech.offsetHeight || 68;
+    // Only place below if gravity is flipped (ceiling walking) or if companion is pressed against the very top edge
+    const placeBelow = sim.speechLockedBelow !== null
+      ? sim.speechLockedBelow
+      : live.gravityFlipped || (sim.y - topOffset - bubbleH < 4);
     const by = Math.round(
       placeBelow
-        ? clamp(sim.y + 94 * sc, 120, sim.h - 145)
-        : clamp(sim.y - topOffset, 125, sim.h - 155)
+        ? clamp(sim.y + (live.accessory !== "none" ? 72 : 60) * sc, 40, sim.h - bubbleH - 16)
+        : Math.max(bubbleH + 6, Math.min(sim.h - 80, sim.y - topOffset))
     );
     setStyleTransform(
       elements.speech,

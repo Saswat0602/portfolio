@@ -63,7 +63,6 @@ export function CompanionCornerWidget() {
     fakeCrashActive,
     setFakeCrashActive,
     devJoke,
-    setDevJoke,
     focusSecondsLeft,
     setFocusSecondsLeft,
     toggleFocusTimer,
@@ -88,6 +87,7 @@ export function CompanionCornerWidget() {
     triggerFakeCrash,
     triggerDiscoRave,
     triggerDevJoke,
+    dismissDevJoke,
     triggerStickyPrank,
     triggerHighFive,
     triggerChaosPrank,
@@ -228,7 +228,7 @@ export function CompanionCornerWidget() {
         fakeCrashActive={fakeCrashActive}
         onDismissFakeCrash={() => setFakeCrashActive(false)}
         devJoke={devJoke}
-        onDismissDevJoke={() => setDevJoke(null)}
+        onDismissDevJoke={dismissDevJoke}
         onNextDevJoke={triggerDevJoke}
         focusSecondsLeft={focusSecondsLeft}
         onStopFocus={() => setFocusSecondsLeft(null)}

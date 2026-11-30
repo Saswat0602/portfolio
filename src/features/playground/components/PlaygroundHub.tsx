@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -62,6 +62,12 @@ export function PlaygroundHub() {
   const initialTab: LabTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "all";
   const [selectedTab, setActiveTab] = useState<LabTab | null>(null);
   const activeTab = selectedTab ?? initialTab;
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.location.hash) {
+      window.scrollTo(0, 0);
+    }
+  }, []);
 
   const tabs: Array<{ id: LabTab; label: string; icon: React.ElementType; badge: string }> = [
     { id: "all", label: "All Studios (10)", icon: Sparkles, badge: "Full Suite" },

@@ -73,7 +73,6 @@ export function CompanionStudio({ defaultFullscreen = false }: CompanionStudioPr
     fakeCrashActive,
     setFakeCrashActive,
     devJoke,
-    setDevJoke,
     focusSecondsLeft,
     setFocusSecondsLeft,
     toggleFocusTimer,
@@ -101,6 +100,7 @@ export function CompanionStudio({ defaultFullscreen = false }: CompanionStudioPr
     triggerFakeCrash,
     triggerDiscoRave,
     triggerDevJoke,
+    dismissDevJoke,
     triggerStickyPrank,
     triggerHighFive,
     triggerChaosPrank,
@@ -221,7 +221,7 @@ export function CompanionStudio({ defaultFullscreen = false }: CompanionStudioPr
           fakeCrashActive={fakeCrashActive}
           onDismissFakeCrash={() => setFakeCrashActive(false)}
           devJoke={devJoke}
-          onDismissDevJoke={() => setDevJoke(null)}
+          onDismissDevJoke={dismissDevJoke}
           onNextDevJoke={triggerDevJoke}
           focusSecondsLeft={focusSecondsLeft}
           onStopFocus={() => setFocusSecondsLeft(null)}

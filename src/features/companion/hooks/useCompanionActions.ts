@@ -920,6 +920,9 @@ export function useCompanionActions(
     setMood("hype");
     setSpeechShown("");
     setDevJoke(joke);
+    // Lock speech bubble direction BEFORE the bounce, so it stays stable above the companion
+    // as sim.y changes during the jump animation.
+    sim.speechLockedBelow = liveRef.current.gravityFlipped;
     sim.vy = liveRef.current.gravityFlipped ? 260 : -280;
     sim.sx = 1.26;
     sim.sy = 0.76;
@@ -927,8 +930,17 @@ export function useCompanionActions(
     playComedySound("giggle", liveRef.current.soundOn, 1.15);
     spawnParticles("confetti", sim.x, sim.y - 30, 14);
     spawnParticles("star", sim.x, sim.y - 54, 5, "#F59E0B");
-    timersRef.current.joke = setTimeout(() => setDevJoke(null), 6800);
+    timersRef.current.joke = setTimeout(() => {
+      setDevJoke(null);
+      sim.speechLockedBelow = null;
+    }, 6800);
   }, [liveRef, setDevJoke, setMood, setSpeechShown, simRef, spawnParticles, timersRef]);
+
+  const dismissDevJoke = useCallback(() => {
+    if (timersRef.current.joke) clearTimeout(timersRef.current.joke);
+    setDevJoke(null);
+    simRef.current.speechLockedBelow = null;
+  }, [setDevJoke, simRef, timersRef]);
 
   const triggerStickyPrank = useCallback(() => {
     const sim = simRef.current;
@@ -1063,6 +1075,7 @@ export function useCompanionActions(
     setFridayDeployActive(false);
     setFakeCrashActive(false);
     setDevJoke(null);
+    simRef.current.speechLockedBelow = null;
     setPolaroids([]);
     setStickyNote(null);
     setMood("playful");
@@ -1125,6 +1138,7 @@ export function useCompanionActions(
     triggerFakeCrash,
     triggerDiscoRave,
     triggerDevJoke,
+    dismissDevJoke,
     triggerStickyPrank,
     triggerHighFive,
     triggerKonami,
