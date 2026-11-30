@@ -1,15 +1,23 @@
+export interface ProjectPipelineStep {
+  label: string;
+  detail: string;
+}
+
 export interface ProjectData {
   slug: string;
   project_name: string;
   code_link?: string;
   demo_link?: string;
   npm_link?: string;
+  role?: string;
+  status?: string;
   description: string;
   long_description?: string;
   image: string;
   category: string;
   technologies: string[];
   metrics?: string;
+  pipeline?: ProjectPipelineStep[];
   architecture?: string[];
   highlights?: string[];
 }
@@ -228,36 +236,56 @@ const userData: UserData = {
       project_name: "Orbito — AI Project & Task Management Platform",
       code_link: "https://github.com/Saswat0602/Orbito",
       demo_link: "https://github.com/Saswat0602/Orbito",
+      role: "Platform Architect",
+      status: "Turborepo Monorepo • NestJS + Next.js 16",
       description:
         "Production-grade enterprise task and project management platform with conversational AI task execution, in-app DOM browser automation, sub-millisecond WebSocket event broadcasting, and multi-view project canvas.",
       long_description:
-        "Architected and engineered Orbito, an enterprise project management platform designed with Clean Architecture and Domain-Driven Design (DDD). Combines a minimalist keyboard-first Linear-style UI with real-time WebSocket communication and a conversational AI command runner. Features in-app DOM browser automation (browser-agent) capable of executing multi-step workflows, multi-view canvases (Kanban with LexoRank drag-and-drop, interactive list views, sprint planning, burndown charts, and Gantt timelines), BullMQ distributed background job queues, and AES-256-GCM encrypted credential storage.",
+        "Engineered with Clean Architecture and Domain-Driven Design (DDD) across a Turborepo monorepo (@orbito/backend in NestJS with 41 domain modules and 38 Prisma models / 20 enums, plus @orbito/frontend in Next.js 16). Combines a Linear-style keyboard-first interface with real-time WebSocket rooms (/events), conversational AI command execution via in-app DOM browser automation (browser-agent.ts), LexoRank Kanban, Gantt timelines, and bidirectional Jira & IMAP email-to-task pipelines.",
       image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop",
       category: "Applied AI & Systems",
       technologies: [
-        "Next.js",
-        "React",
+        "Next.js 16",
+        "NestJS",
         "TypeScript",
-        "Node.js",
         "Prisma",
         "PostgreSQL",
         "BullMQ",
         "Redis",
-        "WebSockets",
+        "Socket.io",
+        "Turborepo",
         "Docker",
         "Tailwind CSS",
       ],
-      metrics: "Clean Architecture & DDD • In-App Browser Automation • Sub-ms WebSocket Broadcast",
+      metrics: "41 Domain Modules • 38 Prisma Models • Sub-ms WebSockets",
+      pipeline: [
+        {
+          label: "@orbito/backend (NestJS)",
+          detail: "41 domain modules, Clean Architecture core (Entity, VO, Repo, UseCase), and 38 Prisma models with 20 enums.",
+        },
+        {
+          label: "@orbito/frontend (Next.js 16)",
+          detail: "Keyboard-first App Router UI with RTK Query, Socket.io client, and in-app DOM browser agent.",
+        },
+        {
+          label: "Real-Time & Queues",
+          detail: "Sub-ms WebSocket /events rooms paired with BullMQ background automations and in-memory fallback.",
+        },
+        {
+          label: "Enterprise Sync & Security",
+          detail: "Bidirectional Jira sync (SSRF & DNS pinning), Trello import, IMAP email-to-task, AES-256-GCM, and OIDC SSO.",
+        },
+      ],
       architecture: [
-        "Clean Architecture & DDD: Domain entities, application use cases, and infrastructure adapters strictly decoupled",
-        "Conversational AI Execution Engine: In-app DOM browser automation translating natural-language intent into multi-step actions",
-        "Real-Time Event Broadcasting: Sub-millisecond WebSocket channels across organizations, workspaces, and project rooms",
-        "Resilient Job Queues: BullMQ distributed background pipelines with automatic retries and AES-256-GCM encryption",
+        "Clean Architecture & DDD monorepo with shared @orbito/types and @orbito/ui workspace packages",
+        "Conversational AI runner with in-app DOM browser automation (browser-agent.ts) for multi-step workflows",
+        "Multi-view project canvas: LexoRank Kanban drag-and-drop, List, Sprint planning, Burndown, Gantt, and Calendar",
+        "Hardened multi-tenant RBAC with AES-256-GCM credential encryption, JWT rotation, and OIDC Single Sign-On",
       ],
       highlights: [
-        "Engineered conversational AI task execution directly within the browser interface",
-        "Implemented LexoRank drag-and-drop Kanban boards with instant optimistic state synchronization",
-        "Built multi-tenant enterprise RBAC with JWT token rotation and secure OIDC integration",
+        "Built 41 NestJS domain feature modules backed by 38 relational Prisma models on PostgreSQL 16",
+        "Implemented bidirectional Jira synchronization guarded by strict SSRF and DNS pinning protections",
+        "Engineered trigger-action workflow automations with BullMQ + Redis 7 and Swagger API docs",
       ],
     },
     {
@@ -265,6 +293,8 @@ const userData: UserData = {
       project_name: "AI Learning Platform",
       code_link: "",
       demo_link: "",
+      role: "Lead Fullstack & AI Engineer",
+      status: "Proprietary Institutional Platform",
       description:
         "Institutional AI-powered learning and automated media synthesis platform featuring an automated HeyGen and FFmpeg video generation pipeline, AWS Bedrock curriculum intelligence, dynamic chapter sequencing, and real-time WebRTC interactive guidance.",
       long_description:
@@ -305,35 +335,59 @@ const userData: UserData = {
       project_name: "ReviewSage AI — Autonomous Deep Research Agent",
       code_link: "https://github.com/Saswat0602/research-agent",
       demo_link: "https://github.com/Saswat0602/research-agent",
+      role: "AI Systems Architect",
+      status: "Open Source • API (:3001) + Next.js (:3002)",
       description:
-        "Enterprise-grade, state-driven multi-agent research platform built with LangGraph.js, Next.js, and Google Gemini. Features autonomous search planning, SSRF-safe hybrid web/RAG search, evidence verification, and durable PostgreSQL checkpoint telemetry.",
+        "State-driven multi-agent research platform built on LangGraph.js, Google Gemini, and local Ollama. Features autonomous search planning, SSRF-safe hybrid web/RAG retrieval, deterministic citation verification, and durable PostgreSQL checkpoints.",
       long_description:
-        "Engineered ReviewSage AI, an enterprise multi-agent research platform that investigates complex inquiries, gathers live web evidence with SSRF protections, indexes private knowledge bases, and synthesizes cited research reports. Operates as a coordinated state machine built on LangGraph.js, Google Gemini, and Ollama: coordinating Planner, Hybrid Searcher, Reviewer, and Reporter nodes with durable session checkpointing in PostgreSQL and telemetry logging.",
-      image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop",
+        "Built with Hexagonal / Clean Architecture to eliminate single-prompt LLM hallucinations. Coordinates a 5-stage LangGraph.js state machine across Planner, Hybrid Searcher, Reviewer, Deterministic Citation Gate, and Reporter nodes. Every execution step is checkpointed into PostgreSQL (@langchain/langgraph-checkpoint-postgres), cached in Redis with live SSE event streams, and routed through a Circuit Breaker + Provider Fallback gateway supporting Gemini 3.5 Flash Lite, Ollama Qwen3:8b, Claude 3.5, and GPT-4o.",
+      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
       category: "Agentic AI",
       technologies: [
         "LangGraph.js",
         "Next.js",
-        "React 19",
         "TypeScript",
         "Google Gemini",
-        "Ollama",
+        "Ollama (Qwen3:8b)",
         "PostgreSQL",
         "Prisma",
         "Redis",
+        "SSE",
         "Tailwind CSS",
       ],
-      metrics: "Multi-Agent State Machine • Evidence Review Loop • Durable PostgreSQL Checkpoints",
+      metrics: "5-Node LangGraph • 33/33 Unit Tests (<700ms) • Deterministic Citation Gate",
+      pipeline: [
+        {
+          label: "01. Planner Node",
+          detail: "Formulates deep search hypotheses, focus areas, and targeted query plans.",
+        },
+        {
+          label: "02. Hybrid Searcher Node",
+          detail: "Queries live web sources (with SSRF IP shield) alongside private RAG documents using overlapping chunking.",
+        },
+        {
+          label: "03. Reviewer Node",
+          detail: "Evaluates evidence sufficiency, detects knowledge gaps, and conditionally loops follow-up searches.",
+        },
+        {
+          label: "04. Deterministic Citation Gate",
+          detail: "Non-LLM ground-truth validator verifying claim URLs and excerpt containment; purges phantom links.",
+        },
+        {
+          label: "05. Reporter Node",
+          detail: "Synthesizes a structured executive report with verifiable citation badges and token/cost telemetry.",
+        },
+      ],
       architecture: [
-        "LangGraph State Machine: Coordinated Planner, Hybrid Searcher, Reviewer, and Reporter cyclical execution loop",
-        "Evidence Review Engine: State-driven reviewer node validating claims and excerpt containment against evidence",
-        "Durable Session Checkpointing: Full state rollback and execution logs persisted directly to PostgreSQL",
-        "SSRF-Protected Search: Hybrid live web search combined with private document indexing and relevance scoring",
+        "Resilient LLM Provider Router: Chain of Responsibility fallback + CircuitBreaker (CLOSED → OPEN → HALF_OPEN)",
+        "SSRF Defense Shield: Strict subnet filter blocking loopback, cloud metadata (169.254.169.254), and RFC 1918 ranges",
+        "Private RAG Studio: Sliding-window overlapping character chunking with term-frequency and title-bonus scoring",
+        "Durable State & SSE Telemetry: PostgreSQL checkpoints, Redis query caching, and live token/cost (USD) accounting",
       ],
       highlights: [
-        "Eliminated fabricated links and phantom claims with deterministic citation verification",
-        "Built interactive Next.js web command center with live Server-Sent Events (SSE) execution streaming",
-        "Executed 33 comprehensive unit tests across 11 test suites with sub-second execution times",
+        "33 unit tests passing across 11 suites in <700ms covering circuit breakers, SSRF, RAG, and citation gates",
+        "17 REST & SSE endpoints (/api/v1/research/stream, /jobs, /knowledge, /telemetry, /prompts, /sessions)",
+        "Zero-hallucination citation gate validating every URL and excerpt deterministically before report synthesis",
       ],
     },
     {
@@ -341,6 +395,8 @@ const userData: UserData = {
       project_name: "Shomes — Spatial Real Estate Marketplace",
       code_link: "https://github.com/Saswat0602/Real-estate-management",
       demo_link: "https://shomes.in",
+      role: "Fullstack Engineer",
+      status: "Live Production • shomes.in",
       description:
         "Live production real estate marketplace featuring high-performance spatial geolocation search, real-time boundary polygon filtering, responsive property tours, and sub-second inquiry dispatch.",
       long_description:
@@ -376,32 +432,47 @@ const userData: UserData = {
       code_link: "https://github.com/Saswat0602/oryn-ui",
       demo_link: "https://oryn-ui.vercel.app",
       npm_link: "https://www.npmjs.com/package/oryn-ui",
+      role: "Library Author",
+      status: "Published on npm • MIT",
       description:
-        "A modern component library for building beautiful, accessible interfaces with TypeScript and Tailwind CSS. Features 75+ standalone components, AI primitives, zero external UI runtime dependencies, full keyboard accessibility, and interactive theme builder.",
+        "Open-source React 19 + TypeScript + Tailwind CSS component library with 76 standalone components, zero external UI runtime dependencies, 3 tree-shakeable import tiers, and a shadcn-style CLI.",
       long_description:
-        "Created Oryn UI (oryn-ui), an open-source React component library and design system published on npm. Features 75+ standalone components and AI primitives built with zero external UI runtime dependencies. Adheres to strict Layer Architecture, full keyboard accessibility, and zero-runtime style recalculation. Includes an interactive live theme builder, CLI component distributor, and comprehensive Vitest test coverage.",
+        "Published on npm as oryn-ui with full Tailwind CSS v3 and v4 support and two built-in palettes (monochrome and normal). Ships 76 components across 8 categories (Core, Forms, Layout, Overlay, Navigation, Data, Feedback, Media) with zero external UI runtime dependencies. Supports both npm package consumption (full, categorized subpaths like oryn-ui/forms, or individual tree-shakeable imports like oryn-ui/button) and local source copying via npx oryn-ui add.",
       image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop",
       category: "Frontend & Design Systems",
       technologies: [
         "React 19",
         "TypeScript",
-        "Tailwind CSS",
-        "Storybook",
+        "Tailwind CSS v3/v4",
         "Vitest",
         "npm",
-        "Keyboard Accessibility",
+        "CLI",
       ],
-      metrics: "Published on npm (oryn-ui) • 75+ Primitives • Zero External UI Runtime Dependencies • React 19",
+      metrics: "76 Components • 3 Import Tiers • Zero UI Runtime Deps",
+      pipeline: [
+        {
+          label: "Tier 1: Full Package",
+          detail: "Import everything cleanly from 'oryn-ui' for rapid prototyping and standard apps.",
+        },
+        {
+          label: "Tier 2: Categorized Subpaths",
+          detail: "Load only feature bundles like 'oryn-ui/forms', 'oryn-ui/layout', 'oryn-ui/data', or 'oryn-ui/overlay'.",
+        },
+        {
+          label: "Tier 3: Individual & CLI",
+          detail: "Tree-shake via 'oryn-ui/button' or copy raw .tsx files locally with 'npx oryn-ui add <component>'.",
+        },
+      ],
       architecture: [
-        "Zero External UI Runtime Dependencies: 100% native React primitives (Slot, Portal, Presence, FocusTrap) and inline SVG icons",
-        "Architecture-by-Layer: Strict separation across core tokens, primitive behaviors, and styled compound components",
-        "Theme Engine: CSS custom property design tokens enabling seamless dark mode and instant theme switching",
-        "Compound Component Pattern: Ergonomic, declarative APIs with flexible child composition and focus trapping",
+        "76 components organized across Core, Forms, Layout, Overlay, Navigation, Data, Feedback, and Media",
+        "Zero external UI runtime dependencies — built on native React primitives and accessible keyboard navigation",
+        "Dual distribution: compiled ESM/CJS npm package + shadcn-style CLI (npx oryn-ui init --style monochrome)",
+        "Full Tailwind CSS v4 (@source) and v3 content-path compatibility with monochrome & normal design palettes",
       ],
       highlights: [
-        "Published publicly on npm as oryn-ui with live interactive documentation at oryn-ui.vercel.app",
-        "Includes 75+ standalone components and specialized AI interface primitives",
-        "Full keyboard navigation and accessible component states with automated Vitest suites",
+        "Published on npm (oryn-ui) with live documentation site at oryn-ui.vercel.app",
+        "Includes CLI tooling (init, add, list) that auto-resolves internal primitives and hooks",
+        "Backed by strict layer conventions, contributing guidelines, and Vitest test coverage",
       ],
     },
     {
@@ -409,6 +480,8 @@ const userData: UserData = {
       project_name: "FoodShare Network",
       code_link: "https://github.com/Saswat0602/FoodShare-Network",
       demo_link: "https://github.com/Saswat0602/FoodShare-Network",
+      role: "Mobile & Fullstack Developer",
+      status: "Open Source • GitHub",
       description:
         "A comprehensive food sharing and redistribution platform connecting donors, recipients, and volunteers with smart scheduling, impact analytics, real-time tracking, and role-based route security.",
       long_description:
@@ -442,6 +515,8 @@ const userData: UserData = {
       project_name: "Attendance Management App",
       code_link: "https://github.com/Saswat0602/attendance-app",
       demo_link: "https://github.com/Saswat0602/attendance-app",
+      role: "Fullstack Developer",
+      status: "Open Source • Next.js App",
       description:
         "Full-stack attendance tracking and staff management application featuring a Next.js administrative dashboard, daily check-in workflows, and clean responsive employee rosters.",
       long_description:
@@ -473,6 +548,8 @@ const userData: UserData = {
       project_name: "Spotify-Music-App",
       code_link: "https://github.com/Saswat0602/spotify-clone",
       demo_link: "https://spotify-clone-ek3u.vercel.app/",
+      role: "Fullstack Developer",
+      status: "Live on Vercel",
       description:
         "High-fidelity music streaming application with responsive dark UI, dynamic queue management, and Supabase integration.",
       long_description:
@@ -503,6 +580,8 @@ const userData: UserData = {
       project_name: "Zoom-Clone-App",
       code_link: "https://github.com/Saswat0602/zoom-clone",
       demo_link: "https://zoom-clone-next-ten.vercel.app/",
+      role: "Fullstack & WebRTC Developer",
+      status: "Live on Vercel",
       description:
         "Real-time video conferencing platform with WebRTC peer-to-peer audio/video mesh, Socket.io signaling, instant in-meeting messaging, and screen sharing.",
       long_description:
