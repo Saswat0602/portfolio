@@ -1,4 +1,4 @@
-import type { AccessoryId, CharacterStyleId, MoodId, PlayModeId, SnackId } from "@/lib/data";
+import type { AccessoryId, CharacterStyleId, MoodId, PlayModeId, SnackId } from "@/lib/data/companion";
 
 export type ViewMode = "stage" | "portfolio" | "home";
 export type DockTab = "styles" | "modes" | "moods" | "toys" | "pranks";

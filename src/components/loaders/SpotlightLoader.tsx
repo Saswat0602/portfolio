@@ -1,5 +1,6 @@
 "use client";
 
+import "./SpotlightLoader.css";
 import { useEffect, useState, useCallback, useRef } from "react";
 import type { LoaderProps } from "./types";
 

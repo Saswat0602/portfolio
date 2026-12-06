@@ -89,8 +89,13 @@ export function AboutOverview() {
   return (
     <div className="w-full text-theme-primary">
       {/* Hero / Intro Card */}
-      <section className="mb-10 sm:mb-14 p-5 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl relative overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-theme-accent/10 blur-[120px] rounded-full pointer-events-none" />
+      <section className="mb-10 sm:mb-14 p-5 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/95 relative overflow-hidden shadow-xl">
+        <div
+          className="absolute top-0 right-0 w-96 h-96 pointer-events-none"
+          style={{
+            background: "radial-gradient(circle at 75% 25%, var(--color-accent-subtle) 0%, transparent 70%)",
+          }}
+        />
 
         <div className="relative z-10 max-w-4xl">
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-4 sm:mb-6">
@@ -168,7 +173,7 @@ export function AboutOverview() {
       </section>
 
       {/* Official Resume & Technical Credentials Card */}
-      <section className="mb-12 sm:mb-16 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/75 backdrop-blur-xl relative overflow-hidden">
+      <section className="mb-12 sm:mb-16 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/95 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 font-medium">
@@ -243,7 +248,7 @@ export function AboutOverview() {
           {userData.experience.map((exp) => (
             <div
               key={exp.title}
-              className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl shadow-sm"
+              className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/95 shadow-sm"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                 <div>
@@ -307,7 +312,7 @@ export function AboutOverview() {
             return (
               <div
                 key={cat.title}
-                className="p-5 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl flex flex-col justify-between shadow-sm"
+                className="p-5 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/95 flex flex-col justify-between shadow-sm"
               >
                 <div>
                   <div className="flex items-center gap-2.5 mb-3">
@@ -352,7 +357,7 @@ export function AboutOverview() {
             return (
               <SpotlightCard
                 key={principle.title}
-                className="p-5 sm:p-7 rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl hover:border-theme-accent transition-all flex flex-col justify-between group shadow-sm"
+                className="p-5 sm:p-7 rounded-2xl border border-theme-border bg-theme-surface/95 hover:border-theme-accent transition-colors flex flex-col justify-between group shadow-sm"
               >
                 <div>
                   <div className="w-10 h-10 rounded-xl border border-theme-border bg-theme-surface-elevated flex items-center justify-center text-theme-accent mb-4 group-hover:scale-110 transition-transform">
@@ -372,7 +377,7 @@ export function AboutOverview() {
       </section>
 
       {/* Education & Academic Credentials */}
-      <section className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl shadow-sm mb-10">
+      <section className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-theme-border bg-theme-surface/95 shadow-sm mb-10">
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-theme-accent mb-3">
           <GraduationCap size={16} />
           <span>Academic Background</span>

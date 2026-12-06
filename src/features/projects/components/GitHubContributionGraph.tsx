@@ -32,7 +32,7 @@ export function GitHubContributionGraph() {
 
   useEffect(() => {
     let isMounted = true;
-    fetch(`/api/github/contributions?t=${Date.now()}`, { cache: "no-store" })
+    fetch("/api/github/contributions")
       .then((res) => {
         if (!res.ok) throw new Error("Network error");
         return res.json();
@@ -190,7 +190,7 @@ export function GitHubContributionGraph() {
   };
 
   return (
-    <div className="w-full mb-10 sm:mb-14 rounded-2xl border border-[#1b2333] bg-[#0b0f17]/95 backdrop-blur-xl p-5 sm:p-7 md:p-8 shadow-2xl shadow-black/40">
+    <div className="w-full mb-10 sm:mb-14 rounded-2xl border border-[#1b2333] bg-[#0b0f17] p-5 sm:p-7 md:p-8 shadow-2xl shadow-black/40">
       {/* Header Eyebrow & Matte Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-[#1b2333]">
         <div>
@@ -356,15 +356,29 @@ export function GitHubContributionGraph() {
                   <div className="h-2.5 sm:h-3.5 flex items-center leading-none">Sat</div>
                 </div>
 
-                {/* Weeks Grid: Stretches 100% across the full width */}
-                <div className="flex-1 flex gap-[3px] sm:gap-1 min-w-0">
+                {/* Weeks Grid: Stretches 100% across the full width (delegated hover) */}
+                <div
+                  className="flex-1 flex gap-[3px] sm:gap-1 min-w-0"
+                  onPointerOver={(e) => {
+                    const cell = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-date]");
+                    if (!cell) return;
+                    const date = cell.dataset.date;
+                    const count = Number(cell.dataset.count || 0);
+                    if (date) {
+                      setHoveredDay((prev) =>
+                        prev?.date === date && prev?.count === count ? prev : { date, count }
+                      );
+                    }
+                  }}
+                  onPointerLeave={() => setHoveredDay(null)}
+                >
                   {weeks.map((week, wIdx) => (
                     <div key={wIdx} className="flex-1 flex flex-col gap-[3px] sm:gap-1 min-w-[9px]">
                       {week.map((day) => (
                         <div
                           key={day.date}
-                          onMouseEnter={() => setHoveredDay({ date: day.date, count: day.count })}
-                          onMouseLeave={() => setHoveredDay(null)}
+                          data-date={day.date}
+                          data-count={day.count}
                           className={`w-full aspect-square rounded-[2px] sm:rounded-[2.5px] border transition-colors duration-150 cursor-pointer ${getCellColor(
                             day.level
                           )}`}

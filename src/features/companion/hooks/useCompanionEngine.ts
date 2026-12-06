@@ -15,7 +15,7 @@ import {
   type CharacterStyleId,
   type MoodId,
   type PlayModeId,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import { useTheme } from "@/components/theme/ThemeContext";
 import type {
   ArtVerdictState,
@@ -237,6 +237,8 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
     portfolioHover,
   });
 
+  const wakeLoopRef = useRef<() => void>(() => {});
+
   useEffect(() => {
     liveRef.current = {
       theme,
@@ -269,6 +271,8 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
       homeTucked,
       portfolioHover,
     };
+    simRef.current.lastInteractionAt = performance.now();
+    wakeLoopRef.current();
   }, [
     theme,
     viewMode,
@@ -366,7 +370,7 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
     actions.say("Entering low-power dream cache... Zzz", 2800, true);
   }, [actions]);
 
-  useCompanionLoop({
+  const wakeLoop = useCompanionLoop({
     stageRef,
     fxCanvasRef,
     elementsRef,
@@ -388,6 +392,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
     onHomeTuckChange: setHomeTucked,
     onIdleSleep: handleIdleSleep,
   });
+
+  useEffect(() => {
+    wakeLoopRef.current = wakeLoop;
+  }, [wakeLoop]);
 
   // Auto-Jam interval for DJ mode
   const { hitSynthPad } = actions;
@@ -501,7 +509,9 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
 
   const triggerHireHearts = useCallback(() => {
     const sim = simRef.current;
+    sim.lastInteractionAt = performance.now();
     actions.spawnParticles("heart", sim.x, sim.y - 45, 5, "#F43F5E");
+    wakeLoopRef.current();
   }, [actions]);
 
   const handleHeadPet = useCallback(
@@ -538,6 +548,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
         }
       }
       if (dir !== 0) sim.pet.lastDir = dir;
+      if (liveRef.current.viewMode === "home") {
+        simRef.current.lastInteractionAt = performance.now();
+      }
+      wakeLoopRef.current();
     },
     [actions]
   );
@@ -591,6 +605,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
         actions.say("Orange Exit Portal ready! Fling me or a snack inside!", 2500, true);
       }
       playComedySound("portal", soundOn, 1.15);
+      if (liveRef.current.viewMode === "home") {
+        simRef.current.lastInteractionAt = performance.now();
+      }
+      wakeLoopRef.current();
     },
     [actions, playMode, portalTool, soundOn, stageRef, styleMeta.accent]
   );
@@ -632,6 +650,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
         tapStageX: px,
         tapStageY: py,
       };
+      if (liveRef.current.viewMode === "home") {
+        simRef.current.lastInteractionAt = performance.now();
+      }
+      wakeLoopRef.current();
     },
     [mood, stageRef]
   );
@@ -657,6 +679,10 @@ export function useCompanionEngine(options: UseCompanionEngineOptions) {
       };
       window.addEventListener("pointermove", onM);
       window.addEventListener("pointerup", onU);
+      if (liveRef.current.viewMode === "home") {
+        simRef.current.lastInteractionAt = performance.now();
+      }
+      wakeLoopRef.current();
     },
     [polaroids]
   );

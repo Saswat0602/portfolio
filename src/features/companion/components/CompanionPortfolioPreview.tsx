@@ -9,7 +9,7 @@ import {
   type CharacterStyleMeta,
   type MoodId,
   type SnackId,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import type { CompanionThemeTokens, PortfolioHoverTarget } from "../types";
 
 export interface CompanionQuickPopoverProps {

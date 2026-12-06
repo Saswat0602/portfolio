@@ -19,14 +19,14 @@ export async function GET(request: Request) {
       const single = reposMap[cleanName] || null;
       return NextResponse.json(single, {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900",
+          "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=900",
         },
       });
     }
 
     return NextResponse.json(reposMap, {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900",
+        "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=900",
       },
     });
   } catch (err) {

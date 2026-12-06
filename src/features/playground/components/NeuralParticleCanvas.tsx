@@ -73,7 +73,24 @@ export function NeuralParticleCanvas() {
     window.addEventListener("resize", handleResize);
     initParticles(width, height, particleCount);
 
+    let disposed = false;
+    let inView = true;
+
+    const startLoop = () => {
+      if (disposed || animFrameId.current || document.hidden || !inView) return;
+      animFrameId.current = requestAnimationFrame(render);
+    };
+
+    const stopLoop = () => {
+      if (animFrameId.current) {
+        cancelAnimationFrame(animFrameId.current);
+        animFrameId.current = null;
+      }
+    };
+
     const render = () => {
+      animFrameId.current = null;
+      if (disposed || document.hidden || !inView) return;
       ctx.clearRect(0, 0, width, height);
 
       const particles = particlesRef.current;
@@ -139,10 +156,32 @@ export function NeuralParticleCanvas() {
       animFrameId.current = requestAnimationFrame(render);
     };
 
-    animFrameId.current = requestAnimationFrame(render);
+    const onVis = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          if (inView) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "80px 0px", threshold: 0.01 }
+      );
+      io.observe(container);
+    }
+
+    startLoop();
 
     return () => {
-      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
+      disposed = true;
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", handleResize);
     };
   }, [particleCount, connectDistance, mouseMode, isRunning, initParticles]);

@@ -42,7 +42,7 @@ export function ProjectsCatalog() {
   return (
     <div className="w-full text-theme-primary">
       {/* Controls Bar: Search & Category Pills */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-12 p-3.5 sm:p-5 rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-12 p-3.5 sm:p-5 rounded-2xl border border-theme-border bg-theme-surface/95 shadow-sm">
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-muted" />
@@ -124,7 +124,7 @@ export function ProjectsCatalog() {
               className="h-full"
             >
               <SpotlightCard
-                className="group h-full flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl overflow-hidden hover:border-theme-accent transition-all duration-300 shadow-md hover:shadow-lg"
+                className="group h-full flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-surface/95 overflow-hidden hover:border-theme-accent transition-colors duration-300 shadow-md hover:shadow-lg"
               >
               <div>
                 {/* Image Cover — hidden on mobile for fast, image-free architectural index */}
@@ -135,13 +135,12 @@ export function ProjectsCatalog() {
                     fill
                     sizes="(max-width: 1200px) 50vw, 33vw"
                     className="object-cover opacity-60 group-hover:opacity-85 group-hover:scale-105 transition-all duration-500"
-                    unoptimized
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-theme-surface via-theme-surface/40 to-transparent" />
 
                   {/* Top Badges */}
                   <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-surface/85 backdrop-blur-md text-theme-accent font-mono">
+                    <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-surface/90 text-theme-accent font-mono">
                       {project.category}
                     </span>
                     <span className="text-xs text-theme-muted font-mono">

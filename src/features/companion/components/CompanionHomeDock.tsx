@@ -17,7 +17,7 @@ import {
   type PlayModeId,
   type SnackId,
   type SynthPadMeta,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import type { CompanionThemeTokens } from "../types";
 import { playComedySound } from "../utils/audio";
 import { IconSound } from "./CompanionIcons";
@@ -127,7 +127,7 @@ export function CompanionHomeDock({
   say,
 }: CompanionHomeDockProps) {
   const [openDrawer, setOpenDrawer] = useState<HomeDrawerTab>(null);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(true);
 
   const toggleDrawer = (tab: Exclude<HomeDrawerTab, null>) => {
     setDockCollapsed(false);
@@ -136,20 +136,44 @@ export function CompanionHomeDock({
 
   if (dockCollapsed) {
     return (
-      <div data-dock className="pointer-events-auto fixed bottom-3.5 right-4 z-40">
+      <div data-dock-launcher className="pointer-events-auto fixed bottom-4 right-4 z-40">
         <button
           type="button"
           onClick={() => setDockCollapsed(false)}
-          className="mochi-pop inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono text-[11px] font-medium shadow-lg cursor-pointer transition-transform hover:scale-105"
+          aria-label="Open MOCHI controls"
+          title="Play with MOCHI"
+          className="mochi-pop group inline-flex items-center justify-center w-10 h-10 rounded-full shadow-lg cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
           style={{
-            backgroundColor: ui.glass,
+            backgroundColor: ui.surface,
             color: ui.ink,
             border: `1px solid ${ui.borderStrong}`,
             boxShadow: ui.shadow,
-            backdropFilter: "blur(16px)",
           }}
         >
-          <span>Play with MOCHI</span>
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            aria-hidden="true"
+            className="transition-transform duration-200 group-hover:scale-110"
+          >
+            <path
+              d="M5 14.5C4.7 8.4 7.5 4.5 12 4.5C16.5 4.5 19.3 8.4 19 14.5C18.8 18.2 16 19.5 12 19.5C8 19.5 5.2 18.2 5 14.5Z"
+              fill="currentColor"
+              fillOpacity="0.14"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <circle cx="9.6" cy="11.6" r="1.15" fill={styleMeta.accent} />
+            <circle cx="14.4" cy="11.6" r="1.15" fill={styleMeta.accent} />
+            <path
+              d="M10.4 14.5C11 15.2 13 15.2 13.6 14.5"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
       </div>
     );
@@ -176,7 +200,7 @@ export function CompanionHomeDock({
 
       {openDrawer && (
         <div
-          className="mochi-pop w-fit max-w-[94vw] rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-2xl"
+          className="mochi-pop w-fit max-w-[94vw] rounded-2xl px-3 py-2 shadow-2xl md:backdrop-blur-md"
           style={{
             backgroundColor: ui.glass,
             border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -485,129 +509,129 @@ export function CompanionHomeDock({
 
       {/* Single-Row Bottom-Center Interactive Dock */}
       <div
-        className="flex flex-nowrap items-center gap-1 rounded-full px-2 py-1 max-w-full overflow-x-auto no-scrollbar shadow-2xl backdrop-blur-2xl"
+        className="flex flex-nowrap items-center gap-1 rounded-full px-2 py-1 max-w-full bg-theme-surface/95 shadow-2xl md:backdrop-blur-md"
         style={{
-          backgroundColor: ui.glass,
-          border: "1px solid rgba(255, 255, 255, 0.08)",
+          border: "1px solid rgba(255, 255, 255, 0.1)",
           boxShadow: "0 12px 32px -8px rgba(0,0,0,0.45)",
         }}
       >
-        <span className="hidden xl:inline-flex items-center gap-1.5 pl-2 pr-1 font-mono text-[10px] font-semibold tracking-[0.06em] shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: styleMeta.accent }} />
-          <span className="text-slate-300">{styleMeta.label.toUpperCase()}</span>
-        </span>
+        <div className="flex flex-nowrap items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
+          <span className="hidden xl:inline-flex items-center gap-1.5 pl-2 pr-1 font-mono text-[10px] font-semibold tracking-[0.06em] shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: styleMeta.accent }} />
+            <span className="text-slate-300">{styleMeta.label.toUpperCase()}</span>
+          </span>
 
-        {(
-          [
-            { id: "styles", label: "Styles & Gear" },
-            { id: "modes", label: `Modes (${PLAY_MODES.length})` },
-            { id: "moods", label: `Moods (${MOODS.length})` },
-            { id: "toys", label: "Snacks & Toys" },
-            { id: "pranks", label: "Pranks" },
-          ] as const
-        ).map((tab) => {
-          const active = openDrawer === tab.id;
-          return (
+          {(
+            [
+              { id: "styles", label: "Styles & Gear" },
+              { id: "modes", label: `Modes (${PLAY_MODES.length})` },
+              { id: "moods", label: `Moods (${MOODS.length})` },
+              { id: "toys", label: "Snacks & Toys" },
+              { id: "pranks", label: "Pranks" },
+            ] as const
+          ).map((tab) => {
+            const active = openDrawer === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => toggleDrawer(tab.id)}
+                className={`m4-focus whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] cursor-pointer transition-all shrink-0 border-0 ${
+                  active
+                    ? "text-white font-semibold shadow-xs"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] font-medium"
+                }`}
+                style={{
+                  backgroundColor: active ? styleMeta.accent : "transparent",
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+
+          <span className="h-3.5 w-px shrink-0 hidden md:inline-block mx-0.5 bg-white/10" />
+
+          <div className="hidden md:flex items-center gap-0.5 shrink-0">
             <button
-              key={tab.id}
               type="button"
-              onClick={() => toggleDrawer(tab.id)}
-              className={`m4-focus whitespace-nowrap rounded-full px-3 py-1 font-mono text-[11px] cursor-pointer transition-all shrink-0 border-0 ${
-                active
-                  ? "text-white font-semibold shadow-xs"
-                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.06] font-medium"
-              }`}
-              style={{
-                backgroundColor: active ? styleMeta.accent : "transparent",
-              }}
+              title="Throw Cold Pizza"
+              onClick={() => onThrowSnack("pizza")}
+              className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
             >
-              {tab.label}
+              🍕
             </button>
-          );
-        })}
+            <button
+              type="button"
+              title="Backflip"
+              onClick={onBackflip}
+              className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
+            >
+              🌀
+            </button>
+            <button
+              type="button"
+              title="Friday Deploy Panic"
+              onClick={onFridayDeploy}
+              className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-amber-500/20 active:scale-90 border-0 bg-amber-500/10 text-amber-300"
+            >
+              🚨
+            </button>
+            <button
+              type="button"
+              title="Photo Booth"
+              onClick={onPhotoBooth}
+              className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
+            >
+              📸
+            </button>
+          </div>
 
-        <span className="h-3.5 w-px shrink-0 hidden md:inline-block mx-0.5 bg-white/10" />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={soundOn}
+            title={soundOn ? "Mute sound effects" : "Enable sound effects"}
+            onClick={() => {
+              const next = !soundOn;
+              setSoundOn(next);
+              if (next) playComedySound("chime", true, 1.1);
+            }}
+            className={`m4-focus inline-flex items-center justify-center rounded-full w-7 h-7 cursor-pointer shrink-0 transition-colors border-0 ${
+              soundOn ? "bg-sky-500/15 text-sky-400" : "bg-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5"
+            }`}
+          >
+            <IconSound on={soundOn} />
+          </button>
 
-        <div className="hidden md:flex items-center gap-0.5 shrink-0">
           <button
             type="button"
-            title="Throw Cold Pizza"
-            onClick={() => onThrowSnack("pizza")}
-            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
+            onClick={onResetStage}
+            className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] cursor-pointer shrink-0 transition-colors border-0 bg-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5"
           >
-            🍕
+            Reset
           </button>
-          <button
-            type="button"
-            title="Backflip"
-            onClick={onBackflip}
-            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
+
+          <Link
+            href="/playground?tab=companion"
+            className="hidden md:inline-block whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium shrink-0 transition-colors border-0 bg-transparent hover:bg-white/5"
+            style={{
+              color: styleMeta.accent,
+            }}
           >
-            🌀
-          </button>
-          <button
-            type="button"
-            title="Friday Deploy Panic"
-            onClick={onFridayDeploy}
-            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-amber-500/20 active:scale-90 border-0 bg-amber-500/10 text-amber-300"
-          >
-            🚨
-          </button>
-          <button
-            type="button"
-            title="Photo Booth"
-            onClick={onPhotoBooth}
-            className="m4-focus rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer transition-all hover:bg-white/10 active:scale-90 border-0 bg-transparent text-slate-300"
-          >
-            📸
-          </button>
+            Studio ↗
+          </Link>
         </div>
 
+        <span className="h-3.5 w-px shrink-0 bg-white/10" />
+
         <button
           type="button"
-          role="switch"
-          aria-checked={soundOn}
-          title={soundOn ? "Mute sound effects" : "Enable sound effects"}
+          aria-label="Hide MOCHI controls"
+          title="Hide MOCHI controls"
           onClick={() => {
-            const next = !soundOn;
-            setSoundOn(next);
-            if (next) playComedySound("chime", true, 1.1);
-          }}
-          className={`m4-focus inline-flex items-center justify-center rounded-full w-7 h-7 cursor-pointer shrink-0 transition-colors border-0 ${
-            soundOn ? "bg-sky-500/15 text-sky-400" : "bg-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5"
-          }`}
-        >
-          <IconSound on={soundOn} />
-        </button>
-
-        <button
-          type="button"
-          onClick={onResetStage}
-          className="m4-focus whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] cursor-pointer shrink-0 transition-colors border-0 bg-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5"
-        >
-          Reset
-        </button>
-
-        <Link
-          href="/playground?tab=companion"
-          className="hidden md:inline-block whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium shrink-0 transition-colors border-0 bg-transparent hover:bg-white/5"
-          style={{
-            color: styleMeta.accent,
-          }}
-        >
-          Studio ↗
-        </Link>
-
-        <button
-          type="button"
-          aria-label={openDrawer ? "Close menu drawer" : "Collapse dock"}
-          title={openDrawer ? "Close drawer (keeps companion visible)" : "Collapse dock (keeps companion visible)"}
-          onClick={() => {
-            if (openDrawer) {
-              setOpenDrawer(null);
-            } else {
-              setDockCollapsed(true);
-            }
+            setOpenDrawer(null);
+            setDockCollapsed(true);
           }}
           className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shrink-0 transition-colors border-0 bg-transparent text-slate-400 hover:text-white hover:bg-white/10"
         >

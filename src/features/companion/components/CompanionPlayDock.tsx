@@ -15,7 +15,7 @@ import {
   type PlayModeId,
   type SnackId,
   type SynthPadMeta,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import type { CompanionThemeTokens, DockTab } from "../types";
 import { CompanionModeSubbar } from "./CompanionModeSubbar";
 

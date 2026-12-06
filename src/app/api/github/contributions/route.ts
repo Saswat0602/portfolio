@@ -21,8 +21,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json(data, {
       headers: {
-        // 5-minute CDN edge cache, 15-minute stale-while-revalidate, prevents stale deployments
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900",
+        // 5-minute browser + CDN edge cache, 15-minute stale-while-revalidate
+        "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=900",
       },
     });
   } catch (err) {

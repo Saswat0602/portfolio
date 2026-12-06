@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GitBranch } from "lucide-react";
 import type { GitHubContributionsData, LanguageStat } from "../services/github";
 
@@ -20,6 +19,8 @@ export function CodebaseLanguageStrip() {
   const [data, setData] = useState<GitHubContributionsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeLang, setActiveLang] = useState<SelectedLang | null>(null);
+  const [barVisible, setBarVisible] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -48,6 +49,26 @@ export function CodebaseLanguageStrip() {
     () => (data?.languages || []).slice(0, 6),
     [data?.languages]
   );
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || barVisible) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const timer = setTimeout(() => setBarVisible(true), 0);
+      return () => clearTimeout(timer);
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setBarVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [barVisible, languages.length]);
 
   if (loading) {
     return (
@@ -86,21 +107,20 @@ export function CodebaseLanguageStrip() {
         </span>
       </div>
 
-      {/* Animated Stacked Bar */}
-      <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-theme-surface-elevated/80 mb-3.5">
+      {/* Animated Stacked Bar (pure CSS transform) */}
+      <div
+        ref={barRef}
+        className="w-full h-2.5 rounded-full overflow-hidden flex bg-theme-surface-elevated/80 mb-3.5"
+      >
         {languages.map((item, idx) => {
           const isActive = activeLang?.language === item.language;
           const isDimmed = Boolean(activeLang && activeLang.language !== item.language);
 
           return (
-            <motion.button
+            <button
               key={item.language}
               type="button"
               aria-label={`${item.language} ${item.percentage}%`}
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true, margin: "-20px" }}
-              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
               onMouseEnter={() => setActiveLang(item)}
               onMouseLeave={() => setActiveLang(null)}
               onClick={() =>
@@ -112,8 +132,10 @@ export function CodebaseLanguageStrip() {
                 width: `${item.percentage}%`,
                 backgroundColor: item.color,
                 transformOrigin: "left center",
+                transform: barVisible ? "scaleX(1)" : "scaleX(0)",
+                transitionDelay: `${idx * 45}ms`,
               }}
-              className={`h-full cursor-pointer transition-opacity duration-200 ${
+              className={`h-full cursor-pointer transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 isActive ? "brightness-125" : isDimmed ? "opacity-35" : "opacity-95 hover:opacity-100"
               }`}
             />

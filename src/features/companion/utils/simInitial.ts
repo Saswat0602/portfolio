@@ -1,4 +1,4 @@
-import { INITIAL_RAIN_DROPS } from "@/lib/data";
+import { INITIAL_RAIN_DROPS } from "@/lib/data/companion";
 import type { CompanionElements, CompanionTimers, SimState } from "../types";
 
 export function createInitialSimState(): SimState {

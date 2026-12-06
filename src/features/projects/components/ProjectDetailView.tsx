@@ -121,7 +121,6 @@ export function ProjectDetailView({ project, allProjects }: ProjectDetailViewPro
               sizes="(max-width: 768px) 100vw, 1024px"
               className="object-cover"
               priority
-              unoptimized
             />
             <div className="absolute inset-0 bg-gradient-to-t from-theme-base/80 via-transparent to-transparent" />
           </div>

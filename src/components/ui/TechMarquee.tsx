@@ -68,7 +68,7 @@ function TechCard({ item }: { item: TechItem }) {
 
 export function TechMarquee() {
   return (
-    <section className="w-full py-6 sm:py-12 overflow-hidden border-y border-theme-border bg-theme-surface/40 backdrop-blur-sm relative z-10">
+    <section className="w-full py-6 sm:py-12 overflow-hidden border-y border-theme-border bg-theme-surface/65 relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-3 sm:mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[11px] xs:text-xs font-mono tracking-wider text-theme-accent uppercase min-w-0 font-medium">
           <Workflow size={13} className="flex-shrink-0" />

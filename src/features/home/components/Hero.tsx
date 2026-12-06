@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Layers, Cpu, Mail, Compass, Workflow, Smartphone, FileText } from "lucide-react";
 import { userData } from "@/lib/data";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
@@ -9,21 +8,35 @@ import {
   MagneticButton,
 } from "@/components/ui/motion";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
 import { ElasticHeroName } from "./ElasticHeroName";
 
 export function Hero() {
   const heroRef = useRef<HTMLDivElement>(null);
+  const pointerRafRef = useRef<number>(0);
+  const pointerCoordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const { notifyHover, notifyAction } = useCompanionReaction();
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    heroRef.current.style.setProperty("--hero-x", `${x}px`);
-    heroRef.current.style.setProperty("--hero-y", `${y}px`);
+  useEffect(() => {
+    return () => {
+      if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+    };
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch" || !heroRef.current) return;
+    pointerCoordsRef.current.x = e.clientX;
+    pointerCoordsRef.current.y = e.clientY;
+    if (pointerRafRef.current) return;
+    pointerRafRef.current = requestAnimationFrame(() => {
+      pointerRafRef.current = 0;
+      const node = heroRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      node.style.setProperty("--hero-x", `${pointerCoordsRef.current.x - rect.left}px`);
+      node.style.setProperty("--hero-y", `${pointerCoordsRef.current.y - rect.top}px`);
+    });
   }, []);
 
   const coreCompetencies = [
@@ -38,14 +51,19 @@ export function Hero() {
   return (
     <section
       ref={heroRef}
-      onMouseMove={handleMouseMove}
+      onPointerMove={handlePointerMove}
       className="relative w-full min-h-0 sm:min-h-[88vh] flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-6 pb-8 sm:pt-12 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
     >
       {/* Dynamic Background: Blueprint Grid & Ambient Vignette */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Glow ambient */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] md:w-[1000px] h-[400px] bg-theme-accent/10 blur-[150px] rounded-full transition-colors duration-500" />
-        <div className="absolute top-1/3 left-1/3 w-[500px] h-[300px] bg-theme-accent/5 blur-[140px] rounded-full transition-colors duration-500" />
+        {/* Glow ambient (pure radial-gradient — zero expensive CSS filter blur) */}
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] md:w-[1150px] h-[520px] pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 50% 35%, var(--color-accent-subtle) 0%, transparent 72%)",
+          }}
+        />
 
         {/* Interactive Pointer Radial Spotlight */}
         <div
@@ -65,12 +83,7 @@ export function Hero() {
 
       <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-start sm:items-center text-left sm:text-center w-full">
         {/* Status & Focus Line */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="inline-flex flex-wrap items-center justify-start sm:justify-center gap-2 mb-4 sm:mb-7 max-w-full"
-        >
+        <div className="hero-enter inline-flex flex-wrap items-center justify-start sm:justify-center gap-2 mb-4 sm:mb-7 max-w-full">
           {/* Mobile crisp badge line: full role and company, no green dot, no truncation */}
           <div className="sm:hidden inline-flex items-center px-3 py-1 rounded-full border border-theme-border/80 bg-theme-surface/60 text-[11px] font-mono text-theme-secondary">
             <span>SDE 1 at NetTantra Technologies</span>
@@ -90,15 +103,10 @@ export function Hero() {
             <MapPin size={12} className="text-theme-accent flex-shrink-0" />
             <span>Bhubaneswar, India</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Headline */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-          className="mb-3.5 sm:mb-6 w-full sm:px-2"
-        >
+        <div className="hero-enter hero-enter-d1 mb-3.5 sm:mb-6 w-full sm:px-2">
           {/* Mobile: Bold monumental left-aligned editorial display headline */}
           <h1 className="sm:hidden text-[38px] xs:text-[43px] font-black font-sans tracking-tight leading-[1.03] text-theme-primary text-left">
             Engineering scalable{" "}
@@ -116,48 +124,33 @@ export function Hero() {
               <PrecisionDecode text="Full-Stack Systems • Mobile Applications • Agent & AI Integration • GenAI & RAG" duration={750} />
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Introduction Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.14, ease: "easeOut" }}
-          className="max-w-md sm:max-w-3xl text-sm sm:text-base md:text-lg text-theme-secondary mb-6 sm:mb-10 leading-relaxed font-sans font-light sm:px-2 text-left sm:text-center"
-        >
+        <p className="hero-enter hero-enter-d2 max-w-md sm:max-w-3xl text-sm sm:text-base md:text-lg text-theme-secondary mb-6 sm:mb-10 leading-relaxed font-sans font-light sm:px-2 text-left sm:text-center">
           <span className="sm:hidden">
             I&apos;m <strong className="text-theme-primary font-semibold">Saswat Ranjan</strong>. I build with Next.js and React Native, plus video automation pipelines and production RAG workflows.
           </span>
           <span className="hidden sm:inline">
             Software Engineer (SDE 1) at NetTantra Technologies with 3+ years of production experience shipping high-throughput web apps, cross-platform mobile applications, automated video generation pipelines, and agentic AI integrations.
           </span>
-        </motion.p>
+        </p>
 
         {/* Core Competencies Badges — desktop/tablet */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-          className="hidden sm:flex flex-wrap items-center justify-center gap-2.5 mb-10 max-w-3xl"
-        >
+        <div className="hero-enter hero-enter-d3 hidden sm:flex flex-wrap items-center justify-center gap-2.5 mb-10 max-w-3xl">
           {coreCompetencies.map(({ label, icon: Icon }) => (
             <div
               key={label}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-theme-border bg-theme-surface/80 backdrop-blur-md text-xs text-theme-secondary shadow-xs hover:border-theme-accent hover:text-theme-primary transition-all duration-200 font-mono"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-theme-border bg-theme-surface/90 text-xs text-theme-secondary shadow-xs hover:border-theme-accent hover:text-theme-primary transition-colors duration-200 font-mono"
             >
               <Icon size={13} className="text-theme-accent flex-shrink-0" />
               <span>{label}</span>
             </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Mobile Call to Actions: Full-width Primary + 2-column Secondary row */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-          className="sm:hidden grid grid-cols-2 gap-2.5 w-full mb-7"
-        >
+        <div className="hero-enter hero-enter-d2 sm:hidden grid grid-cols-2 gap-2.5 w-full mb-7">
           <CoordinateInkButton
             href="/projects"
             label="Explore Work"
@@ -192,16 +185,11 @@ export function Hero() {
             iconPosition="left"
             className="w-full min-h-[44px] font-mono"
           />
-        </motion.div>
+        </div>
 
         {/* Mobile Unified 2x2 Hairline Capability Matrix + Bottom Meta */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25, ease: "easeOut" }}
-          className="sm:hidden w-full"
-        >
-          <div className="w-full rounded-2xl border border-theme-border/80 bg-theme-surface/40 backdrop-blur-sm grid grid-cols-2 overflow-hidden">
+        <div className="hero-enter hero-enter-d3 sm:hidden w-full">
+          <div className="w-full rounded-2xl border border-theme-border/80 bg-theme-surface/80 grid grid-cols-2 overflow-hidden">
             <div className="p-3.5 border-r border-b border-theme-border/60">
               <Layers size={15} className="text-theme-accent mb-2" />
               <div className="text-xs font-bold text-theme-primary font-sans">Full stack</div>
@@ -242,15 +230,10 @@ export function Hero() {
               <span>Bhubaneswar, India</span>
             </span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Desktop Call to Actions — Centered Magnetic Row (sm+) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.22, ease: "easeOut" }}
-          className="hidden sm:flex flex-row items-center justify-center gap-4 mb-8 w-auto"
-        >
+        <div className="hero-enter hero-enter-d3 hidden sm:flex flex-row items-center justify-center gap-4 mb-8 w-auto">
           <MagneticButton strength={0.25} radius={90} className="w-fit">
             <CoordinateInkButton
               href="/projects"
@@ -297,7 +280,7 @@ export function Hero() {
               className="font-mono min-h-[44px]"
             />
           </MagneticButton>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

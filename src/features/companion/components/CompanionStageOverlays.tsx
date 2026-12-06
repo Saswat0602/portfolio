@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dispatch, PointerEvent as ReactPointerEvent, SetStateAction } from "react";
-import type { ArtRatingMeta } from "@/lib/data";
+import type { ArtRatingMeta } from "@/lib/data/companion";
 import type {
   CompanionThemeTokens,
   PolaroidCard,

@@ -5,16 +5,14 @@ import { CodebaseLanguageStrip } from "@/features/projects/components/CodebaseLa
 import { CareerSection } from "@/features/about/components/CareerSection";
 import { TechStack } from "@/features/about/components/TechStack";
 import { ContactSection } from "@/features/contact/components/ContactSection";
-import { Preloader } from "@/components/loaders";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { CompanionReactionProvider } from "@/features/companion/context/CompanionReactionContext";
-import { CompanionCornerWidget } from "@/features/companion/components/CompanionCornerWidget";
+import { DeferredCompanionWidget } from "@/features/companion/components/DeferredCompanionWidget";
 
 export default function Home() {
   return (
-    <Preloader>
-      <CompanionReactionProvider>
-        <main className="bg-theme-base text-theme-primary min-h-screen transition-colors duration-300">
+    <CompanionReactionProvider>
+      <main className="bg-theme-base text-theme-primary min-h-screen transition-colors duration-300">
           {/* 1. Hero with Interactive 32px Dot Grid Drift & Animated Metric Counters */}
           <Hero />
 
@@ -61,8 +59,8 @@ export default function Home() {
           {/* 4. Selected Production Projects (Orbito, ReviewSage AI, Shomes, Oryn UI, etc.) */}
           <WorkSection />
 
-          {/* 4b. Desktop Codebase Language Distribution Strip near Projects */}
-          <ScrollReveal className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 pb-12">
+          {/* 4b. Single Codebase Language Distribution Strip (shared across mobile & desktop) */}
+          <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0 pb-10 md:pb-12">
             <CodebaseLanguageStrip />
           </ScrollReveal>
 
@@ -75,9 +73,8 @@ export default function Home() {
           <ScrollReveal>
             <ContactSection />
           </ScrollReveal>
-        </main>
-        <CompanionCornerWidget />
-      </CompanionReactionProvider>
-    </Preloader>
+      </main>
+      <DeferredCompanionWidget />
+    </CompanionReactionProvider>
   );
 }

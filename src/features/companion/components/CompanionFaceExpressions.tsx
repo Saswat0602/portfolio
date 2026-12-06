@@ -1,6 +1,6 @@
 "use client";
 
-import type { CharacterStyleId, MoodId } from "@/lib/data";
+import type { CharacterStyleId, MoodId } from "@/lib/data/companion";
 
 export interface CompanionFaceExpressionsProps {
   charStyle: CharacterStyleId;

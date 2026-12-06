@@ -11,6 +11,16 @@ interface GlyphMetric {
   ascent: number;
 }
 
+interface GlyphSprite {
+  canvas: HTMLCanvasElement;
+  logicalW: number;
+  logicalH: number;
+  originX: number;
+  originY: number;
+}
+
+type SpriteVariant = "row0" | "row1" | "hero";
+
 interface ShockWave {
   r: number;
   c: number;
@@ -51,6 +61,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     accentEnd: "#818CF8",
   });
   const wakeRef = useRef<(() => void) | null>(null);
+  const rebuildSpritesRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -75,6 +86,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       accentStart,
       accentEnd: isDark ? "#818CF8" : "#4F46E5",
     };
+    rebuildSpritesRef.current?.();
     wakeRef.current?.();
   }, [theme]);
 
@@ -87,6 +99,75 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
 
     const REF_SIZE = 120;
     const FONT_SPEC = `800 ${REF_SIZE}px "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+    const spriteCache: Record<SpriteVariant, Record<string, GlyphSprite>> = {
+      row0: {},
+      row1: {},
+      hero: {},
+    };
+
+    const getGlyphSprite = (ch: string, variant: SpriteVariant): GlyphSprite | null => {
+      const existing = spriteCache[variant][ch];
+      if (existing) return existing;
+      const gm = simRef.current.glyphMetrics[ch];
+      if (!gm || typeof document === "undefined") return null;
+
+      const pad = variant === "hero" ? 28 : variant === "row1" ? 18 : 8;
+      const logicalW = Math.ceil(gm.advance + pad * 2);
+      const logicalH = Math.ceil(REF_SIZE * 1.25 + pad * 2);
+      const off = document.createElement("canvas");
+      off.width = logicalW;
+      off.height = logicalH;
+      const octx = off.getContext("2d");
+      if (!octx) return null;
+
+      const { isDark, inkTop, inkBottom, accentStart, accentEnd } = themeColorsRef.current;
+      const cx = logicalW * 0.5;
+      const cy = logicalH * 0.5;
+
+      octx.font = FONT_SPEC;
+      octx.textAlign = "left";
+      octx.textBaseline = "alphabetic";
+
+      if (variant === "hero" || variant === "row1") {
+        octx.shadowColor = isDark ? "rgba(56, 189, 248, 0.48)" : "rgba(2, 132, 199, 0.3)";
+        octx.shadowBlur = variant === "hero" ? 18 : 10;
+      }
+
+      if (variant === "hero") {
+        octx.fillStyle = accentStart;
+      } else {
+        const grad = octx.createLinearGradient(0, cy - gm.ascent * 0.55, logicalW, cy + gm.ascent * 0.55);
+        if (variant === "row0") {
+          grad.addColorStop(0, inkTop);
+          grad.addColorStop(0.55, inkTop);
+          grad.addColorStop(1, inkBottom);
+        } else {
+          grad.addColorStop(0, accentStart);
+          grad.addColorStop(0.55, isDark ? "#7DD3FC" : "#0EA5E9");
+          grad.addColorStop(1, accentEnd);
+        }
+        octx.fillStyle = grad;
+      }
+
+      octx.fillText(ch, cx - gm.advance * 0.5, cy + gm.ascent * 0.48);
+
+      const sprite: GlyphSprite = {
+        canvas: off,
+        logicalW,
+        logicalH,
+        originX: cx,
+        originY: cy,
+      };
+      spriteCache[variant][ch] = sprite;
+      return sprite;
+    };
+
+    const clearSprites = () => {
+      spriteCache.row0 = {};
+      spriteCache.row1 = {};
+      spriteCache.hero = {};
+    };
+    rebuildSpritesRef.current = clearSprites;
 
     const measureGlyphTable = () => {
       const table: Record<string, GlyphMetric> = {};
@@ -117,14 +198,16 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       };
       ctx.restore();
       simRef.current.glyphMetrics = table;
+      clearSprites();
     };
 
     let rafId = 0;
     let last = performance.now();
     let disposed = false;
+    let inView = true;
 
     const startLoop = () => {
-      if (disposed || rafId || document.hidden) return;
+      if (disposed || rafId || document.hidden || !inView || simRef.current.w <= 0) return;
       last = performance.now();
       rafId = requestAnimationFrame(tick);
     };
@@ -132,11 +215,22 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
 
     const resize = () => {
       if (disposed) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.parentElement?.clientWidth || 720;
-      const h = canvas.parentElement?.clientHeight || 190;
-      const targetLines = w < 540 ? MOBILE_LINES : DESKTOP_LINES;
+      const w = canvas.parentElement?.clientWidth ?? 0;
+      const h = canvas.parentElement?.clientHeight ?? 0;
       const sim = simRef.current;
+
+      if (w <= 0 || h <= 0) {
+        sim.w = 0;
+        sim.h = 0;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        return;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetLines = w < 540 ? MOBILE_LINES : DESKTOP_LINES;
 
       if (sim.lines.length !== targetLines.length) {
         sim.lines = targetLines;
@@ -157,7 +251,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
 
     const tick = (now: number) => {
       rafId = 0;
-      if (disposed || document.hidden) return;
+      if (disposed || document.hidden || !inView) return;
       const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
       last = now;
 
@@ -188,11 +282,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       }
 
       ctx.clearRect(0, 0, w, h);
-      ctx.font = FONT_SPEC;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
 
-      const { isDark, inkTop, inkBottom, accentStart, accentEnd } = themeColorsRef.current;
       const letterGapRef = REF_SIZE * 0.055;
 
       // Compute natural reference widths for each line to preserve authentic typography proportions
@@ -276,7 +366,7 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
         const clampedLineW = dynamicLineRefW * effectiveRowScale;
         const startX = (w - clampedLineW) * 0.5;
 
-        // 2. Render each glyph with elastic squash/stretch & neighbor displacement
+        // 2. Blit cached glyph sprites with elastic squash/stretch
         let curX = startX;
         for (let c = 0; c < nChars; c++) {
           const ch = word[c];
@@ -297,37 +387,22 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
             const stretchY = 1 + (wMul - 1) * 0.42;
             const liftY = -(wMul - 1) * 14;
             const isHeroLetter = pointer.active && rowProx > 0.55 && c === peakIdx && peakWeight > 1.15;
-            const isHighlighted = pointer.active && wMul > 1.12;
+            const variant: SpriteVariant = isHeroLetter && !isLastRow ? "hero" : isLastRow ? "row1" : "row0";
+            const sprite = getGlyphSprite(ch, variant);
 
-            ctx.save();
-            ctx.translate(charCenterX, rowCenterY + liftY);
-            ctx.scale(effectiveRowScale * stretchX, effectiveRowScale * stretchY);
-
-            if (isLastRow || isHeroLetter || isHighlighted) {
-              ctx.shadowColor = isDark ? "rgba(56, 189, 248, 0.48)" : "rgba(2, 132, 199, 0.3)";
-              ctx.shadowBlur = isHeroLetter ? 22 : isHighlighted ? 16 : 10;
+            if (sprite) {
+              ctx.save();
+              ctx.translate(charCenterX, rowCenterY + liftY);
+              ctx.scale(effectiveRowScale * stretchX, effectiveRowScale * stretchY);
+              ctx.drawImage(
+                sprite.canvas,
+                -sprite.originX,
+                -sprite.originY,
+                sprite.logicalW,
+                sprite.logicalH
+              );
+              ctx.restore();
             }
-
-            if (isHeroLetter && !isLastRow) {
-              ctx.fillStyle = accentStart;
-            } else {
-              const localStartX = (startX - charCenterX) / (effectiveRowScale * stretchX);
-              const localEndX = (startX + clampedLineW - charCenterX) / (effectiveRowScale * stretchX);
-              const grad = ctx.createLinearGradient(localStartX, -gm.ascent * 0.5, localEndX, gm.ascent * 0.5);
-              if (!isLastRow) {
-                grad.addColorStop(0, inkTop);
-                grad.addColorStop(0.55, inkTop);
-                grad.addColorStop(1, inkBottom);
-              } else {
-                grad.addColorStop(0, accentStart);
-                grad.addColorStop(0.55, isDark ? "#7DD3FC" : "#0EA5E9");
-                grad.addColorStop(1, accentEnd);
-              }
-              ctx.fillStyle = grad;
-            }
-
-            ctx.fillText(ch, -gm.advance * 0.5, gm.ascent * 0.48);
-            ctx.restore();
           }
 
           curX += advPx + letterGapRef * effectiveRowScale;
@@ -340,10 +415,12 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     };
 
     resize();
-    tick(performance.now());
+    if (simRef.current.w > 0) {
+      tick(performance.now());
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (disposed) return;
+        if (disposed || simRef.current.w <= 0) return;
         measureGlyphTable();
         tick(performance.now());
         startLoop();
@@ -351,6 +428,23 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     }
     const ro = new ResizeObserver(resize);
     if (canvas.parentElement) ro.observe(canvas.parentElement);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          if (inView) {
+            startLoop();
+          } else if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        },
+        { rootMargin: "100px 0px", threshold: 0.01 }
+      );
+      io.observe(canvas);
+    }
 
     const onVis = () => {
       if (!document.hidden) startLoop();
@@ -361,8 +455,11 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       wakeRef.current = null;
+      rebuildSpritesRef.current = null;
+      clearSprites();
     };
   }, [reducedMotion]);
 

@@ -234,7 +234,7 @@ export function CoordinateInkButton({
       break;
   }
 
-  const commonClass = `group relative inline-flex items-center justify-center gap-2 overflow-hidden cursor-pointer select-none will-change-transform focus-visible:outline-2 focus-visible:outline-offset-2 transition-all duration-200 active:scale-[0.98] ${
+  const commonClass = `group relative inline-flex items-center justify-center gap-2 overflow-hidden cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 transition-[transform,colors,border-color,background-color,box-shadow] duration-200 active:scale-[0.98] ${
     disabled ? "opacity-50 pointer-events-none cursor-not-allowed" : ""
   } ${sizeClasses} ${roundedClasses} ${baseColorClasses} ${className}`;
 

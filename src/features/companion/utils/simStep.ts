@@ -1,4 +1,4 @@
-import type { MoodId } from "@/lib/data";
+import type { MoodId } from "@/lib/data/companion";
 import type {
   CompanionElements,
   LiveSnapshot,
@@ -415,8 +415,12 @@ export function stepCharacterKinematics(
       sim.y = sy.x;
       sim.vy = sy.v;
     } else if (live.viewMode === "home" && !homeToyActive) {
-      const floatX = sim.homeX + Math.cos(sim.time * 0.9) * 14;
-      const floatY = sim.homeY + Math.sin(sim.time * 1.8) * 12 - sim.beatEnergy * 28;
+      const idleForMs = performance.now() - sim.lastInteractionAt;
+      const shouldSettle = idleForMs > 3200 || live.reducedMotion || live.displayMood === "sleepy";
+      const floatX = shouldSettle ? sim.homeX : sim.homeX + Math.cos(sim.time * 0.9) * 14;
+      const floatY = shouldSettle
+        ? sim.homeY
+        : sim.homeY + Math.sin(sim.time * 1.8) * 12 - sim.beatEnergy * 28;
       const sx = stepRK4(sim.x, sim.vx, floatX, 34, 10, dt);
       const sy = stepRK4(sim.y, sim.vy, floatY, 34, 10, dt);
       sim.x = sx.x;
@@ -596,6 +600,24 @@ function setStyleTransform(el: HTMLElement | null, value: string): void {
   el.style.transform = value;
 }
 
+const opacityAttrCache = new WeakMap<Element, string>();
+
+function setOpacityAttr(el: Element | null, value: string): void {
+  if (!el) return;
+  if (opacityAttrCache.get(el) === value) return;
+  opacityAttrCache.set(el, value);
+  el.setAttribute("opacity", value);
+}
+
+const styleOpacityCache = new WeakMap<HTMLElement, string>();
+
+function setStyleOpacity(el: HTMLElement | null, value: string): void {
+  if (!el) return;
+  if (styleOpacityCache.get(el) === value) return;
+  styleOpacityCache.set(el, value);
+  el.style.opacity = value;
+}
+
 export function stepRigAndCommitDom(
   sim: SimState,
   live: LiveSnapshot,
@@ -657,7 +679,15 @@ export function stepRigAndCommitDom(
 
   let lookX = clamp((sim.ptrX - sim.x) / Math.max(180, sim.w * 0.34), -1, 1);
   let lookY = clamp((sim.ptrY - sim.y) / Math.max(160, sim.h * 0.34), -1, 1);
-  if (chaseSnack) {
+  const idleHomeRest =
+    live.viewMode === "home" &&
+    live.playMode === "interact" &&
+    !sim.drag.active &&
+    performance.now() - sim.lastInteractionAt > 3200;
+  if (idleHomeRest && !chaseSnack) {
+    lookX = 0;
+    lookY = 0;
+  } else if (chaseSnack) {
     lookX = clamp((chaseSnack.x - sim.x) / 180, -1, 1);
     lookY = clamp((chaseSnack.y - sim.y) / 160, -1, 1);
   } else if (live.playMode === "catch" && sim.ball) {
@@ -708,13 +738,16 @@ export function stepRigAndCommitDom(
     sim.walkPhase += dt * (live.tickledActive ? 28 : 8 + spdX * 0.035);
   }
   const fKickL = Math.sin(sim.walkPhase) * (live.tickledActive ? 20 : Math.min(12, spdX * 0.05));
-  if (elements.footL) elements.footL.setAttribute("transform", `rotate(${fKickL.toFixed(1)} 146 254)`);
-  if (elements.footR) elements.footR.setAttribute("transform", `rotate(${(-fKickL).toFixed(1)} 194 254)`);
+  setTransformAttr(elements.footL, `rotate(${fKickL.toFixed(1)} 146 254)`);
+  setTransformAttr(elements.footR, `rotate(${(-fKickL).toFixed(1)} 194 254)`);
 
   if (live.accessory === "propeller" && elements.propBlade) {
     sim.propellerDeg = (sim.propellerDeg + dt * (280 + spdX * 1.4 + Math.abs(sim.vy) * 1.2)) % 360;
     const scaleX = Math.cos((sim.propellerDeg * Math.PI) / 180);
-    elements.propBlade.setAttribute("transform", `translate(170 46) scale(${scaleX.toFixed(2)} 1) translate(-170 -46)`);
+    setTransformAttr(
+      elements.propBlade,
+      `translate(170 46) scale(${scaleX.toFixed(2)} 1) translate(-170 -46)`
+    );
   }
 
   const rm = live.reducedMotion;
@@ -787,8 +820,8 @@ export function stepRigAndCommitDom(
   }
 
   const jetOp = Math.abs(sim.vy) > 60 || dm === "zen" ? (0.7 + Math.sin(t * 28) * 0.28).toFixed(2) : "0";
-  if (elements.boosterL) elements.boosterL.setAttribute("opacity", jetOp);
-  if (elements.boosterR) elements.boosterR.setAttribute("opacity", jetOp);
+  setOpacityAttr(elements.boosterL, jetOp);
+  setOpacityAttr(elements.boosterR, jetOp);
 
   if (elements.shadow) {
     const refY = live.gravityFlipped ? sim.ceilY - 40 : sim.floorY + 58;
@@ -798,14 +831,20 @@ export function stepRigAndCommitDom(
       elements.shadow,
       `translate3d(${drawX.toFixed(1)}px, ${refY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(f * sc).toFixed(2)})`
     );
-    elements.shadow.style.opacity = (0.2 * f * f).toFixed(2);
+    setStyleOpacity(elements.shadow, (0.2 * f * f).toFixed(2));
   }
 
   if (elements.speech) {
     const maxBW = Math.min(320, sim.w - 32);
     const bx = Math.round(clamp(sim.x, maxBW * 0.5 + 16, sim.w - maxBW * 0.5 - 16));
     const topOffset = (live.accessory !== "none" ? 58 : 46) * sc + 10;
-    const bubbleH = elements.speech.offsetHeight || 68;
+    const txt = elements.speech.textContent || "";
+    let bubbleH = Number(elements.speech.dataset.cachedH || 0);
+    if (elements.speech.dataset.cachedText !== txt || bubbleH <= 0) {
+      bubbleH = elements.speech.offsetHeight || 68;
+      elements.speech.dataset.cachedText = txt;
+      elements.speech.dataset.cachedH = String(bubbleH);
+    }
     // Only place below if gravity is flipped (ceiling walking) or if companion is pressed against the very top edge
     const placeBelow = sim.speechLockedBelow !== null
       ? sim.speechLockedBelow

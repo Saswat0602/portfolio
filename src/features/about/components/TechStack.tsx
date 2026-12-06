@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { userData } from "@/lib/data";
 import {
   Brain,
@@ -84,58 +83,52 @@ export function TechStack() {
             })}
           </div>
 
-          {/* Animated Open-Typography Domain Content (Zero Card Box) */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeMobileCategory.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="flex flex-col gap-3.5"
-            >
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-theme-accent font-medium">
-                  {activeMobileCategory.subtitle}
-                </span>
-                <div className="flex items-center gap-2">
-                  <ActiveMobileIcon size={16} className="text-theme-accent flex-shrink-0" />
-                  <h3 className="text-base font-bold font-sans text-theme-primary tracking-tight">
-                    {activeMobileCategory.title}
-                  </h3>
-                </div>
-                <p className="text-xs text-theme-secondary font-light leading-relaxed mt-0.5">
-                  {activeMobileCategory.description}
-                </p>
+          {/* Animated Open-Typography Domain Content (CSS transition, zero Framer Motion) */}
+          <div
+            key={activeMobileCategory.id}
+            className="hero-enter flex flex-col gap-3.5"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-theme-accent font-medium">
+                {activeMobileCategory.subtitle}
+              </span>
+              <div className="flex items-center gap-2">
+                <ActiveMobileIcon size={16} className="text-theme-accent flex-shrink-0" />
+                <h3 className="text-base font-bold font-sans text-theme-primary tracking-tight">
+                  {activeMobileCategory.title}
+                </h3>
               </div>
+              <p className="text-xs text-theme-secondary font-light leading-relaxed mt-0.5">
+                {activeMobileCategory.description}
+              </p>
+            </div>
 
-              <div className="divide-y divide-theme-border/45 border-t border-b border-theme-border/45">
-                {activeMobileCategory.skills.map((skill, idx) => (
-                  <div
-                    key={skill.name}
-                    className="py-2.5 flex items-start justify-between gap-3"
-                  >
-                    <div className="flex items-start gap-2 min-w-0">
-                      <CheckCircle2 size={13} className="text-theme-accent flex-shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <span className="text-xs font-mono font-semibold text-theme-primary block">
-                          {skill.name}
+            <div className="divide-y divide-theme-border/45 border-t border-b border-theme-border/45">
+              {activeMobileCategory.skills.map((skill, idx) => (
+                <div
+                  key={skill.name}
+                  className="py-2.5 flex items-start justify-between gap-3"
+                >
+                  <div className="flex items-start gap-2 min-w-0">
+                    <CheckCircle2 size={13} className="text-theme-accent flex-shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <span className="text-xs font-mono font-semibold text-theme-primary block">
+                        {skill.name}
+                      </span>
+                      {skill.highlight && (
+                        <span className="text-[11px] font-mono text-theme-muted block mt-0.5 leading-snug">
+                          {skill.highlight}
                         </span>
-                        {skill.highlight && (
-                          <span className="text-[11px] font-mono text-theme-muted block mt-0.5 leading-snug">
-                            {skill.highlight}
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
-                    <span className="text-[10px] font-mono text-theme-muted/60 tabular-nums flex-shrink-0 pt-0.5">
-                      0{idx + 1}
-                    </span>
                   </div>
-                ))}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                  <span className="text-[10px] font-mono text-theme-muted/60 tabular-nums flex-shrink-0 pt-0.5">
+                    0{idx + 1}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Desktop Capability Cards Grid with Sibling Dim Focus & 60fps Spotlight (md+) */}
@@ -146,7 +139,7 @@ export function TechStack() {
             return (
               <SiblingDimItem key={cat.id} id={cat.id} className="h-full">
                 <SpotlightCard
-                  className="group flex flex-col justify-between h-full p-5 sm:p-7 md:p-8 rounded-2xl border border-theme-border bg-theme-surface/90 backdrop-blur-xl hover:border-theme-accent transition-all duration-300 shadow-md hover:shadow-lg"
+                  className="group flex flex-col justify-between h-full p-5 sm:p-7 md:p-8 rounded-2xl border border-theme-border bg-theme-surface/95 hover:border-theme-accent transition-colors duration-300 shadow-md hover:shadow-lg"
                 >
                   <div>
                     {/* Card Header */}
@@ -205,7 +198,7 @@ export function TechStack() {
         </SiblingDimContainer>
 
         {/* Bottom Metrics Bar (Desktop/Tablet) */}
-        <div className="hidden sm:grid mt-10 sm:mt-12 p-4 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/70 backdrop-blur-md grid-cols-3 gap-5 sm:gap-6 text-center shadow-xs">
+        <div className="hidden sm:grid mt-10 sm:mt-12 p-4 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/90 grid-cols-3 gap-5 sm:gap-6 text-center shadow-xs">
           <div className="flex flex-col items-center">
             <span className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black mb-1 text-theme-primary break-words font-mono">
               3+ Years

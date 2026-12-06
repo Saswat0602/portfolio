@@ -1,4 +1,4 @@
-import { CATCH_QUIPS_DROP, CATCH_QUIPS_HIT } from "@/lib/data";
+import { CATCH_QUIPS_DROP, CATCH_QUIPS_HIT } from "@/lib/data/companion";
 import type { LiveSnapshot, ParticleKind, SimState } from "../types";
 import { clamp, closestPointOnSegment } from "./physics";
 import { playComedySound } from "./audio";

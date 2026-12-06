@@ -24,7 +24,7 @@ import {
   type PlayModeId,
   type SnackId,
   type SynthPadMeta,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import type {
   ArtVerdictState,
   CompanionTimers,

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { CharacterStyleId } from "@/lib/data";
+import type { CharacterStyleId } from "@/lib/data/companion";
 
 export interface AuraAndBitChassisProps {
   charStyle: CharacterStyleId;

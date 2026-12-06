@@ -175,6 +175,21 @@ export default function SolarMonoliths({
 
     let rafId = 0;
     let lastTime = performance.now();
+    let inView = true;
+    let disposed = false;
+
+    const startLoop = () => {
+      if (disposed || rafId || document.hidden || !inView) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const resize = (w: number, h: number): void => {
       const st = stateRef.current;
@@ -269,6 +284,8 @@ export default function SolarMonoliths({
     };
 
     const tick = (now: number): void => {
+      rafId = 0;
+      if (disposed || document.hidden || !inView) return;
       const dt = Math.min(0.032, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -492,9 +509,31 @@ export default function SolarMonoliths({
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const onVis = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          if (inView) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: '80px 0px', threshold: 0.01 }
+      );
+      io.observe(container);
+    }
+
+    startLoop();
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
       ro.disconnect();
     };
   }, [telemetryRef]);

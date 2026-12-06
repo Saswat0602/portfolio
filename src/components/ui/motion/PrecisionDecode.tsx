@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 
 interface PrecisionDecodeProps {
   text: string;
@@ -21,7 +21,7 @@ export function PrecisionDecode({
   duration = 550,
   chars = DEFAULT_CHARS,
 }: PrecisionDecodeProps) {
-  const [display, setDisplay] = useState(text);
+  const spanRef = useRef<HTMLSpanElement>(null);
   const rafRef = useRef<number>(0);
   const isReducedMotion = useRef<boolean>(false);
 
@@ -30,8 +30,10 @@ export function PrecisionDecode({
   }, []);
 
   const triggerDecode = useCallback(() => {
+    const el = spanRef.current;
+    if (!el) return;
     if (isReducedMotion.current) {
-      setDisplay(text);
+      el.textContent = text;
       return;
     }
 
@@ -39,6 +41,8 @@ export function PrecisionDecode({
     const start = performance.now();
 
     const frame = (now: number) => {
+      const node = spanRef.current;
+      if (!node) return;
       const progress = Math.min(1, (now - start) / duration);
       const locked = Math.floor(progress * text.length);
       let next = '';
@@ -49,11 +53,11 @@ export function PrecisionDecode({
           next += chars[Math.floor(Math.random() * chars.length)];
         }
       }
-      setDisplay(next);
+      node.textContent = next;
       if (progress < 1) {
         rafRef.current = requestAnimationFrame(frame);
       } else {
-        setDisplay(text);
+        node.textContent = text;
       }
     };
 
@@ -69,11 +73,12 @@ export function PrecisionDecode({
 
   return (
     <span
+      ref={spanRef}
       onMouseEnter={triggerOnHover ? triggerDecode : undefined}
       className={`inline-block font-mono select-none cursor-default ${className}`}
       aria-label={text}
     >
-      {display}
+      {text}
     </span>
   );
 }

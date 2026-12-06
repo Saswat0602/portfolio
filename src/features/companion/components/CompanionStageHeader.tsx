@@ -2,7 +2,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
-import { CHARACTER_STYLES, type CharacterStyleId, type CharacterStyleMeta } from "@/lib/data";
+import { CHARACTER_STYLES, type CharacterStyleId, type CharacterStyleMeta } from "@/lib/data/companion";
 import type { CompanionThemeTokens, ViewMode } from "../types";
 import { playComedySound } from "../utils/audio";
 import { IconMoon, IconSound, IconSun } from "./CompanionIcons";

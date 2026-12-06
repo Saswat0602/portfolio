@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useCallback } from "react";
+import React, { useRef, useCallback, useEffect } from "react";
 
 export interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
@@ -14,33 +14,43 @@ export function SpotlightCard({
   className = "",
   spotlightColor,
   as: Component = "div",
+  onPointerMove,
+  style,
   ...props
 }: SpotlightCardProps) {
   const divRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+  const coordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const updateCoordinates = useCallback((clientX: number, clientY: number) => {
     if (!divRef.current) return;
-    const rect = divRef.current.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    divRef.current.style.setProperty("--mouse-x", `${x}px`);
-    divRef.current.style.setProperty("--mouse-y", `${y}px`);
+    coordsRef.current.x = clientX;
+    coordsRef.current.y = clientY;
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const el = divRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mouse-x", `${coordsRef.current.x - rect.left}px`);
+      el.style.setProperty("--mouse-y", `${coordsRef.current.y - rect.top}px`);
+    });
   }, []);
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      updateCoordinates(e.clientX, e.clientY);
-    },
-    [updateCoordinates]
-  );
-
-  const handleTouchMove = useCallback(
-    (e: React.TouchEvent<HTMLDivElement>) => {
-      if (e.touches.length > 0) {
-        updateCoordinates(e.touches[0].clientX, e.touches[0].clientY);
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType !== "touch") {
+        updateCoordinates(e.clientX, e.clientY);
       }
+      onPointerMove?.(e);
     },
-    [updateCoordinates]
+    [onPointerMove, updateCoordinates]
   );
 
   const Tag = Component as React.ElementType;
@@ -48,15 +58,14 @@ export function SpotlightCard({
   return (
     <Tag
       ref={divRef}
-      onMouseMove={handleMouseMove}
-      onTouchMove={handleTouchMove}
+      {...props}
+      onPointerMove={handlePointerMove}
       className={`spotlight-card ${className}`}
       style={
         spotlightColor
-          ? ({ ...props.style, "--color-accent-glow": spotlightColor } as React.CSSProperties)
-          : props.style
+          ? ({ ...style, "--color-accent-glow": spotlightColor } as React.CSSProperties)
+          : style
       }
-      {...props}
     >
       {children}
     </Tag>

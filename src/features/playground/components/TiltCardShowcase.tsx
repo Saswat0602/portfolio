@@ -97,12 +97,11 @@ function InteractiveTiltCard({
             fill
             sizes="(max-width: 768px) 100vw, 380px"
             className="object-cover opacity-60 group-hover:opacity-80 group-hover:scale-105 transition-all duration-500"
-            unoptimized
           />
           <div className="absolute inset-0 bg-gradient-to-t from-theme-surface via-theme-surface/40 to-transparent" />
 
           <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-            <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-surface/85 backdrop-blur-md text-theme-accent font-mono font-medium">
+            <span className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-theme-border bg-theme-surface/95 text-theme-accent font-mono font-medium">
               {category}
             </span>
             <span className="p-1.5 rounded-full bg-theme-surface/80 border border-theme-border text-theme-muted group-hover:text-theme-accent transition-colors">

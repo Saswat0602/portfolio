@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
@@ -11,12 +12,20 @@ import { GooeyNav } from "./GooeyNav";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { HoverRollText } from "@/components/ui/motion";
 import { SRLogoMark } from "@/components/ui/SRLogoMark";
-import { DevTerminalModal } from "@/features/playground/components/DevTerminalModal";
+
+const DevTerminalModal = dynamic(
+  () =>
+    import("@/features/playground/components/DevTerminalModal").then(
+      (mod) => mod.DevTerminalModal
+    ),
+  { ssr: false }
+);
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [hasLoadedTerminal, setHasLoadedTerminal] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       return `/${window.location.hash}`;
@@ -24,6 +33,11 @@ export function Navbar() {
     return "";
   });
   const pathname = usePathname();
+
+  const openTerminal = useCallback(() => {
+    setHasLoadedTerminal(true);
+    setTerminalOpen(true);
+  }, []);
 
   // Lock background page scroll while mobile drawer is open
   useEffect(() => {
@@ -45,6 +59,7 @@ export function Navbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setHasLoadedTerminal(true);
         setTerminalOpen((prev) => !prev);
       }
     };
@@ -61,52 +76,55 @@ export function Navbar() {
     return pathname;
   })();
 
+  // Single rAF-throttled passive scroll listener + IntersectionObserver for homepage sections
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    let rafId = 0;
 
-  // Track active section on the homepage during scroll
-  useEffect(() => {
-    if (pathname !== "/") return;
-
-    const sections = ["skills", "experience", "contact"];
-    const sectionElements = sections
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-
-    const handleScroll = () => {
-      if (window.scrollY < 260) {
+    const syncScrollState = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      if (pathname === "/" && y < 260) {
         setActiveSection("");
       }
     };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(syncScrollState);
+    };
+
+    syncScrollState();
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    if (!sectionElements.length) {
-      return () => window.removeEventListener("scroll", handleScroll);
+    let observer: IntersectionObserver | null = null;
+    if (pathname === "/" && typeof IntersectionObserver !== "undefined") {
+      const sections = ["skills", "experience", "contact"];
+      const sectionElements = sections
+        .map((id) => document.getElementById(id))
+        .filter(Boolean) as HTMLElement[];
+
+      if (sectionElements.length > 0) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            const visibleEntry = entries.find((entry) => entry.isIntersecting);
+            if (visibleEntry) {
+              setActiveSection(`/#${visibleEntry.target.id}`);
+            }
+          },
+          {
+            rootMargin: "-20% 0px -55% 0px",
+            threshold: 0.1,
+          }
+        );
+        sectionElements.forEach((el) => observer?.observe(el));
+      }
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntry = entries.find((entry) => entry.isIntersecting);
-        if (visibleEntry) {
-          setActiveSection(`/#${visibleEntry.target.id}`);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -55% 0px",
-        threshold: 0.1,
-      }
-    );
-
-    sectionElements.forEach((el) => observer.observe(el));
-
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
-      observer.disconnect();
+      observer?.disconnect();
     };
   }, [pathname]);
 
@@ -193,7 +211,7 @@ export function Navbar() {
           {/* Developer Terminal & AI Command Runner Button */}
           <button
             type="button"
-            onClick={() => setTerminalOpen(true)}
+            onClick={openTerminal}
             className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-sky-400/50 text-xs font-mono font-medium flex items-center gap-1.5 transition-all text-theme-primary cursor-pointer shadow-xs active:scale-95 group"
             aria-label="Open Developer Terminal & AI Command Runner (Cmd+K)"
             title="Open Developer Terminal & AI Command Runner (Cmd+K)"
@@ -260,7 +278,7 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setTerminalOpen(true)}
+            onClick={openTerminal}
             className="w-10 h-10 rounded-xl flex items-center justify-center text-sky-400 hover:bg-theme-surface/50 transition-colors cursor-pointer"
             aria-label="Open Developer Terminal"
             title="Open Terminal"
@@ -282,14 +300,14 @@ export function Navbar() {
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 top-[56px] sm:top-[64px] bg-black/70 backdrop-blur-sm z-40 md:hidden touch-none animate-in fade-in duration-200"
+          className="fixed inset-0 top-[56px] sm:top-[64px] bg-black/70 z-40 md:hidden touch-none animate-in fade-in duration-200"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Mobile Drawer (Clean frameless list, no Playground on mobile, sits cleanly above Companion) */}
       {mobileMenuOpen && (
-        <div className="md:hidden relative z-50 border-b border-theme-border bg-theme-surface/98 backdrop-blur-2xl px-5 py-4 animate-in slide-in-from-top-3 duration-200 shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
+        <div className="md:hidden relative z-50 border-b border-theme-border bg-theme-surface/98 px-5 py-4 animate-in slide-in-from-top-3 duration-200 shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
           <div className="flex flex-col divide-y divide-theme-border/40 mb-4">
             {siteConfig.navLinks
               .filter((link) => link.href !== "/playground")
@@ -309,7 +327,7 @@ export function Navbar() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                setTerminalOpen(true);
+                openTerminal();
               }}
               className="py-3 text-sm font-medium text-sky-400 flex items-center justify-between min-h-[44px] touch-manipulation font-mono text-left cursor-pointer"
             >
@@ -375,11 +393,13 @@ export function Navbar() {
 
     </header>
 
-    {/* Global Developer Terminal & AI Command Runner Modal (outside backdrop-filter header) */}
-    <DevTerminalModal
-      isOpen={terminalOpen}
-      onClose={() => setTerminalOpen(false)}
-    />
+    {/* Global Developer Terminal & AI Command Runner Modal (loaded lazily on demand) */}
+    {hasLoadedTerminal && (
+      <DevTerminalModal
+        isOpen={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+      />
+    )}
     </>
   );
 }

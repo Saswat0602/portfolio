@@ -1,7 +1,7 @@
 "use client";
 
-import type { ArtRatingMeta, PlayModeId, SynthPadMeta } from "@/lib/data";
-import { SYNTH_PADS } from "@/lib/data";
+import type { ArtRatingMeta, PlayModeId, SynthPadMeta } from "@/lib/data/companion";
+import { SYNTH_PADS } from "@/lib/data/companion";
 
 export interface CompanionModeSubbarProps {
   playMode: PlayModeId;

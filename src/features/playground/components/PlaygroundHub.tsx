@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -18,16 +19,53 @@ import {
   Activity,
   Flame,
 } from "lucide-react";
-import { EngineeringComparisonSandbox } from "./EngineeringComparisonSandbox";
-import { DevTerminalRunner } from "./DevTerminalRunner";
-import { NeuralParticleCanvas } from "./NeuralParticleCanvas";
-import { TiltCardShowcase } from "./TiltCardShowcase";
-import { ElasticTypeSandbox } from "./ElasticTypeSandbox";
-import { CompanionStudio } from "@/features/companion/components/CompanionStudio";
-import { RadianceLabWrapper } from "./labs/RadianceLabWrapper";
-import { SolarMonolithsLabWrapper } from "./labs/SolarMonolithsLabWrapper";
-import { LiquidInkLabWrapper } from "./labs/LiquidInkLabWrapper";
-import { SpringCraftLabWrapper } from "./labs/SpringCraftLabWrapper";
+
+const LabPlaceholder = () => (
+  <div className="w-full h-[460px] rounded-2xl border border-theme-border bg-theme-surface/60 animate-pulse flex items-center justify-center font-mono text-xs text-theme-muted">
+    Loading interactive studio...
+  </div>
+);
+
+const EngineeringComparisonSandbox = dynamic(
+  () => import("./EngineeringComparisonSandbox").then((m) => m.EngineeringComparisonSandbox),
+  { ssr: false, loading: LabPlaceholder }
+);
+const DevTerminalRunner = dynamic(
+  () => import("./DevTerminalRunner").then((m) => m.DevTerminalRunner),
+  { ssr: false, loading: LabPlaceholder }
+);
+const NeuralParticleCanvas = dynamic(
+  () => import("./NeuralParticleCanvas").then((m) => m.NeuralParticleCanvas),
+  { ssr: false, loading: LabPlaceholder }
+);
+const TiltCardShowcase = dynamic(
+  () => import("./TiltCardShowcase").then((m) => m.TiltCardShowcase),
+  { ssr: false, loading: LabPlaceholder }
+);
+const ElasticTypeSandbox = dynamic(
+  () => import("./ElasticTypeSandbox").then((m) => m.ElasticTypeSandbox),
+  { ssr: false, loading: LabPlaceholder }
+);
+const CompanionStudio = dynamic(
+  () => import("@/features/companion/components/CompanionStudio").then((m) => m.CompanionStudio),
+  { ssr: false, loading: LabPlaceholder }
+);
+const RadianceLabWrapper = dynamic(
+  () => import("./labs/RadianceLabWrapper").then((m) => m.RadianceLabWrapper),
+  { ssr: false, loading: LabPlaceholder }
+);
+const SolarMonolithsLabWrapper = dynamic(
+  () => import("./labs/SolarMonolithsLabWrapper").then((m) => m.SolarMonolithsLabWrapper),
+  { ssr: false, loading: LabPlaceholder }
+);
+const LiquidInkLabWrapper = dynamic(
+  () => import("./labs/LiquidInkLabWrapper").then((m) => m.LiquidInkLabWrapper),
+  { ssr: false, loading: LabPlaceholder }
+);
+const SpringCraftLabWrapper = dynamic(
+  () => import("./labs/SpringCraftLabWrapper").then((m) => m.SpringCraftLabWrapper),
+  { ssr: false, loading: LabPlaceholder }
+);
 
 type LabTab =
   | "all"
@@ -59,14 +97,21 @@ const VALID_TABS = new Set<LabTab>([
 export function PlaygroundHub() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab") as LabTab | null;
-  const initialTab: LabTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "all";
+  const initialTab: LabTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "companion";
   const [selectedTab, setActiveTab] = useState<LabTab | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
   const activeTab = selectedTab ?? initialTab;
 
   useEffect(() => {
-    if (typeof window !== "undefined" && !window.location.hash) {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    if (!window.location.hash) {
       window.scrollTo(0, 0);
     }
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   const tabs: Array<{ id: LabTab; label: string; icon: React.ElementType; badge: string }> = [
@@ -83,9 +128,9 @@ export function PlaygroundHub() {
     { id: "tilt", label: "3D Perspective Tilt", icon: Layers, badge: "Gyroscope" },
   ];
 
-  return (
-    <>
-      <div className="md:hidden py-16 px-4 text-center flex flex-col items-center gap-4">
+  if (!isDesktop) {
+    return (
+      <div className="py-16 px-4 text-center flex flex-col items-center gap-4">
         <p className="text-sm font-mono text-theme-secondary">
           Interactive Playground Labs are hidden on mobile viewports for performance and clarity.
         </p>
@@ -97,8 +142,11 @@ export function PlaygroundHub() {
           <span>Return Home</span>
         </Link>
       </div>
+    );
+  }
 
-      <div className="hidden md:flex w-full flex-col gap-10 sm:gap-14">
+  return (
+    <div className="flex w-full flex-col gap-10 sm:gap-14">
       {/* Top Navigation & Breadcrumb */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-theme-border pb-6">
         <Link
@@ -373,7 +421,6 @@ export function PlaygroundHub() {
           <TiltCardShowcase />
         </section>
       )}
-      </div>
-    </>
+    </div>
   );
 }

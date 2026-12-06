@@ -21,6 +21,10 @@ export function MagneticButton({
 
   useEffect(() => {
     isReducedMotion.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const s = state.current;
+    return () => {
+      if (s.raf) cancelAnimationFrame(s.raf);
+    };
   }, []);
 
   const wake = useCallback(() => {
@@ -44,7 +48,7 @@ export function MagneticButton({
   }, []);
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isReducedMotion.current || !containerRef.current) return;
+    if (e.pointerType === 'touch' || isReducedMotion.current || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -70,7 +74,7 @@ export function MagneticButton({
       ref={containerRef}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className={`inline-block will-change-transform ${className}`}
+      className={`inline-block ${className}`}
     >
       {children}
     </div>

@@ -9,7 +9,6 @@ import { ExternalLink, ArrowRight, Sparkles, Layers, Compass, Package, ChevronDo
 import { userData } from "@/lib/data";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { GitHubRepoBadge } from "./GitHubRepoBadge";
-import { CodebaseLanguageStrip } from "./CodebaseLanguageStrip";
 import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { SpecSheetFlipCard, HoverRollText } from "@/components/ui/motion";
@@ -214,9 +213,6 @@ export function WorkSection() {
             <span>Browse All Projects ({userData.Projects.length})</span>
             <ArrowRight size={13} />
           </Link>
-
-          {/* Live Codebase Language Distribution near Projects */}
-          <CodebaseLanguageStrip />
         </div>
 
         {/* Desktop Horizontal Card Reel (Pinned translation on md+, hidden on mobile) */}
@@ -249,7 +245,6 @@ export function WorkSection() {
                       fill
                       sizes="(max-width: 768px) 85vw, 540px"
                       className="object-cover opacity-20 dark:opacity-30 group-hover:opacity-40 transition-opacity duration-700 scale-100 group-hover:scale-105"
-                      unoptimized
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-theme-surface via-theme-surface/85 to-transparent" />
                     <div className="absolute inset-0 bg-gradient-to-r from-theme-surface/90 via-transparent to-transparent" />
@@ -263,7 +258,7 @@ export function WorkSection() {
                         0{index + 1}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider rounded-full border border-theme-border bg-theme-accent-subtle text-theme-accent backdrop-blur-md">
+                        <span className="px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider rounded-full border border-theme-border bg-theme-accent-subtle text-theme-accent">
                           {project.category}
                         </span>
                       </div>

@@ -5,7 +5,7 @@ import type {
   AccessoryId,
   CharacterStyleMeta,
   MoodMeta,
-} from "@/lib/data";
+} from "@/lib/data/companion";
 import type { PortfolioHoverTarget } from "../types";
 import { CompanionFaceExpressions } from "./CompanionFaceExpressions";
 import { CompanionAccessoriesSvg } from "./CompanionAccessoriesSvg";

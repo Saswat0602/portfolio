@@ -1,4 +1,4 @@
-import { useEffect, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
 import type {
   CompanionElements,
   CompanionTimers,
@@ -9,10 +9,10 @@ import type {
   TouchZone,
   ViewMode,
 } from "../types";
-import { FLING_QUIPS, TICKLE_QUIPS } from "@/lib/data";
+import { FLING_QUIPS, TICKLE_QUIPS } from "@/lib/data/companion";
 import { clamp } from "../utils/physics";
 import { closeSharedAudioContext, playComedySound } from "../utils/audio";
-import { renderCompanionStageCanvas } from "../utils/canvasRenderer";
+import { hasActiveStageFx, renderCompanionStageCanvas } from "../utils/canvasRenderer";
 import { clearAllCompanionTimers } from "../utils/simInitial";
 import { stepBugsAndLasers, stepCatchBall, stepMiniClonesAndRings } from "../utils/modeStep";
 import {
@@ -67,7 +67,14 @@ export function useCompanionLoop({
   setBugsLeft,
   onHomeTuckChange,
   onIdleSleep,
-}: UseCompanionLoopParams): void {
+}: UseCompanionLoopParams): () => void {
+  const wakeRef = useRef<(() => void) | null>(null);
+  const stageRectRef = useRef({ left: 0, top: 0, width: 1000, height: 680 });
+  const canvasSizedRef = useRef(false);
+  const wakeLoop = useCallback(() => {
+    wakeRef.current?.();
+  }, []);
+
   // Natural blinking
   useEffect(() => {
     let alive = true;
@@ -80,8 +87,12 @@ export function useCompanionLoop({
         const m = liveRef.current.displayMood;
         if (m !== "sleepy" && !liveRef.current.dizzyActive && !liveRef.current.sourActive) {
           simRef.current.targetEyelid = 0.04;
+          wakeRef.current?.();
           t2 = setTimeout(() => {
-            if (alive) simRef.current.targetEyelid = 1;
+            if (alive) {
+              simRef.current.targetEyelid = 1;
+              wakeRef.current?.();
+            }
             sched();
           }, 105);
         } else {
@@ -98,16 +109,25 @@ export function useCompanionLoop({
     };
   }, [liveRef, simRef]);
 
-  // Measure Stage & Resize High-DPI Canvas cleanly (DPR <= 2)
+  // Measure Stage & Cache Rect (Canvas buffer allocated lazily when FX are active)
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = fxCanvasRef.current;
     if (!stage || !canvas) return;
 
+    const sizeCanvasIfNeeded = (w: number, h: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, viewMode === "home" ? 1.5 : 2);
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvasSizedRef.current = true;
+    };
+
     const sync = () => {
       const r = stage.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, viewMode === "home" ? 1.5 : 2);
+      stageRectRef.current = { left: r.left, top: r.top, width: r.width, height: r.height };
       const sim = simRef.current;
       const isInit = sim.w === 1000 && sim.x === 500;
 
@@ -142,10 +162,9 @@ export function useCompanionLoop({
         sim.tramp.x = r.width * 0.5;
       }
 
-      canvas.width = Math.max(1, Math.floor(r.width * dpr));
-      canvas.height = Math.max(1, Math.floor(r.height * dpr));
-      const ctx = canvas.getContext("2d");
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (canvasSizedRef.current) {
+        sizeCanvasIfNeeded(r.width, r.height);
+      }
 
       if (isInit) {
         sim.x = sim.homeX;
@@ -154,34 +173,47 @@ export function useCompanionLoop({
         sim.x = clamp(sim.x, 72, Math.max(72, r.width - 72));
         sim.y = clamp(sim.y, sim.ceilY, Math.max(sim.ceilY, sim.floorY));
       }
+      wakeRef.current?.();
     };
 
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(stage);
 
+    let scrollRaf = 0;
     const onScroll = () => {
-      if (viewMode !== "home") return;
-      const tucked = window.scrollY > 360;
-      if (tucked !== liveRef.current.homeTucked) {
-        onHomeTuckChange(tucked);
-        const r = stage.getBoundingClientRect();
-        if (r.width >= 640) {
-          simRef.current.homeX = tucked
-            ? Math.max(120, r.width - 76)
-            : r.width >= 768
-              ? clamp(r.width * 0.88, r.width * 0.78, r.width - 108)
-              : Math.max(82, r.width - 78);
-          simRef.current.homeY = tucked
-            ? 122
-            : r.width >= 768
-              ? clamp(r.height * 0.44, 130, r.height - 235)
-              : clamp(r.height * 0.36, 125, r.height - 210);
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (viewMode !== "home") {
+          const r = stage.getBoundingClientRect();
+          stageRectRef.current = { left: r.left, top: r.top, width: r.width, height: r.height };
+          return;
         }
-      }
+        const tucked = window.scrollY > 360;
+        if (tucked !== liveRef.current.homeTucked) {
+          onHomeTuckChange(tucked);
+          const { width, height } = stageRectRef.current;
+          if (width >= 640) {
+            simRef.current.homeX = tucked
+              ? Math.max(120, width - 76)
+              : width >= 768
+                ? clamp(width * 0.88, width * 0.78, width - 108)
+                : Math.max(82, width - 78);
+            simRef.current.homeY = tucked
+              ? 122
+              : width >= 768
+                ? clamp(height * 0.44, 130, height - 235)
+                : clamp(height * 0.36, 125, height - 210);
+          }
+          simRef.current.lastInteractionAt = performance.now();
+          wakeRef.current?.();
+        }
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
@@ -196,7 +228,7 @@ export function useCompanionLoop({
     };
   }, [timersRef]);
 
-  // Single 60 FPS Simulation & Canvas FX Loop (pauses on hidden tab or off-screen)
+  // Single 60 FPS Simulation & Canvas FX Loop (sleeps automatically when idle, hidden, or off-screen)
   useEffect(() => {
     let rafId = 0;
     let last = performance.now();
@@ -221,11 +253,57 @@ export function useCompanionLoop({
     const canvas = fxCanvasRef.current;
     const cachedCtx = canvas?.getContext("2d") ?? null;
 
+    const canIdleSleep = (sim: SimState, live: LiveSnapshot, now: number): boolean => {
+      if (live.viewMode !== "home" || live.playMode !== "interact") return false;
+      if (sim.drag.active || sim.ballistic || sim.flipping) return false;
+      if (
+        live.featherTool ||
+        live.portalTool ||
+        live.spicyActive ||
+        live.sourActive ||
+        live.pizzaActive ||
+        live.caffeinatedActive ||
+        live.spinTopActive ||
+        live.dizzyActive ||
+        live.tickledActive ||
+        live.pettingActive ||
+        live.cursorSnatched ||
+        live.cloneDuelActive ||
+        live.fridayDeployActive ||
+        live.fakeCrashActive ||
+        live.gravityFlipped ||
+        live.accessory === "propeller"
+      ) {
+        return false;
+      }
+      if (hasActiveStageFx(sim, live)) return false;
+
+      const idleMs = now - sim.lastInteractionAt;
+      if (!live.reducedMotion && live.displayMood !== "sleepy" && idleMs < 3500) {
+        return false;
+      }
+
+      const goalEyelid = live.displayMood === "sleepy" ? 0.14 : sim.targetEyelid;
+      return (
+        Math.hypot(sim.x - sim.homeX, sim.y - sim.homeY) < 0.75 &&
+        Math.abs(sim.vx) < 1.2 &&
+        Math.abs(sim.vy) < 1.2 &&
+        Math.abs(sim.rot) < 0.4 &&
+        Math.abs(sim.sx - 1) < 0.015 &&
+        Math.abs(sim.sy - 1) < 0.015 &&
+        Math.abs(sim.eyelid - goalEyelid) < 0.03 &&
+        Math.abs(sim.vEyelid) < 0.08 &&
+        Math.abs(sim.vHeadX) < 0.05 &&
+        Math.abs(sim.vHeadY) < 0.05
+      );
+    };
+
     const startLoop = () => {
       if (rafId || document.hidden || !inView) return;
       last = performance.now();
       rafId = requestAnimationFrame(tick);
     };
+    wakeRef.current = startLoop;
 
     const stopLoop = () => {
       if (rafId) {
@@ -273,10 +351,6 @@ export function useCompanionLoop({
       if (sim.tickle.decay <= 0) sim.tickle.strokes = 0;
       sim.tickle.cd = Math.max(0, sim.tickle.cd - dt);
 
-      /* Voice/Beat beta paused for now
-      if (live.micMode === "live" && analyserRef.current && analyserDataRef.current) { ... }
-      */
-
       // Squish-Charge Jump (> 0.35s press & hold without dragging)
       if (sim.drag.active && !sim.drag.moved) {
         const heldSec = (now - sim.drag.downAt) / 1000;
@@ -300,11 +374,23 @@ export function useCompanionLoop({
       stepCloneDuel(sim, live, elements, dt);
       const { drawX, drawY } = stepRigAndCommitDom(sim, live, chaseSnack, elements, dt);
 
-      if (cachedCtx) {
-        renderCompanionStageCanvas(cachedCtx, sim, live, drawX, drawY, dt);
+      if (cachedCtx && canvas) {
+        const activeFx = hasActiveStageFx(sim, live);
+        if (activeFx && !canvasSizedRef.current && sim.w > 0 && sim.h > 0) {
+          const dpr = Math.min(window.devicePixelRatio || 1, viewMode === "home" ? 1.5 : 2);
+          canvas.width = Math.max(1, Math.floor(sim.w * dpr));
+          canvas.height = Math.max(1, Math.floor(sim.h * dpr));
+          cachedCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          canvasSizedRef.current = true;
+        }
+        if (canvasSizedRef.current) {
+          renderCompanionStageCanvas(cachedCtx, sim, live, drawX, drawY, dt);
+        }
       }
 
-      rafId = requestAnimationFrame(tick);
+      if (!canIdleSleep(sim, live, now)) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
 
     const onVisibilityChange = () => {
@@ -314,7 +400,7 @@ export function useCompanionLoop({
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     let io: IntersectionObserver | null = null;
-    if (stageRef.current && typeof IntersectionObserver !== "undefined") {
+    if (viewMode !== "home" && stageRef.current && typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
           inView = entries[0]?.isIntersecting ?? true;
@@ -329,6 +415,7 @@ export function useCompanionLoop({
     startLoop();
     return () => {
       stopLoop();
+      wakeRef.current = null;
       document.removeEventListener("visibilitychange", onVisibilityChange);
       if (io) io.disconnect();
     };
@@ -346,6 +433,7 @@ export function useCompanionLoop({
     spawnParticles,
     stageRef,
     timersRef,
+    viewMode,
   ]);
 
   // Global Pointer Tracking, Feather Tickle Detection, Paint Strokes, Drag & Squish Launch
@@ -353,7 +441,7 @@ export function useCompanionLoop({
     const onMove = (e: PointerEvent) => {
       const stage = stageRef.current;
       if (!stage) return;
-      const r = stage.getBoundingClientRect();
+      const r = stageRectRef.current;
       const px = e.clientX - r.left;
       const py = e.clientY - r.top;
       const sim = simRef.current;
@@ -367,6 +455,7 @@ export function useCompanionLoop({
       sim.ptrY = py;
       sim.ptrActive = true;
       sim.lastInteractionAt = performance.now();
+      wakeRef.current?.();
 
       // Global Tickle Feather Detection (responsive anywhere near Mochi)
       if (live.featherTool && Math.hypot(px - sim.x, py - sim.y) < 125) {
@@ -443,6 +532,8 @@ export function useCompanionLoop({
       setIsHeld(false);
 
       if (wasMoved) {
+        simRef.current.lastInteractionAt = performance.now();
+        wakeRef.current?.();
         const flingSpeed = Math.hypot(sim.drag.vx, sim.drag.vy);
         sim.vx = clamp(sim.drag.vx * 1.18, -980, 980);
         sim.vy = clamp(sim.drag.vy * 1.18, -920, 920);
@@ -509,4 +600,6 @@ export function useCompanionLoop({
     stageRef,
     timersRef,
   ]);
+
+  return wakeLoop;
 }

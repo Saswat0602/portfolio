@@ -1,6 +1,6 @@
 "use client";
 
-import type { AccessoryId, CharacterStyleId } from "@/lib/data";
+import type { AccessoryId, CharacterStyleId } from "@/lib/data/companion";
 
 export interface CompanionAccessoriesSvgProps {
   accessory: AccessoryId;

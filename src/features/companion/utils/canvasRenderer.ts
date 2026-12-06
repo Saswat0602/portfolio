@@ -1,4 +1,4 @@
-import { CHARACTER_STYLES, type MoodId } from "@/lib/data";
+import { CHARACTER_STYLES, type MoodId } from "@/lib/data/companion";
 import type { LiveSnapshot, PortalPoint, SimState } from "../types";
 import { clamp, hexToRgb, rgbaStr } from "./physics";
 
@@ -556,17 +556,8 @@ function updateAndDrawTapFeedback(
 
 let wasCanvasDirty = false;
 
-export function renderCompanionStageCanvas(
-  ctx: CanvasRenderingContext2D,
-  sim: SimState,
-  live: LiveSnapshot,
-  drawX: number,
-  drawY: number,
-  dt: number
-): void {
-  if (sim.w <= 0 || sim.h <= 0) return;
-
-  const hasFx =
+export function hasActiveStageFx(sim: SimState, live: LiveSnapshot): boolean {
+  return (
     live.displayMood === "dramatic" ||
     live.displayMood === "caffeinated" ||
     live.displayMood === "zen" ||
@@ -590,9 +581,21 @@ export function renderCompanionStageCanvas(
     sim.ball !== null ||
     sim.portals.cyan !== null ||
     sim.portals.orange !== null ||
-    sim.criticScanY >= 0;
+    sim.criticScanY >= 0
+  );
+}
 
-  if (!hasFx) {
+export function renderCompanionStageCanvas(
+  ctx: CanvasRenderingContext2D,
+  sim: SimState,
+  live: LiveSnapshot,
+  drawX: number,
+  drawY: number,
+  dt: number
+): void {
+  if (sim.w <= 0 || sim.h <= 0) return;
+
+  if (!hasActiveStageFx(sim, live)) {
     if (wasCanvasDirty) {
       ctx.clearRect(0, 0, sim.w, sim.h);
       wasCanvasDirty = false;

@@ -413,8 +413,25 @@ export default function SpringCraft({
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
+    let inView = true;
+    let disposed = false;
+
+    const startLoop = () => {
+      if (disposed || rafId || document.hidden || !inView) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const tick = (now: number): void => {
+      rafId = 0;
+      if (disposed || document.hidden || !inView) return;
       const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -551,8 +568,33 @@ export default function SpringCraft({
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const onVis = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    let io: IntersectionObserver | null = null;
+    const observeTarget = oscCanvasRef.current || tabBarRef.current || indexListRef.current;
+    if (observeTarget && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          if (inView) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: '120px 0px', threshold: 0.01 }
+      );
+      io.observe(observeTarget);
+    }
+
+    startLoop();
+    return () => {
+      disposed = true;
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [telemetryRef]);
 
   const ctaTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
