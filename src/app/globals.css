@@ -140,9 +140,9 @@ html[data-theme="light"] {
   --color-theme-accent-hover: var(--color-accent-hover);
   --color-theme-accent-subtle: var(--color-accent-subtle);
 
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-heading-sans: "Outfit", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-heading-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "Courier New", monospace;
 }
 /* ==========================================================================
    Core Semantic Utility Classes

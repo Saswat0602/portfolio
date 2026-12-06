@@ -3,6 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GitBranch } from "lucide-react";
 import type { GitHubContributionsData, LanguageStat } from "../services/github";
+import { CodebaseLanguageStripSkeleton } from "./GitHubTelemetrySkeletons";
+
+interface CodebaseLanguageStripProps {
+  initialData?: GitHubContributionsData | null;
+}
 
 interface SelectedLang {
   language: string;
@@ -15,14 +20,15 @@ interface SelectedLang {
  * Frameless, lightweight codebase language breakdown bar powered by live GitHub telemetry.
  * Designed to sit cleanly near the Projects section without heavy card boxes.
  */
-export function CodebaseLanguageStrip() {
-  const [data, setData] = useState<GitHubContributionsData | null>(null);
-  const [loading, setLoading] = useState(true);
+export function CodebaseLanguageStrip({ initialData }: CodebaseLanguageStripProps = {}) {
+  const [data, setData] = useState<GitHubContributionsData | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [activeLang, setActiveLang] = useState<SelectedLang | null>(null);
   const [barVisible, setBarVisible] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (initialData) return;
     let mounted = true;
     fetch("/api/github/contributions")
       .then((res) => (res.ok ? res.json() : null))
@@ -43,7 +49,7 @@ export function CodebaseLanguageStrip() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [initialData]);
 
   const languages = useMemo<LanguageStat[]>(
     () => (data?.languages || []).slice(0, 6),
@@ -71,17 +77,7 @@ export function CodebaseLanguageStrip() {
   }, [barVisible, languages.length]);
 
   if (loading) {
-    return (
-      <div className="w-full py-4 border-t border-theme-border/60 animate-pulse">
-        <div className="h-3 w-48 rounded bg-theme-surface-elevated mb-3" />
-        <div className="h-2.5 w-full rounded-full bg-theme-surface-elevated mb-3" />
-        <div className="flex gap-3">
-          <div className="h-2.5 w-16 rounded bg-theme-surface-elevated" />
-          <div className="h-2.5 w-16 rounded bg-theme-surface-elevated" />
-          <div className="h-2.5 w-16 rounded bg-theme-surface-elevated" />
-        </div>
-      </div>
-    );
+    return <CodebaseLanguageStripSkeleton />;
   }
 
   if (languages.length === 0) return null;

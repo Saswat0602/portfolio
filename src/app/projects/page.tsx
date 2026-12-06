@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { ProjectsCatalog } from "@/features/projects/components/ProjectsCatalog";
-import { GitHubContributionGraph } from "@/features/projects/components/GitHubContributionGraph";
+import { ServerGitHubContributionGraph } from "@/features/projects/components/GitHubTelemetryServer";
 import { Cpu } from "lucide-react";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Production Projects & AI Systems | Saswat Ranjan Mohanty",
@@ -31,7 +33,7 @@ export default function ProjectsPage() {
 
         {/* 1. TOP: Live GitHub Analytics & 365-Day Contributions Heatmap */}
         <section aria-label="GitHub Engineering Analytics">
-          <GitHubContributionGraph />
+          <ServerGitHubContributionGraph />
         </section>
 
         {/* 2. Flagship Production Projects Catalog */}

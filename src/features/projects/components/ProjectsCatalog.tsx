@@ -47,6 +47,9 @@ export function ProjectsCatalog() {
         <div className="relative flex-1 max-w-md">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-muted" />
           <input
+            id="projects-search"
+            name="search"
+            aria-label="Search projects"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

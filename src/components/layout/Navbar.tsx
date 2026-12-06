@@ -99,7 +99,7 @@ export function Navbar() {
 
     let observer: IntersectionObserver | null = null;
     if (pathname === "/" && typeof IntersectionObserver !== "undefined") {
-      const sections = ["skills", "experience", "contact"];
+      const sections = ["projects", "skills", "experience", "contact"];
       const sectionElements = sections
         .map((id) => document.getElementById(id))
         .filter(Boolean) as HTMLElement[];

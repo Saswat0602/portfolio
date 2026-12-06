@@ -98,7 +98,12 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     if (!ctx) return;
 
     const REF_SIZE = 120;
-    const FONT_SPEC = `800 ${REF_SIZE}px "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+    const computedOutfit = getComputedStyle(document.documentElement)
+      .getPropertyValue("--font-outfit")
+      .trim();
+    const FONT_SPEC = computedOutfit
+      ? `800 ${REF_SIZE}px ${computedOutfit}, -apple-system, BlinkMacSystemFont, sans-serif`
+      : `800 ${REF_SIZE}px "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
     const spriteCache: Record<SpriteVariant, Record<string, GlyphSprite>> = {
       row0: {},
       row1: {},
@@ -418,8 +423,9 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     if (simRef.current.w > 0) {
       tick(performance.now());
     }
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
+    if (document.fonts) {
+      document.fonts.load?.(FONT_SPEC).catch(() => {});
+      document.fonts.ready?.then(() => {
         if (disposed || simRef.current.w <= 0) return;
         measureGlyphTable();
         tick(performance.now());

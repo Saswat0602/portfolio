@@ -364,14 +364,17 @@ async function fetchFromGraphQL(
 /**
  * Fetch from Tier 2: jogruber API
  */
-async function fetchFromJogruber(username: string): Promise<{ contributions: ContributionDay[]; total?: number } | null> {
+async function fetchFromJogruber(
+  username: string,
+  forceFresh = false
+): Promise<{ contributions: ContributionDay[]; total?: number } | null> {
   try {
     const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`, {
       headers: {
         Accept: "application/json",
         "User-Agent": "Saswat-Portfolio-App",
       },
-      cache: "no-store",
+      ...(forceFresh ? { cache: "no-store" as const } : { next: { revalidate: 600 } }),
     });
 
     if (!res.ok) return null;
@@ -399,14 +402,17 @@ async function fetchFromJogruber(username: string): Promise<{ contributions: Con
 /**
  * Fetch from Tier 3: Direct public HTML scrape of github.com/users/{username}/contributions
  */
-async function fetchFromHtmlScrape(username: string): Promise<{ contributions: ContributionDay[]; total?: number } | null> {
+async function fetchFromHtmlScrape(
+  username: string,
+  forceFresh = false
+): Promise<{ contributions: ContributionDay[]; total?: number } | null> {
   try {
     const res = await fetch(`https://github.com/users/${username}/contributions`, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         Accept: "text/html,application/xhtml+xml",
       },
-      cache: "no-store",
+      ...(forceFresh ? { cache: "no-store" as const } : { next: { revalidate: 600 } }),
     });
 
     if (!res.ok) return null;
@@ -489,7 +495,7 @@ export async function getGitHubContributions(
 
     // 2. Try Jogruber if needed
     if (contributions.length === 0) {
-      const jogruberResult = await fetchFromJogruber(username);
+      const jogruberResult = await fetchFromJogruber(username, forceFresh);
       if (jogruberResult && jogruberResult.contributions.length > 0) {
         contributions = jogruberResult.contributions;
         extractedTotal = jogruberResult.total;
@@ -498,7 +504,7 @@ export async function getGitHubContributions(
 
     // 3. Fallback to direct HTML scrape
     if (contributions.length === 0) {
-      const htmlResult = await fetchFromHtmlScrape(username);
+      const htmlResult = await fetchFromHtmlScrape(username, forceFresh);
       if (htmlResult && htmlResult.contributions.length > 0) {
         contributions = htmlResult.contributions;
         extractedTotal = htmlResult.total;

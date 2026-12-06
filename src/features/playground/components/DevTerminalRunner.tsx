@@ -320,6 +320,9 @@ export function DevTerminalRunner({ onClose }: DevTerminalRunnerProps = {}) {
             <span className="text-zinc-600 flex-shrink-0">❯</span>
             <input
               ref={inputRef}
+              id="terminal-command-input"
+              name="terminalCommand"
+              aria-label="Terminal command input"
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}

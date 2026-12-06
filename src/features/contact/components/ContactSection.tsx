@@ -299,6 +299,8 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
 
             {/* Subject */}
             <input
+              id="contact-subject"
+              name="subject"
               type="text"
               aria-label="Email subject"
               value={draftSubject}
@@ -308,6 +310,8 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
 
             {/* Message */}
             <textarea
+              id="contact-message"
+              name="message"
               rows={5}
               aria-label="Email message"
               value={draftBody}

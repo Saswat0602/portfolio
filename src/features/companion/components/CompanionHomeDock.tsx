@@ -509,7 +509,7 @@ export function CompanionHomeDock({
 
       {/* Single-Row Bottom-Center Interactive Dock */}
       <div
-        className="flex flex-nowrap items-center gap-1 rounded-full px-2 py-1 max-w-full bg-theme-surface/95 shadow-2xl md:backdrop-blur-md"
+        className="flex flex-nowrap items-center gap-1 rounded-full px-2 py-1 max-w-full bg-theme-surface md:bg-theme-surface/95 shadow-2xl md:backdrop-blur-md"
         style={{
           border: "1px solid rgba(255, 255, 255, 0.1)",
           boxShadow: "0 12px 32px -8px rgba(0,0,0,0.45)",

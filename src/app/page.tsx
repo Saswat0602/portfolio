@@ -1,13 +1,15 @@
 import { Hero } from "@/features/home/components/Hero";
 import { TechMarquee } from "@/components/ui/TechMarquee";
 import { WorkSection } from "@/features/projects/components/WorkSection";
-import { CodebaseLanguageStrip } from "@/features/projects/components/CodebaseLanguageStrip";
+import { ServerCodebaseLanguageStrip } from "@/features/projects/components/GitHubTelemetryServer";
 import { CareerSection } from "@/features/about/components/CareerSection";
 import { TechStack } from "@/features/about/components/TechStack";
 import { ContactSection } from "@/features/contact/components/ContactSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { CompanionReactionProvider } from "@/features/companion/context/CompanionReactionContext";
 import { DeferredCompanionWidget } from "@/features/companion/components/DeferredCompanionWidget";
+
+export const revalidate = 300;
 
 export default function Home() {
   return (
@@ -61,7 +63,7 @@ export default function Home() {
 
           {/* 4b. Single Codebase Language Distribution Strip (shared across mobile & desktop) */}
           <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0 pb-10 md:pb-12">
-            <CodebaseLanguageStrip />
+            <ServerCodebaseLanguageStrip />
           </ScrollReveal>
 
           {/* 5. Career Chronology at NetTantra Technologies */}

@@ -16,9 +16,13 @@ import {
 
 type PaletteMode = "slate" | "emerald" | "graphite";
 
-export function GitHubContributionGraph() {
-  const [data, setData] = useState<GitHubContributionsData | null>(null);
-  const [loading, setLoading] = useState(true);
+interface GitHubContributionGraphProps {
+  initialData?: GitHubContributionsData | null;
+}
+
+export function GitHubContributionGraph({ initialData }: GitHubContributionGraphProps = {}) {
+  const [data, setData] = useState<GitHubContributionsData | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [refreshing, setRefreshing] = useState(false);
   const [palette, setPalette] = useState<PaletteMode>("slate");
   const [hoveredDay, setHoveredDay] = useState<{ date: string; count: number } | null>(null);
@@ -31,6 +35,7 @@ export function GitHubContributionGraph() {
   } | null>(null);
 
   useEffect(() => {
+    if (initialData) return;
     let isMounted = true;
     fetch("/api/github/contributions")
       .then((res) => {
@@ -52,7 +57,7 @@ export function GitHubContributionGraph() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialData]);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);

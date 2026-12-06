@@ -9,7 +9,7 @@ import { ExternalLink, ArrowRight, Sparkles, Layers, Compass, Package, ChevronDo
 import { userData } from "@/lib/data";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { GitHubRepoBadge } from "./GitHubRepoBadge";
-import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
+import { useCompanionReactionDispatch } from "@/features/companion/context/CompanionReactionContext";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { SpecSheetFlipCard, HoverRollText } from "@/components/ui/motion";
 
@@ -20,7 +20,7 @@ if (typeof window !== "undefined") {
 export function WorkSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { notifyHover } = useCompanionReaction();
+  const { notifyHover } = useCompanionReactionDispatch();
   const projects = userData.Projects.slice(0, 5);
   const [expandedMobileSlug, setExpandedMobileSlug] = useState<string>(
     projects[0]?.slug || ""

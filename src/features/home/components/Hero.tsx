@@ -9,14 +9,14 @@ import {
 } from "@/components/ui/motion";
 
 import { useRef, useCallback, useEffect } from "react";
-import { useCompanionReaction } from "@/features/companion/context/CompanionReactionContext";
+import { useCompanionReactionDispatch } from "@/features/companion/context/CompanionReactionContext";
 import { ElasticHeroName } from "./ElasticHeroName";
 
 export function Hero() {
   const heroRef = useRef<HTMLDivElement>(null);
   const pointerRafRef = useRef<number>(0);
   const pointerCoordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const { notifyHover, notifyAction } = useCompanionReaction();
+  const { notifyHover, notifyAction } = useCompanionReactionDispatch();
 
   useEffect(() => {
     return () => {
