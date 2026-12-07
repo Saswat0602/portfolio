@@ -259,7 +259,9 @@ body {
 }
 
 /* ==========================================================================
-   Smooth View Transitions for Day / Night Theme Switch
+   Asymmetric View Transitions for Day / Night Theme Switch
+   - Default (Dawn / new-on-top): Night -> Day Verlet Whip + Vortex Spiral Twist
+   - old-on-top (Dusk): Day -> Night Void Portal Drop + Portal Hyperdrive Zoom
    ========================================================================== */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -272,7 +274,32 @@ body {
 }
 
 ::view-transition-new(root) {
-  z-index: 999999;
+  z-index: 9998;
+}
+
+html[data-vt-layer="old-on-top"]::view-transition-old(root) {
+  z-index: 9998;
+}
+
+html[data-vt-layer="old-on-top"]::view-transition-new(root) {
+  z-index: 1;
+}
+
+::view-transition-group(root) {
+  z-index: 1;
+}
+
+::view-transition-group(theme-fx-canvas) {
+  z-index: 9999;
+  pointer-events: none;
+}
+
+::view-transition-old(theme-fx-canvas) {
+  display: none;
+}
+
+::view-transition-new(theme-fx-canvas) {
+  animation: none;
 }
 
 /* Fallback smooth transition class scoped to major layout containers */

@@ -172,16 +172,16 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || mobileMenuOpen
-          ? "bg-theme-surface/95 backdrop-blur-xl border-b border-theme-border shadow-md py-3"
-          : "bg-theme-base/90 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-theme-border/60 md:border-transparent py-3 md:py-5"
+          ? "bg-theme-surface/95 backdrop-blur-xl border-b border-theme-border shadow-md py-2.5"
+          : "bg-theme-base/90 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-theme-border/60 md:border-transparent py-3 md:py-3.5"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Clean Geometric SR Vector Mark */}
         <Link
           href="/"
           onClick={(e) => handleNavClick(e, "/")}
-          className="group/sr flex items-center justify-center h-10 px-1 text-theme-primary transition-transform active:scale-95 flex-shrink-0"
+          className="group/sr flex items-center justify-center h-9 px-1 text-theme-primary transition-transform active:scale-95 flex-shrink-0"
           aria-label="Saswat Ranjan Mohanty - Home"
         >
           <SRLogoMark
@@ -191,7 +191,7 @@ export function Navbar() {
           />
         </Link>
 
-        {/* Desktop Nav Links with Liquid-Mercury Gooey Metaball Pill */}
+        {/* Center Navigation: Focused 4-Link Senior Engineer Bar */}
         <nav className="hidden lg:flex items-center justify-center">
           <GooeyNav
             items={siteConfig.navLinks.map((link) => ({
@@ -204,95 +204,67 @@ export function Navbar() {
           />
         </nav>
 
-        {/* Right Controls: Theme Toggle + Terminal + Resume + Socials + CTA */}
+        {/* Right Controls: Quiet Utilities + Asymmetric Theme Pill + Primary Contact CTA */}
         <div className="hidden md:flex items-center gap-2 lg:gap-2.5 flex-shrink-0">
-          <ThemeToggle className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
-
-          {/* Developer Terminal & AI Command Runner Button */}
           <button
             type="button"
             onClick={openTerminal}
-            className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-sky-400/50 text-xs font-mono font-medium flex items-center gap-1.5 transition-all text-theme-primary cursor-pointer shadow-xs active:scale-95 group"
-            aria-label="Open Developer Terminal & AI Command Runner (Cmd+K)"
-            title="Open Developer Terminal & AI Command Runner (Cmd+K)"
+            className="h-8 px-2.5 rounded-lg hover:bg-theme-surface/75 text-xs font-mono font-medium flex items-center gap-1.5 transition-colors text-theme-secondary hover:text-theme-primary cursor-pointer group"
+            aria-label="Open Developer Terminal (Cmd+K)"
+            title="Open Developer Terminal (Cmd+K)"
           >
-            <Terminal size={14} className="text-sky-400 flex-shrink-0 group-hover:rotate-6 transition-transform" />
-            <HoverRollText text="Terminal" />
-            <span className="hidden xl:inline-block text-[10px] text-zinc-500 font-mono px-1 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-theme-border leading-none">
-              ⌘K
-            </span>
+            <Terminal size={13} className="text-theme-accent flex-shrink-0" />
+            <span className="hidden xl:inline text-[11px] opacity-75">⌘K</span>
           </button>
 
-          {/* Resume PDF Link with Hover Roll Effect */}
           <a
             href="/saswat_ranjan_mohanty.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent text-theme-secondary hover:text-theme-primary text-xs font-mono font-medium flex items-center gap-1.5 transition-all shadow-xs group"
+            className="h-8 px-2.5 rounded-lg hover:bg-theme-surface/75 text-theme-secondary hover:text-theme-primary text-xs font-mono font-medium flex items-center gap-1.5 transition-colors group"
             aria-label="View Resume (PDF)"
           >
-            <FileText size={14} className="text-theme-accent flex-shrink-0 group-hover:scale-105 transition-transform" />
+            <FileText size={13} className="text-theme-accent flex-shrink-0" />
             <HoverRollText text="Resume" />
           </a>
 
           <div className="h-4 w-px bg-theme-border mx-0.5" />
 
-          {/* GitHub Icon Button */}
-          <a
-            href="https://github.com/Saswat0602"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all shadow-xs group"
-            aria-label="GitHub"
-          >
-            <GithubIcon size={16} className="group-hover:scale-110 transition-transform" />
-          </a>
+          <ThemeToggle />
 
-          {/* LinkedIn Icon Button */}
-          <a
-            href="https://www.linkedin.com/in/saswat0602"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-theme-border bg-theme-surface/80 hover:bg-theme-hover hover:border-theme-accent flex items-center justify-center text-theme-secondary hover:text-theme-primary transition-all shadow-xs group"
-            aria-label="LinkedIn"
-          >
-            <LinkedinIcon size={16} className="group-hover:scale-110 transition-transform" />
-          </a>
-
-          {/* Primary CTA */}
           <CoordinateInkButton
             href="/#contact"
             onClick={(e) => handleNavClick(e, "/#contact")}
-            label="Let's Connect"
+            label="Contact"
             variant="primary"
             size="sm"
-            rounded="xl"
+            rounded="full"
             icon={<ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />}
-            className="h-9 sm:h-10 flex-shrink-0"
+            className="h-[34px] flex-shrink-0"
           />
         </div>
 
-        {/* Mobile Right Bar: Clean frameless minimal icons (44px touch targets) */}
-        <div className="md:hidden flex items-center gap-1 flex-shrink-0">
-          <ThemeToggle className="w-10 h-10 !border-transparent !bg-transparent !shadow-none hover:!bg-theme-surface/50" />
+        {/* Mobile Right Bar: Clean Theme Pill + Terminal + Menu */}
+        <div className="md:hidden flex items-center gap-1.5 flex-shrink-0">
+          <ThemeToggle />
 
           <button
             type="button"
             onClick={openTerminal}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-sky-400 hover:bg-theme-surface/50 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-theme-accent hover:bg-theme-surface/60 transition-colors cursor-pointer"
             aria-label="Open Developer Terminal"
             title="Open Terminal"
           >
-            <Terminal size={17} />
+            <Terminal size={16} />
           </button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-theme-primary hover:bg-theme-surface/50 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-theme-primary hover:bg-theme-surface/60 transition-colors cursor-pointer"
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
