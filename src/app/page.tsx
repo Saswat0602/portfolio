@@ -6,6 +6,7 @@ import { CareerSection } from "@/features/about/components/CareerSection";
 import { TechStack } from "@/features/about/components/TechStack";
 import { ContactSection } from "@/features/contact/components/ContactSection";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { Preloader } from "@/components/loaders";
 import { CompanionReactionProvider } from "@/features/companion/context/CompanionReactionContext";
 import { DeferredCompanionWidget } from "@/features/companion/components/DeferredCompanionWidget";
 
@@ -13,8 +14,9 @@ export const revalidate = 300;
 
 export default function Home() {
   return (
-    <CompanionReactionProvider>
-      <main className="bg-theme-base text-theme-primary min-h-screen transition-colors duration-300">
+    <Preloader>
+      <CompanionReactionProvider>
+        <main className="bg-theme-base text-theme-primary min-h-screen transition-colors duration-300">
           {/* 1. Hero with Interactive 32px Dot Grid Drift & Animated Metric Counters */}
           <Hero />
 
@@ -75,8 +77,9 @@ export default function Home() {
           <ScrollReveal>
             <ContactSection />
           </ScrollReveal>
-      </main>
-      <DeferredCompanionWidget />
-    </CompanionReactionProvider>
+        </main>
+        <DeferredCompanionWidget />
+      </CompanionReactionProvider>
+    </Preloader>
   );
 }

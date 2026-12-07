@@ -25,3 +25,6 @@ This project strictly follows a feature-based architecture to separate concerns:
 - **Best Practices:** Always follow standard React/Next.js best practices (e.g., proper hook usage, memoization where necessary, accessibility).
 - **Clean Architecture:** Maintain strict separation of concerns, keeping domain logic (features) isolated from UI presentation (components).
 - **Code Reusability:** Build generic, highly reusable UI components. Abstract shared logic into custom hooks or utility functions.
+
+## Protected UI & Experience Features
+- **NEVER Remove the Initial 100% Intro Preloader:** Keep `<Preloader>` (`src/components/loaders/Preloader.tsx` + `SpotlightLoader`) wrapping the homepage (`src/app/page.tsx`) at all times. Never remove, bypass, or disable the initial 100% loading screen during performance optimizations or refactors.
