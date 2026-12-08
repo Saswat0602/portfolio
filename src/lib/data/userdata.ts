@@ -242,7 +242,7 @@ const userData: UserData = {
         "Production-grade enterprise task and project management platform with conversational AI task execution, in-app DOM browser automation, sub-millisecond WebSocket event broadcasting, and multi-view project canvas.",
       long_description:
         "Engineered with Clean Architecture and Domain-Driven Design (DDD) across a Turborepo monorepo (@orbito/backend in NestJS with 41 domain modules and 38 Prisma models / 20 enums, plus @orbito/frontend in Next.js 16). Combines a Linear-style keyboard-first interface with real-time WebSocket rooms (/events), conversational AI command execution via in-app DOM browser automation (browser-agent.ts), LexoRank Kanban, Gantt timelines, and bidirectional Jira & IMAP email-to-task pipelines.",
-      image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/orbito.webp",
       category: "Applied AI & Systems",
       technologies: [
         "Next.js 16",
@@ -299,7 +299,7 @@ const userData: UserData = {
         "Institutional AI-powered learning and automated media synthesis platform featuring an automated HeyGen and FFmpeg video generation pipeline, AWS Bedrock curriculum intelligence, dynamic chapter sequencing, and real-time WebRTC interactive guidance.",
       long_description:
         "Architected and engineered an institutional AI learning and automated media synthesis platform. Spearheaded a hybrid AI media processing pipeline using AWS Bedrock (Anthropic Claude), the HeyGen API, and queue-driven FFmpeg worker nodes to generate photorealistic AI video lectures from structured curriculum scripts, cutting batch production turnaround by 60% across 100+ production batches. Integrated real-time WebRTC interactive communication rooms with a pgvector RAG curriculum index, enabling learners to participate in real-time interactive voice/video sessions with synchronized contextual transcripts, automated quiz generation, and verifiable knowledge assessments.",
-      image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/ai-learning-platform.webp",
       category: "Applied AI & EdTech",
       technologies: [
         "AWS Bedrock",
@@ -341,7 +341,7 @@ const userData: UserData = {
         "State-driven multi-agent research platform built on LangGraph.js, Google Gemini, and local Ollama. Features autonomous search planning, SSRF-safe hybrid web/RAG retrieval, deterministic citation verification, and durable PostgreSQL checkpoints.",
       long_description:
         "Built with Hexagonal / Clean Architecture to eliminate single-prompt LLM hallucinations. Coordinates a 5-stage LangGraph.js state machine across Planner, Hybrid Searcher, Reviewer, Deterministic Citation Gate, and Reporter nodes. Every execution step is checkpointed into PostgreSQL (@langchain/langgraph-checkpoint-postgres), cached in Redis with live SSE event streams, and routed through a Circuit Breaker + Provider Fallback gateway supporting Gemini 3.5 Flash Lite, Ollama Qwen3:8b, Claude 3.5, and GPT-4o.",
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/reviewsage-ai.webp",
       category: "Agentic AI",
       technologies: [
         "LangGraph.js",
@@ -401,7 +401,7 @@ const userData: UserData = {
         "Live production real estate marketplace featuring high-performance spatial geolocation search, real-time boundary polygon filtering, responsive property tours, and sub-second inquiry dispatch.",
       long_description:
         "Constructed a property listing marketplace with Next.js (App Router), leveraging SSR/ISR to achieve a 45% reduction in page load times. Designed an interactive spatial search engine integrating Geolocation APIs and map overlays, delivering distance-based property queries in sub-second latency. Engineered modular React hooks and optimized media with Next.js Image, propelling Lighthouse performance and SEO scores to 95+.",
-      image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/shomes.webp",
       category: "Full Stack & Geospatial",
       technologies: [
         "Next.js",
@@ -438,7 +438,7 @@ const userData: UserData = {
         "Open-source React 19 + TypeScript + Tailwind CSS component library with 76 standalone components, zero external UI runtime dependencies, 3 tree-shakeable import tiers, and a shadcn-style CLI.",
       long_description:
         "Published on npm as oryn-ui with full Tailwind CSS v3 and v4 support and two built-in palettes (monochrome and normal). Ships 76 components across 8 categories (Core, Forms, Layout, Overlay, Navigation, Data, Feedback, Media) with zero external UI runtime dependencies. Supports both npm package consumption (full, categorized subpaths like oryn-ui/forms, or individual tree-shakeable imports like oryn-ui/button) and local source copying via npx oryn-ui add.",
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/oryn-ui.webp",
       category: "Frontend & Design Systems",
       technologies: [
         "React 19",
@@ -486,7 +486,7 @@ const userData: UserData = {
         "A comprehensive food sharing and redistribution platform connecting donors, recipients, and volunteers with smart scheduling, impact analytics, real-time tracking, and role-based route security.",
       long_description:
         "Developed FoodShare Network, a community food donation and redistribution platform connecting donors with local non-profits and volunteer couriers. Built cross-platform mobile interfaces with React Native and an administrative web dashboard with Next.js, coordinating food listings, pickup scheduling, and role-based route security.",
-      image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/foodshare-network.webp",
       category: "Mobile & Full Stack",
       technologies: [
         "Next.js",
@@ -521,7 +521,7 @@ const userData: UserData = {
         "Full-stack attendance tracking and staff management application featuring a Next.js administrative dashboard, daily check-in workflows, and clean responsive employee rosters.",
       long_description:
         "Engineered an attendance management web application built with Next.js, React, Node.js, and Tailwind CSS. Provides a streamlined administrative command center for tracking staff check-ins, monitoring shift attendance, and reviewing employee records with responsive data tables and secure session management.",
-      image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/attendance-app.webp",
       category: "Full Stack & Web",
       technologies: [
         "Next.js",
@@ -554,7 +554,7 @@ const userData: UserData = {
         "High-fidelity music streaming application with responsive dark UI, dynamic queue management, and Supabase integration.",
       long_description:
         "A production-grade music streaming web application built with Next.js, Redux, and Tailwind CSS. Implemented seamless track transitions, dynamic playlist queues, persistent song caching, and Supabase authentication and database storage.",
-      image: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/spotify-music-app.webp",
       category: "Full Stack",
       technologies: [
         "Next.js",
@@ -586,7 +586,7 @@ const userData: UserData = {
         "Real-time video conferencing platform with WebRTC peer-to-peer audio/video mesh, Socket.io signaling, instant in-meeting messaging, and screen sharing.",
       long_description:
         "Full-stack real-time video conferencing application developed with WebRTC, Socket.io, Node.js, and React. Handles peer-to-peer audio/video connections, multi-participant room routing, instant in-meeting messaging, and screen capture streaming.",
-      image: "https://images.unsplash.com/photo-1609921212029-bb5a28e60960?q=80&w=1200&auto=format&fit=crop",
+      image: "/projects/zoom-clone-app.webp",
       category: "Full Stack & WebRTC",
       technologies: [
         "WebRTC",
@@ -619,11 +619,11 @@ const userData: UserData = {
       description:
         "Architecting Agentic AI execution engines, enterprise RAG workflows, automated media pipelines, and scalable full-stack applications with React, Next.js, and NestJS.",
       responsibilities: [
-        "Architected the execution engine for an Agentic AI platform leveraging RAG, building a WebSocket macro executor that achieved a 98% action success rate and cut task latency by 35%.",
-        "Engineered a zero-dependency JavaScript SDK translating natural-language intent into secure DOM actions, resulting in a 45% reduction in background-tab execution latency.",
-        "Spearheaded a hybrid AI media processing pipeline using AWS Bedrock, HeyGen, and FFmpeg, driving a 60% turnaround reduction across 100+ production batches.",
-        "Delivered a cross-platform construction management app with React.js, React Native, and Three.js, achieving a 40% reduction in API response and data synchronization times.",
-        "Instituted automated QA suites using Jest and React Testing Library, boosting code coverage from 60% to 85%+ and cutting production defects by 30%.",
+        "Agentic Execution Engine: Architected the execution engine for an Agentic AI platform leveraging RAG, building a WebSocket macro executor that achieved a 98% action success rate and cut task latency by 35%.",
+        "Zero-Dependency Copilot SDK: Engineered a zero-dependency JavaScript SDK translating natural-language intent into secure DOM actions, resulting in a 45% reduction in background-tab execution latency.",
+        "Hybrid AI Media Pipeline: Spearheaded a hybrid AI media processing pipeline using AWS Bedrock, HeyGen, and FFmpeg, driving a 60% turnaround reduction across 100+ production batches.",
+        "Cross-Platform Spatial Client: Delivered a cross-platform construction management app with React.js, React Native, and Three.js, achieving a 40% reduction in API response and data synchronization times.",
+        "Automated Quality Gates: Instituted automated QA suites using Jest and React Testing Library, boosting code coverage from 60% to 85%+ and cutting production defects by 30%.",
       ],
       skills: [
         "React.js",
@@ -649,9 +649,9 @@ const userData: UserData = {
       description:
         "Engineered facial recognition mobile systems, standardized frontend component design tokens, and delivered low-latency bidirectional real-time communications.",
       responsibilities: [
-        "Engineered a React Native facial recognition attendance application with a Next.js admin portal, processing 1,000+ daily check-ins with 99.2% verification accuracy.",
-        "Designed reusable UI component systems using React.js and Tailwind CSS, standardizing design tokens and reducing frontend feature turnaround by 30%.",
-        "Implemented bidirectional real-time communication via WebSockets and Socket.io, maintaining sub-100ms sync latency across 500+ concurrent connections.",
+        "Facial Recognition Portal: Engineered a React Native facial recognition attendance application with a Next.js admin portal, processing 1,000+ daily check-ins with 99.2% verification accuracy.",
+        "Component Design System: Designed reusable UI component systems using React.js and Tailwind CSS, standardizing design tokens and reducing frontend feature turnaround by 30%.",
+        "Real-Time Sync Channels: Implemented bidirectional real-time communication via WebSockets and Socket.io, maintaining sub-100ms sync latency across 500+ concurrent connections.",
       ],
       skills: [
         "React.js",

@@ -137,7 +137,7 @@ export function ProjectsCatalog() {
                     alt={project.project_name}
                     fill
                     sizes="(max-width: 1200px) 50vw, 33vw"
-                    className="object-cover opacity-60 group-hover:opacity-85 group-hover:scale-105 transition-all duration-500"
+                    className="object-cover object-top opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-theme-surface via-theme-surface/40 to-transparent" />
 

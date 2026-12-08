@@ -174,7 +174,7 @@ export function Hero() {
           />
 
           <CoordinateInkButton
-            href="/saswat_ranjan_mohanty.pdf"
+            href="/resume"
             target="_blank"
             rel="noopener noreferrer"
             label="Resume [PDF]"
@@ -266,7 +266,7 @@ export function Hero() {
 
           <MagneticButton strength={0.25} radius={90} className="w-fit">
             <CoordinateInkButton
-              href="/saswat_ranjan_mohanty.pdf"
+              href="/resume"
               target="_blank"
               rel="noopener noreferrer"
               onMouseEnter={() => notifyHover("resume", "Clean engineering track record. Zero fluff.")}

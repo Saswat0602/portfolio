@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { userData } from "@/lib/data";
-import { Calendar, MapPin, CheckCircle2, Compass, ChevronDown } from "lucide-react";
+import { Calendar, MapPin, Compass, ChevronDown } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -171,15 +171,38 @@ export function CareerSection() {
                           isMobileOpen ? "flex mt-2" : "hidden"
                         } md:flex flex-col gap-2 sm:gap-2.5`}
                       >
-                        {exp.responsibilities.map((resp, rIdx) => (
-                          <li
-                            key={rIdx}
-                            className="flex items-start gap-2 text-xs text-theme-secondary leading-normal"
-                          >
-                            <CheckCircle2 size={13} className="text-theme-accent mt-0.5 flex-shrink-0" />
-                            <span>{resp}</span>
-                          </li>
-                        ))}
+                        {exp.responsibilities.map((resp, rIdx) => {
+                          const colonIdx = resp.indexOf(":");
+                          const hasPrefix = colonIdx > 0 && colonIdx < 48;
+                          const prefix = hasPrefix ? resp.slice(0, colonIdx) : "";
+                          const detail = hasPrefix ? resp.slice(colonIdx + 1).trimStart() : resp;
+
+                          return (
+                            <li
+                              key={rIdx}
+                              className="flex items-start gap-2.5 text-xs text-theme-secondary leading-relaxed group/item"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="text-theme-accent font-mono select-none mt-0.5 flex-shrink-0"
+                              >
+                                —
+                              </span>
+                              <span>
+                                {hasPrefix ? (
+                                  <>
+                                    <strong className="font-semibold text-theme-primary">
+                                      {prefix}:
+                                    </strong>{" "}
+                                    {detail}
+                                  </>
+                                ) : (
+                                  resp
+                                )}
+                              </span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </>
                   )}

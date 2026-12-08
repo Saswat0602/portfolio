@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRight, FileText, Terminal } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { scrollToTarget } from "./SmoothScrollProvider";
@@ -23,6 +24,12 @@ export function Navbar() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [hasLoadedTerminal, setHasLoadedTerminal] = useState(false);
   const pathname = usePathname();
+  const { scrollYProgress } = useScroll();
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   const openTerminal = useCallback(() => {
     setHasLoadedTerminal(true);
@@ -64,6 +71,11 @@ export function Navbar() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-transparent pointer-events-none py-3.5 sm:py-4">
+        <motion.div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-theme-accent to-transparent origin-left pointer-events-none"
+          style={{ scaleX: progressScaleX }}
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           {/* Left: Clean Brand Mark (Center Intentionally Empty — Zero Tabs) */}
           <Link
@@ -93,7 +105,7 @@ export function Navbar() {
             </button>
 
             <a
-              href="/saswat_ranjan_mohanty.pdf"
+              href="/resume"
               target="_blank"
               rel="noopener noreferrer"
               className="h-8 px-2 sm:px-2.5 rounded-lg hover:bg-theme-surface/70 text-theme-secondary hover:text-theme-primary text-xs font-mono font-medium flex items-center gap-1.5 transition-colors group"

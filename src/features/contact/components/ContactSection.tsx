@@ -209,7 +209,7 @@ export function ContactSection({ isStandalone = false }: ContactSectionProps) {
             </a>
 
             <a
-              href="/saswat_ranjan_mohanty.pdf"
+              href="/resume"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-theme-border bg-theme-surface/70 hover:border-theme-accent text-xs font-mono text-theme-secondary hover:text-theme-primary transition-colors min-h-[40px]"
