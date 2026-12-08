@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { siteConfig } from "@/config/site";
 import { ThemeProvider } from "@/components/theme/ThemeContext";
+import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 
 const outfitFont = localFont({
   src: "./fonts/Outfit-Variable.woff2",
@@ -100,9 +101,11 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-theme-base text-theme-primary">
         <ThemeProvider>
-          <Navbar />
-          <div className="flex-1 flex flex-col">{children}</div>
-          <Footer />
+          <SmoothScrollProvider>
+            <Navbar />
+            <div className="flex-1 flex flex-col">{children}</div>
+            <Footer />
+          </SmoothScrollProvider>
         </ThemeProvider>
       </body>
     </html>

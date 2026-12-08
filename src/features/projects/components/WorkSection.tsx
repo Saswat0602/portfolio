@@ -47,7 +47,7 @@ export function WorkSection() {
         scrollTrigger: {
           trigger: section,
           pin: true,
-          scrub: 1,
+          scrub: true,
           start: "top top",
           end: () => `+=${getScrollAmount()}`,
           invalidateOnRefresh: true,

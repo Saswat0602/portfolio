@@ -36,7 +36,10 @@ export function DevTerminalModal({ isOpen, onClose }: DevTerminalModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 md:p-8 touch-none">
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 md:p-8 touch-none"
+        >
           {/* Backdrop Blur Overlay */}
           <motion.div
             initial={{ opacity: 0 }}

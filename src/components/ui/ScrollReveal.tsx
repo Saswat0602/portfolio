@@ -13,7 +13,7 @@ export function ScrollReveal({
   children,
   className = "",
   delayMs = 0,
-  threshold = 0.1,
+  threshold = 0.02,
   ...props
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);

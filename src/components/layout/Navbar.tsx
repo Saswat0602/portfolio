@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, FileText, Terminal } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { scrollToTarget } from "./SmoothScrollProvider";
 import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { HoverRollText } from "@/components/ui/motion";
 import { SRLogoMark } from "@/components/ui/SRLogoMark";
@@ -50,12 +51,12 @@ export function Navbar() {
       const targetId = href.replace("/#", "");
       const elem = document.getElementById(targetId);
       if (elem) {
-        elem.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget(elem);
         window.history.pushState(null, "", href);
       }
     } else if (href === "/" && pathname === "/") {
       e?.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTarget(0);
       window.history.pushState(null, "", "/");
     }
   };

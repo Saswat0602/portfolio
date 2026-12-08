@@ -28,7 +28,7 @@ export function CareerSection() {
           trigger: sectionRef.current,
           start: "top 75%",
           end: "bottom 90%",
-          scrub: 0.8,
+          scrub: 0.25,
           invalidateOnRefresh: true,
         },
       });
