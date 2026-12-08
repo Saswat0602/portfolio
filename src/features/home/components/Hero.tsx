@@ -52,7 +52,7 @@ export function Hero() {
     <section
       ref={heroRef}
       onPointerMove={handlePointerMove}
-      className="relative w-full min-h-0 sm:min-h-[88vh] flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-6 pb-8 sm:pt-12 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
+      className="relative w-full min-h-0 sm:min-h-screen flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-20 pb-10 sm:pt-24 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
     >
       {/* Dynamic Background: Blueprint Grid & Ambient Vignette */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">

@@ -101,7 +101,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-theme-base text-theme-primary">
         <ThemeProvider>
           <Navbar />
-          <div className="flex-1 flex flex-col pt-16">{children}</div>
+          <div className="flex-1 flex flex-col">{children}</div>
           <Footer />
         </ThemeProvider>
       </body>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <main className="w-full min-h-screen py-10 sm:py-16 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary transition-colors duration-300">
+    <main className="w-full min-h-screen pt-20 pb-12 sm:pt-24 sm:pb-16 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary transition-colors duration-300">
       <div className="max-w-7xl mx-auto flex flex-col gap-10 sm:gap-14">
         {/* Page Header */}
         <div className="flex flex-col items-start">

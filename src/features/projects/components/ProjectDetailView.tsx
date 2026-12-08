@@ -30,7 +30,7 @@ export function ProjectDetailView({ project, allProjects }: ProjectDetailViewPro
   const hasDistinctDemo = Boolean(project.demo_link && project.demo_link !== project.code_link);
 
   return (
-    <article className="w-full min-h-screen py-8 sm:py-12 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full overflow-hidden">
+    <article className="w-full min-h-screen pt-20 pb-12 sm:pt-24 sm:pb-16 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full overflow-hidden">
       <div className="max-w-5xl mx-auto">
         {/* Back Link */}
         <div className="mb-6 sm:mb-8">

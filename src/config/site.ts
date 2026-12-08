@@ -24,8 +24,10 @@ export const siteConfig: SiteConfig = {
   navLinks: [
     { label: "About", href: "/#about" },
     { label: "Projects", href: "/projects" },
+    { label: "Skills", href: "/#skills" },
     { label: "Experience", href: "/#experience" },
     { label: "Playground", href: "/playground" },
+    { label: "Contact", href: "/#contact" },
   ],
   socialLinks: [
     { label: "GitHub", href: "https://github.com/Saswat0602", icon: "github" },
