@@ -682,7 +682,7 @@ const userData: UserData = {
       { name: "Email", href: "mailto:saswatranjan0602@gmail.com" },
     ],
     quickLinks: [
-      { label: "About", href: "/about" },
+      { label: "About", href: "/#about" },
       { label: "Projects", href: "/projects" },
       { label: "Skills", href: "/#skills" },
       { label: "Experience", href: "/#experience" },

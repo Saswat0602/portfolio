@@ -69,7 +69,6 @@ export function Navbar() {
 
   // Determine active tab across dynamic routes and homepage sections
   const activeTab = (() => {
-    if (pathname === "/about") return "/about";
     if (pathname.startsWith("/projects")) return "/projects";
     if (pathname.startsWith("/playground")) return "/playground";
     if (pathname === "/") return activeSection;
@@ -99,7 +98,7 @@ export function Navbar() {
 
     let observer: IntersectionObserver | null = null;
     if (pathname === "/" && typeof IntersectionObserver !== "undefined") {
-      const sections = ["projects", "skills", "experience", "contact"];
+      const sections = ["about", "projects", "skills", "experience", "contact"];
       const sectionElements = sections
         .map((id) => document.getElementById(id))
         .filter(Boolean) as HTMLElement[];

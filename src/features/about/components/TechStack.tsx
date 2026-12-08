@@ -1,224 +1,183 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { Compass } from "lucide-react";
 import { userData } from "@/lib/data";
-import {
-  Brain,
-  Layers,
-  Smartphone,
-  Database,
-  Cpu,
-  CheckCircle2,
-  Compass,
-} from "lucide-react";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { SiblingDimContainer, SiblingDimItem } from "@/components/ui/motion";
+import { getDomainMeta, getSkillIcon } from "../utils/skillCatalog";
+
+interface HoveredSkillInfo {
+  categoryId: string;
+  name: string;
+  highlight: string;
+}
 
 export function TechStack() {
-  const categoryIcons: Record<string, React.ElementType> = {
-    "ai-rag": Brain,
-    "fullstack-web": Layers,
-    "mobile-realtime": Smartphone,
-    "cloud-databases": Database,
-  };
-
-  const mobileTabLabels: Record<string, string> = {
-    "ai-rag": "AI & RAG",
-    "fullstack-web": "Full Stack",
-    "mobile-realtime": "Mobile",
-    "cloud-databases": "Cloud & DB",
-  };
-
   const categories = userData.about.skill_categories;
-  const [activeCategoryId, setActiveCategoryId] = useState<string>(categories[0]?.id || "ai-rag");
-  const activeMobileCategory =
-    categories.find((c) => c.id === activeCategoryId) || categories[0];
-  const ActiveMobileIcon = categoryIcons[activeMobileCategory.id] || Cpu;
+  const [hoveredSkill, setHoveredSkill] = useState<HoveredSkillInfo | null>(null);
+  const rafRef = useRef<number>(0);
+
+  const handleBandPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === "touch") return;
+      const target = e.currentTarget;
+      const clientX = e.clientX;
+      if (rafRef.current) return;
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        const rect = target.getBoundingClientRect();
+        target.style.setProperty("--band-x", `${clientX - rect.left}px`);
+      });
+    },
+    []
+  );
 
   return (
-    <section id="skills" className="w-full py-14 sm:py-24 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden">
+    <section
+      id="skills"
+      className="w-full py-12 sm:py-20 px-4 sm:px-6 md:px-8 bg-theme-base text-theme-primary relative z-10 border-t border-theme-border transition-colors duration-300 max-w-full overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col items-start sm:items-center text-left sm:text-center mb-6 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 sm:mb-3 font-medium">
-            <Compass size={12} className="flex-shrink-0" />
-            <span>Technical Capabilities &amp; Stack</span>
+        {/* Open Editorial Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-12">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-theme-accent mb-2 font-medium">
+              <Compass size={12} className="flex-shrink-0" />
+              <span>Technical Capabilities &amp; Stack</span>
+            </div>
+
+            <h2 className="text-2xl sm:text-4xl font-black font-sans text-theme-primary tracking-tight">
+              Full Stack &amp; Modern AI Engineering
+            </h2>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-sans text-theme-primary tracking-tight mb-2 sm:mb-4 break-words">
-            Full Stack &amp; Modern AI Engineering
-          </h2>
-
-          <p className="max-w-2xl text-xs sm:text-sm md:text-base text-theme-secondary font-light leading-relaxed sm:px-2">
-            Combining 3+ years of full-stack web and mobile engineering with production-grade AI systems, AWS Bedrock integrations, and high-performance vector search pipelines.
+          <p className="max-w-md text-xs sm:text-sm text-theme-secondary font-light leading-relaxed">
+            Hover across any capability to inspect production usage — zero tabs, zero clutter.
           </p>
         </div>
 
-        {/* Mobile Tabbed Domain Explorer (< md) — Frameless editorial tabs + clean structured rows (Zero boxes) */}
-        <div className="md:hidden flex flex-col gap-5">
-          {/* Clean Full-Width Underline Domain Selector Tabs */}
-          <div
-            role="tablist"
-            aria-label="Skill categories"
-            className="grid grid-cols-4 border-b border-theme-border"
-          >
-            {categories.map((cat) => {
-              const isSelected = cat.id === activeMobileCategory.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveCategoryId(cat.id)}
-                  className={`pb-2.5 px-1 text-[11px] font-mono text-center whitespace-nowrap min-h-[42px] border-b-2 transition-colors cursor-pointer ${
-                    isSelected
-                      ? "border-theme-accent text-theme-primary font-semibold"
-                      : "border-transparent text-theme-muted hover:text-theme-primary"
-                  }`}
-                >
-                  {mobileTabLabels[cat.id] || cat.title.split(" ")[0]}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Animated Open-Typography Domain Content (CSS transition, zero Framer Motion) */}
-          <div
-            key={activeMobileCategory.id}
-            className="hero-enter flex flex-col gap-3.5"
-          >
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-theme-accent font-medium">
-                {activeMobileCategory.subtitle}
-              </span>
-              <div className="flex items-center gap-2">
-                <ActiveMobileIcon size={16} className="text-theme-accent flex-shrink-0" />
-                <h3 className="text-base font-bold font-sans text-theme-primary tracking-tight">
-                  {activeMobileCategory.title}
-                </h3>
-              </div>
-              <p className="text-xs text-theme-secondary font-light leading-relaxed mt-0.5">
-                {activeMobileCategory.description}
-              </p>
-            </div>
-
-            <div className="divide-y divide-theme-border/45 border-t border-b border-theme-border/45">
-              {activeMobileCategory.skills.map((skill, idx) => (
-                <div
-                  key={skill.name}
-                  className="py-2.5 flex items-start justify-between gap-3"
-                >
-                  <div className="flex items-start gap-2 min-w-0">
-                    <CheckCircle2 size={13} className="text-theme-accent flex-shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <span className="text-xs font-mono font-semibold text-theme-primary block">
-                        {skill.name}
-                      </span>
-                      {skill.highlight && (
-                        <span className="text-[11px] font-mono text-theme-muted block mt-0.5 leading-snug">
-                          {skill.highlight}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <span className="text-[10px] font-mono text-theme-muted/60 tabular-nums flex-shrink-0 pt-0.5">
-                    0{idx + 1}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop Capability Cards Grid with Sibling Dim Focus & 60fps Spotlight (md+) */}
-        <SiblingDimContainer className="hidden md:grid md:grid-cols-2 gap-6 lg:gap-8">
-          {categories.map((cat) => {
-            const Icon = categoryIcons[cat.id] || Cpu;
+        {/* Box-Free Interactive Architectural Bands (Zero Cards, Zero Pill Borders) */}
+        <div className="divide-y divide-theme-border/60 border-y border-theme-border/70">
+          {categories.map((cat, catIdx) => {
+            const meta = getDomainMeta(cat.id, catIdx);
+            const DomainIcon = meta.icon;
+            const activeProof =
+              hoveredSkill?.categoryId === cat.id ? hoveredSkill : null;
 
             return (
-              <SiblingDimItem key={cat.id} id={cat.id} className="h-full">
-                <SpotlightCard
-                  className="group flex flex-col justify-between h-full p-5 sm:p-7 md:p-8 rounded-2xl border border-theme-border bg-theme-surface/95 hover:border-theme-accent transition-colors duration-300 shadow-md hover:shadow-lg"
-                >
-                  <div>
-                    {/* Card Header */}
-                    <div className="flex items-start justify-between mb-4 gap-3">
-                      <div className="min-w-0">
-                        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-theme-accent font-semibold block mb-1">
-                          {cat.subtitle}
-                        </span>
-                        <h3 className="text-lg sm:text-xl md:text-2xl font-bold font-sans text-theme-primary tracking-tight break-words">
-                          {cat.title}
-                        </h3>
-                      </div>
+              <div
+                key={cat.id}
+                onPointerMove={handleBandPointerMove}
+                onMouseLeave={() => {
+                  setHoveredSkill((prev) =>
+                    prev?.categoryId === cat.id ? null : prev
+                  );
+                }}
+                className="group/band relative py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start transition-colors"
+              >
+                {/* Open-Canvas Cursor Radial Light (Zero Box Borders) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover/band:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      "radial-gradient(480px circle at var(--band-x, 50%) 50%, var(--color-accent-glow), transparent 72%)",
+                  }}
+                />
 
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-theme-border bg-theme-surface-elevated flex items-center justify-center text-theme-accent group-hover:scale-105 group-hover:border-theme-accent group-hover:bg-theme-accent-subtle transition-all flex-shrink-0">
-                        <Icon size={20} />
-                      </div>
+                {/* Left: Domain Signature */}
+                <div className="lg:col-span-4 relative z-10 flex items-baseline gap-3">
+                  <span className="text-xs font-mono font-bold text-theme-accent tabular-nums">
+                    {meta.indexLabel}
+                  </span>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <DomainIcon
+                        size={15}
+                        strokeWidth={1.9}
+                        className="text-theme-accent flex-shrink-0"
+                      />
+                      <h3 className="text-base sm:text-lg font-bold font-sans text-theme-primary tracking-tight">
+                        {meta.shortLabel}
+                      </h3>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-theme-secondary font-light leading-relaxed mb-5 sm:mb-6">
-                      {cat.description}
+                    {/* Live Single-Line Proof Readout on Hover (Zero Layout Shift / Zero Blink) */}
+                    <p
+                      className={`mt-1 text-[11px] sm:text-xs font-mono leading-snug min-h-[18px] transition-colors duration-200 ${
+                        activeProof ? "text-theme-accent" : "text-theme-muted"
+                      }`}
+                    >
+                      {activeProof
+                        ? `↳ ${activeProof.highlight}`
+                        : cat.subtitle}
                     </p>
-
-                    {/* Skills Grid */}
-                    <div className="flex flex-col gap-2 sm:gap-2.5 mb-5 sm:mb-6">
-                      {cat.skills.map((skill) => (
-                        <div
-                          key={skill.name}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 sm:p-3 rounded-xl border border-theme-border/60 bg-theme-surface-elevated/60 hover:bg-theme-hover hover:border-theme-border transition-colors gap-1 sm:gap-3"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <CheckCircle2 size={14} className="text-theme-accent flex-shrink-0" />
-                            <span className="text-xs font-semibold text-theme-primary font-mono truncate">
-                              {skill.name}
-                            </span>
-                          </div>
-
-                          {skill.highlight && (
-                            <span className="text-[10px] sm:text-[11px] font-mono text-theme-muted sm:text-right pl-6 sm:pl-0 break-words">
-                              {skill.highlight}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
                   </div>
+                </div>
 
-                  {/* Footer Tag */}
-                  <div className="pt-3.5 sm:pt-4 border-t border-theme-border flex items-center justify-between text-[11px] sm:text-xs font-mono text-theme-muted">
-                    <span>{cat.skills.length} Core Areas</span>
-                    <span className="text-theme-accent font-medium">Production Experience</span>
-                  </div>
-                </SpotlightCard>
-              </SiblingDimItem>
+                {/* Right: Open Kinetic Typographic Stream with CSS Sibling Dimming */}
+                <div className="lg:col-span-8 relative z-10 group/stream flex flex-wrap items-center gap-x-5 sm:gap-x-7 gap-y-2.5 lg:pt-0.5">
+                  {cat.skills.map((skill) => {
+                    const SkillIcon = getSkillIcon(skill.name);
+                    const isFocused =
+                      hoveredSkill?.categoryId === cat.id &&
+                      hoveredSkill.name === skill.name;
+
+                    return (
+                      <div
+                        key={skill.name}
+                        tabIndex={0}
+                        onMouseEnter={() =>
+                          setHoveredSkill({
+                            categoryId: cat.id,
+                            name: skill.name,
+                            highlight: skill.highlight || cat.subtitle,
+                          })
+                        }
+                        onFocus={() =>
+                          setHoveredSkill({
+                            categoryId: cat.id,
+                            name: skill.name,
+                            highlight: skill.highlight || cat.subtitle,
+                          })
+                        }
+                        onBlur={() =>
+                          setHoveredSkill((prev) =>
+                            prev?.categoryId === cat.id && prev.name === skill.name
+                              ? null
+                              : prev
+                          )
+                        }
+                        className={`group/skill relative inline-flex items-center gap-2 py-1 font-mono text-xs sm:text-[13px] font-medium cursor-default outline-none transition-all duration-200 group-hover/stream:opacity-35 hover:!opacity-100 focus-visible:!opacity-100 ${
+                          isFocused
+                            ? "text-theme-accent -translate-y-0.5"
+                            : "text-theme-primary/90 hover:text-theme-accent hover:-translate-y-0.5"
+                        }`}
+                      >
+                        <SkillIcon
+                          size={14}
+                          strokeWidth={1.9}
+                          className="text-theme-accent flex-shrink-0 transition-transform duration-200 group-hover/skill:scale-110"
+                          aria-hidden="true"
+                        />
+                        <span>{skill.name}</span>
+
+                        {/* Kinetic Underline Trace */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-theme-accent transition-transform duration-200 origin-left ${
+                            isFocused
+                              ? "scale-x-100"
+                              : "scale-x-0 group-hover/skill:scale-x-100"
+                          }`}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
-        </SiblingDimContainer>
-
-        {/* Bottom Metrics Bar (Desktop/Tablet) */}
-        <div className="hidden sm:grid mt-10 sm:mt-12 p-4 sm:p-6 rounded-2xl border border-theme-border bg-theme-surface/90 grid-cols-3 gap-5 sm:gap-6 text-center shadow-xs">
-          <div className="flex flex-col items-center">
-            <span className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black mb-1 text-theme-primary break-words font-mono">
-              3+ Years
-            </span>
-            <span className="text-[11px] sm:text-xs font-mono text-theme-muted">Production Engineering Experience</span>
-          </div>
-
-          <div className="flex flex-col items-center sm:border-x sm:border-theme-border">
-            <span className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black mb-1 text-theme-accent break-words font-mono">
-              Full Stack &amp; Applied AI
-            </span>
-            <span className="text-[11px] sm:text-xs font-mono text-theme-muted">Video Automation, Copilot SDKs &amp; RAG</span>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <span className="text-lg xs:text-xl sm:text-2xl md:text-3xl font-black mb-1 text-theme-primary break-words font-mono">
-              Bhubaneswar, IN
-            </span>
-            <span className="text-[11px] sm:text-xs font-mono text-theme-muted">Software Engineer at NetTantra Technologies</span>
-          </div>
         </div>
       </div>
     </section>

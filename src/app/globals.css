@@ -625,13 +625,70 @@ html[data-theme="light"] .bg-white\/\[0\.04\] {
   animation-delay: 140ms;
 }
 
+/* 7. About Section Distinct Architectural Animations */
+@keyframes aboutQuadReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    clip-path: inset(0 0 18% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes aboutScanSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.reveal.is-visible .about-quad {
+  animation: aboutQuadReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal.is-visible .about-quad-1 {
+  animation-delay: 40ms;
+}
+
+.reveal.is-visible .about-quad-2 {
+  animation-delay: 120ms;
+}
+
+.reveal.is-visible .about-quad-3 {
+  animation-delay: 200ms;
+}
+
+.reveal.is-visible .about-quad-4 {
+  animation-delay: 280ms;
+}
+
+.about-scan-beam {
+  animation: aboutScanSweep 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
   .animate-marquee-right,
   .marquee-track-left,
   .marquee-track-right,
   .dot-grid-drift,
-  .hero-enter {
+  .hero-enter,
+  .about-scan-beam,
+  .reveal.is-visible .about-quad {
     animation: none !important;
   }
 

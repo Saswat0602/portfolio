@@ -22,7 +22,7 @@ export const siteConfig: SiteConfig = {
   defaultLoader: "spotlight",
   enableLoaderPreviewSwitcher: false,
   navLinks: [
-    { label: "About", href: "/about" },
+    { label: "About", href: "/#about" },
     { label: "Projects", href: "/projects" },
     { label: "Experience", href: "/#experience" },
     { label: "Playground", href: "/playground" },
