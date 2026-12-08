@@ -1,60 +1,35 @@
 "use client";
 
 import "./CareerSection.css";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { userData } from "@/lib/data";
 import { Calendar, MapPin, Compass, ChevronDown } from "lucide-react";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
 export function CareerSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [expandedMobile, setExpandedMobile] = useState<Record<number, boolean>>({});
 
   const toggleMobileExpand = (idx: number) => {
     setExpandedMobile((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
-  useEffect(() => {
-    if (!sectionRef.current) return;
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 85%"],
+  });
 
-    const ctx = gsap.context(() => {
-      const careerTimeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 75%",
-          end: "bottom 90%",
-          scrub: 0.25,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      careerTimeline
-        .fromTo(
-          ".career-timeline",
-          { scaleY: 0, opacity: 0 },
-          { scaleY: 1, opacity: 1, transformOrigin: "top center", duration: 1, ease: "none" },
-          0
-        )
-        .fromTo(
-          ".career-info-box",
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, stagger: 0.15, duration: 0.5 },
-          0
-        );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  const smoothScaleY = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   const experiences = userData.experience;
 
   return (
-    <div id="experience" className="career-section text-theme-primary" ref={sectionRef}>
+    <div id="experience" className="career-section text-theme-primary">
       <div className="career-container">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-5 sm:mb-16">
@@ -72,11 +47,14 @@ export function CareerSection() {
           </p>
         </div>
 
-        <div className="career-info">
-          {/* Animated vertical timeline bar */}
-          <div className="career-timeline">
+        <div className="career-info" ref={timelineRef}>
+          {/* Animated vertical timeline bar driven by Framer Motion useScroll + useSpring */}
+          <motion.div
+            className="career-timeline"
+            style={{ scaleY: shouldReduceMotion ? 1 : smoothScaleY }}
+          >
             <div className="career-dot" />
-          </div>
+          </motion.div>
 
           {experiences.map((exp, index) => {
             const isEven = index % 2 === 0;
@@ -84,8 +62,16 @@ export function CareerSection() {
             const isMobileOpen = Boolean(expandedMobile[index]);
 
             return (
-              <div
+              <motion.div
                 key={`${exp.company}-${index}`}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.45,
+                  delay: shouldReduceMotion ? 0 : index * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className={`career-info-box ${isEven ? "career-left" : "career-right"}`}
               >
                 {/* Column 1: Role, Company, Date & Skills */}
@@ -207,7 +193,7 @@ export function CareerSection() {
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

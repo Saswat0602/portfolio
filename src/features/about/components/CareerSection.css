@@ -149,7 +149,7 @@
   position: absolute;
   top: 14px;
   left: 50%;
-  transform: translateX(-50%) scaleY(0);
+  margin-left: -1px;
   transform-origin: top center;
   width: 2px;
   height: calc(100% - 28px);
@@ -180,6 +180,10 @@
   .career-info::before,
   .career-timeline {
     left: 14px;
+    margin-left: 0;
+  }
+
+  .career-info::before {
     transform: none;
   }
 

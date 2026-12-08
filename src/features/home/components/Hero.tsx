@@ -10,6 +10,7 @@ import {
 
 import { useRef, useCallback, useEffect } from "react";
 import { useCompanionReactionDispatch } from "@/features/companion/context/CompanionReactionContext";
+import { scrollToTarget } from "@/components/layout/SmoothScrollProvider";
 import { ElasticHeroName } from "./ElasticHeroName";
 
 export function Hero() {
@@ -17,6 +18,15 @@ export function Hero() {
   const pointerRafRef = useRef<number>(0);
   const pointerCoordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const { notifyHover, notifyAction } = useCompanionReactionDispatch();
+
+  const handleContactScroll = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      e.preventDefault();
+      scrollToTarget("#contact");
+      notifyAction("backflip", "Incoming message! Doing a celebratory flip!");
+    },
+    [notifyAction]
+  );
 
   useEffect(() => {
     return () => {
@@ -162,8 +172,8 @@ export function Hero() {
           />
 
           <CoordinateInkButton
-            href="#contact"
-            onClick={() => notifyAction("backflip", "Incoming message! Doing a celebratory flip!")}
+            href="/#contact"
+            onClick={handleContactScroll}
             label="Direct Contact"
             variant="secondary"
             size="sm"
@@ -250,10 +260,10 @@ export function Hero() {
 
           <MagneticButton strength={0.25} radius={90} className="w-fit">
             <CoordinateInkButton
-              href="#contact"
+              href="/#contact"
               onMouseEnter={() => notifyHover("hire", "YES! Let's build something awesome together!")}
               onMouseLeave={() => notifyHover(null)}
-              onClick={() => notifyAction("backflip", "Incoming message! Doing a celebratory flip!")}
+              onClick={handleContactScroll}
               label="Direct Contact"
               variant="secondary"
               size="md"

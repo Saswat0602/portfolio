@@ -3,12 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis, { type ScrollToOptions } from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 let activeLenis: Lenis | null = null;
 
@@ -46,8 +40,7 @@ interface SmoothScrollProviderProps {
 }
 
 /**
- * Global Lenis smooth-scroll provider matching the crisp exponential ease-out curve
- * and synced frame-for-frame with GSAP ScrollTrigger via gsap.ticker.
+ * Global Lenis smooth-scroll provider matching the crisp exponential ease-out curve.
  */
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   const pathname = usePathname();
@@ -100,21 +93,16 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       attributeFilter: ["style"],
     });
 
-    const onLenisScroll = () => {
-      ScrollTrigger.update();
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
     };
-    lenis.on("scroll", onLenisScroll);
-
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       overflowObserver.disconnect();
-      lenis.off("scroll", onLenisScroll);
-      gsap.ticker.remove(onTick);
       if (activeLenis === lenis) {
         activeLenis = null;
       }
@@ -129,7 +117,6 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     const rafId = requestAnimationFrame(() => {
       lenis.resize();
-      ScrollTrigger.refresh();
     });
 
     return () => cancelAnimationFrame(rafId);
