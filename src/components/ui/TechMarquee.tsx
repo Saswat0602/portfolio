@@ -54,7 +54,7 @@ const TRACK_2: TechItem[] = [
 function TechCard({ item }: { item: TechItem }) {
   const Icon = item.icon;
   return (
-    <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl border border-theme-border bg-theme-surface/80 hover:border-theme-accent hover:bg-theme-surface transition-all select-none group">
+    <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl border border-theme-border bg-theme-surface/80 hover:border-theme-accent hover:bg-theme-surface transition-[border-color,background-color] duration-200 select-none group">
       <Icon size={14} className="text-theme-accent group-hover:scale-110 transition-transform" />
       <span className="text-xs font-medium text-theme-primary whitespace-nowrap">
         {item.name}

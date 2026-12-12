@@ -14,7 +14,7 @@ import { scrollToTarget } from "@/components/layout/SmoothScrollProvider";
 import { ElasticHeroName } from "./ElasticHeroName";
 
 export function Hero() {
-  const heroRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const pointerRafRef = useRef<number>(0);
   const pointerCoordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const { notifyHover, notifyAction } = useCompanionReactionDispatch();
@@ -35,13 +35,13 @@ export function Hero() {
   }, []);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "touch" || !heroRef.current) return;
+    if (e.pointerType === "touch" || !spotlightRef.current) return;
     pointerCoordsRef.current.x = e.clientX;
     pointerCoordsRef.current.y = e.clientY;
     if (pointerRafRef.current) return;
     pointerRafRef.current = requestAnimationFrame(() => {
       pointerRafRef.current = 0;
-      const node = heroRef.current;
+      const node = spotlightRef.current;
       if (!node) return;
       const rect = node.getBoundingClientRect();
       node.style.setProperty("--hero-x", `${pointerCoordsRef.current.x - rect.left}px`);
@@ -60,7 +60,6 @@ export function Hero() {
 
   return (
     <section
-      ref={heroRef}
       onPointerMove={handlePointerMove}
       className="relative w-full min-h-0 sm:min-h-screen flex flex-col items-start sm:items-center justify-start sm:justify-center overflow-hidden px-5 sm:px-6 md:px-8 pt-20 pb-10 sm:pt-24 sm:pb-16 bg-theme-base text-theme-primary transition-colors duration-300 max-w-full"
     >
@@ -77,6 +76,7 @@ export function Hero() {
 
         {/* Interactive Pointer Radial Spotlight */}
         <div
+          ref={spotlightRef}
           className="absolute inset-0 pointer-events-none transition-opacity duration-300"
           style={{
             background:

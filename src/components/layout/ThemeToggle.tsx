@@ -40,8 +40,8 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
       className={`t-pill relative w-[72px] h-[34px] rounded-full border border-theme-strong bg-theme-surface inline-flex items-center flex-shrink-0 cursor-pointer transition-colors duration-200 hover:border-theme-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 ${className}`}
     >
       <span
-        className={`t-pill-thumb w-6 h-6 rounded-full bg-[var(--color-text-primary)] text-[var(--color-text-inverse)] flex items-center justify-center absolute top-[4px] pointer-events-none ${
-          isDark ? "left-[42px]" : "left-[4px]"
+        className={`t-pill-thumb w-6 h-6 rounded-full bg-[var(--color-text-primary)] text-[var(--color-text-inverse)] flex items-center justify-center absolute top-[4px] left-[4px] pointer-events-none transition-transform duration-200 ${
+          isDark ? "translate-x-[38px]" : "translate-x-0"
         }`}
       >
         {isDark ? (

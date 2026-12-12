@@ -78,7 +78,7 @@ export function Preloader({ children }: PreloaderProps) {
 
       {/* Main App Content - immediately visible if loader already ran, hidden during loading with zero FOUC */}
       <div
-        className={`transition-opacity duration-700 ease-out ${
+        className={`transition-opacity duration-300 ease-out ${
           isLoading ? "opacity-0 pointer-events-none select-none" : "opacity-100"
         }`}
       >

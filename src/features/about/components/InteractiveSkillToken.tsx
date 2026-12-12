@@ -24,9 +24,9 @@ export function InteractiveSkillToken({
 }: InteractiveSkillTokenProps) {
   const tokenRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const decodeRafRef = useRef<number>(0);
-  const magnetRafRef = useRef<number>(0);
-  const magnetCoordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const magStateRef = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
   const reducedMotionRef = useRef<boolean>(false);
 
   useEffect(() => {
@@ -34,9 +34,10 @@ export function InteractiveSkillToken({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const mag = magStateRef.current;
     return () => {
       cancelAnimationFrame(decodeRafRef.current);
-      cancelAnimationFrame(magnetRafRef.current);
+      if (mag.raf) cancelAnimationFrame(mag.raf);
     };
   }, []);
 
@@ -84,40 +85,63 @@ export function InteractiveSkillToken({
     decodeRafRef.current = requestAnimationFrame(frame);
   }, [name]);
 
+  const wakeMagnet = useCallback(() => {
+    const s = magStateRef.current;
+    if (s.raf || reducedMotionRef.current) return;
+
+    const step = () => {
+      s.x += (s.tx - s.x) * 0.24;
+      s.y += (s.ty - s.y) * 0.24;
+
+      if (tokenRef.current) {
+        tokenRef.current.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0)`;
+      }
+
+      if (Math.hypot(s.tx - s.x, s.ty - s.y) > 0.05) {
+        s.raf = requestAnimationFrame(step);
+      } else {
+        s.x = s.tx;
+        s.y = s.ty;
+        if (tokenRef.current) {
+          tokenRef.current.style.transform =
+            s.x === 0 && s.y === 0 ? "" : `translate3d(${s.x}px, ${s.y}px, 0)`;
+        }
+        s.raf = 0;
+      }
+    };
+
+    s.raf = requestAnimationFrame(step);
+  }, []);
+
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === "touch" || reducedMotionRef.current) return;
-      magnetCoordsRef.current.x = e.clientX;
-      magnetCoordsRef.current.y = e.clientY;
-      if (magnetRafRef.current) return;
-
-      magnetRafRef.current = requestAnimationFrame(() => {
-        magnetRafRef.current = 0;
-        const el = tokenRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const relX =
-          (magnetCoordsRef.current.x - (rect.left + rect.width / 2)) /
-          Math.max(rect.width * 0.5, 1);
-        const relY =
-          (magnetCoordsRef.current.y - (rect.top + rect.height / 2)) /
-          Math.max(rect.height * 0.5, 1);
-        el.style.setProperty("--mx", `${(relX * 5).toFixed(2)}px`);
-        el.style.setProperty("--my", `${(relY * 3).toFixed(2)}px`);
-      });
+      if (e.pointerType === "touch" || reducedMotionRef.current || !tokenRef.current) {
+        return;
+      }
+      const rect = rectRef.current ?? tokenRef.current.getBoundingClientRect();
+      rectRef.current = rect;
+      const relX =
+        (e.clientX - (rect.left + rect.width * 0.5)) / Math.max(rect.width * 0.5, 1);
+      const relY =
+        (e.clientY - (rect.top + rect.height * 0.5)) / Math.max(rect.height * 0.5, 1);
+      magStateRef.current.tx = Math.max(-1, Math.min(1, relX)) * 5;
+      magStateRef.current.ty = Math.max(-1, Math.min(1, relY)) * 3;
+      wakeMagnet();
     },
-    []
+    [wakeMagnet]
   );
 
   const resetMagnet = useCallback(() => {
-    const el = tokenRef.current;
-    if (el) {
-      el.style.setProperty("--mx", "0px");
-      el.style.setProperty("--my", "0px");
-    }
-  }, []);
+    rectRef.current = null;
+    magStateRef.current.tx = 0;
+    magStateRef.current.ty = 0;
+    wakeMagnet();
+  }, [wakeMagnet]);
 
   const handleEnter = useCallback(() => {
+    if (tokenRef.current) {
+      rectRef.current = tokenRef.current.getBoundingClientRect();
+    }
     onFocusSkill();
     triggerDecode();
   }, [onFocusSkill, triggerDecode]);
@@ -143,10 +167,7 @@ export function InteractiveSkillToken({
         resetMagnet();
         onBlurSkill();
       }}
-      style={{
-        transform: "translate3d(var(--mx, 0px), var(--my, 0px), 0)",
-      }}
-      className={`group/skill relative inline-flex items-center gap-1.5 py-1.5 px-0.5 font-mono text-xs sm:text-[13px] font-medium cursor-default outline-none transition-[transform,opacity,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stream:opacity-30 hover:!opacity-100 focus-visible:!opacity-100 ${
+      className={`group/skill relative inline-flex items-center gap-1.5 py-1.5 px-0.5 font-mono text-xs sm:text-[13px] font-medium cursor-default outline-none transition-[opacity,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stream:opacity-30 hover:!opacity-100 focus-visible:!opacity-100 ${
         isFocused
           ? "text-theme-accent"
           : "text-theme-primary/90 hover:text-theme-accent"
@@ -155,7 +176,7 @@ export function InteractiveSkillToken({
       {/* Left Precision Reticle Bracket */}
       <span
         aria-hidden="true"
-        className={`text-[11px] text-theme-accent/80 transition-all duration-200 select-none ${
+        className={`text-[11px] text-theme-accent/80 transition-[opacity,transform] duration-200 select-none ${
           isFocused
             ? "opacity-100 translate-x-0"
             : "opacity-0 translate-x-1.5 group-hover/skill:opacity-100 group-hover/skill:translate-x-0"
@@ -167,10 +188,10 @@ export function InteractiveSkillToken({
       <Icon
         size={14}
         strokeWidth={2}
-        className={`text-theme-accent flex-shrink-0 transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`text-theme-accent flex-shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isFocused
-            ? "scale-125 -rotate-12 drop-shadow-[0_0_8px_var(--color-accent)]"
-            : "group-hover/skill:scale-125 group-hover/skill:-rotate-12 group-hover/skill:drop-shadow-[0_0_8px_var(--color-accent)]"
+            ? "scale-125 -rotate-12"
+            : "group-hover/skill:scale-125 group-hover/skill:-rotate-12"
         }`}
         aria-hidden="true"
       />
@@ -182,7 +203,7 @@ export function InteractiveSkillToken({
       {/* Right Precision Reticle Bracket */}
       <span
         aria-hidden="true"
-        className={`text-[11px] text-theme-accent/80 transition-all duration-200 select-none ${
+        className={`text-[11px] text-theme-accent/80 transition-[opacity,transform] duration-200 select-none ${
           isFocused
             ? "opacity-100 translate-x-0"
             : "opacity-0 -translate-x-1.5 group-hover/skill:opacity-100 group-hover/skill:translate-x-0"
@@ -191,10 +212,14 @@ export function InteractiveSkillToken({
         ]
       </span>
 
-      {/* Soft Feathered Bloom Behind Active Skill */}
+      {/* Pure Radial Bloom Behind Active Skill (zero CSS blur filter cost) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full bg-theme-accent/15 blur-md transition-opacity duration-250 ${
+        style={{
+          background:
+            "radial-gradient(ellipse at center, var(--color-accent-subtle) 0%, transparent 72%)",
+        }}
+        className={`pointer-events-none absolute -inset-x-3 -inset-y-1.5 rounded-full transition-opacity duration-200 ${
           isFocused
             ? "opacity-100"
             : "opacity-0 group-hover/skill:opacity-100"

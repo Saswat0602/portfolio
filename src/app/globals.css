@@ -302,6 +302,13 @@ html[data-vt-layer="old-on-top"]::view-transition-new(root) {
   animation: none;
 }
 
+/* Suppress per-element CSS color/border transitions during View Transitions so snapshots are crisp and 60/120fps */
+html.vt-switching *,
+html.vt-switching *::before,
+html.vt-switching *::after {
+  transition: none !important;
+}
+
 /* Fallback smooth transition class scoped to major layout containers */
 html.theme-transitioning body,
 html.theme-transitioning main,
@@ -554,10 +561,12 @@ html[data-theme="light"] .bg-white\/\[0\.04\] {
 
 .animate-marquee-left {
   animation: marqueeScroll 34s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee-right {
   animation: marqueeScrollReverse 34s linear infinite;
+  will-change: transform;
 }
 
 .marquee-track-left {
@@ -629,13 +638,11 @@ html[data-theme="light"] .bg-white\/\[0\.04\] {
 @keyframes aboutQuadReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    clip-path: inset(0 0 18% 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    clip-path: inset(0 0 0% 0);
   }
 }
 

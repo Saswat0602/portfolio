@@ -82,6 +82,7 @@ export function CoordinateInkButton({
   "aria-label": ariaLabel,
 }: CoordinateInkButtonProps) {
   const containerRef = useRef<HTMLElement | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const magRef = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
   const [hovered, setHovered] = useState(false);
   const [isPrefersReduced, setIsPrefersReduced] = useState<boolean>(() => {
@@ -134,13 +135,18 @@ export function CoordinateInkButton({
   const setOriginFromEvent = (e: PointerEvent<HTMLElement>) => {
     const el = containerRef.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
+    const r = rectRef.current ?? el.getBoundingClientRect();
+    rectRef.current = r;
     el.style.setProperty("--x", `${(e.clientX - r.left).toFixed(1)}px`);
     el.style.setProperty("--y", `${(e.clientY - r.top).toFixed(1)}px`);
+    return r;
   };
 
   const handlePointerEnter = (e: PointerEvent<HTMLElement>) => {
     if (disabled) return;
+    if (containerRef.current) {
+      rectRef.current = containerRef.current.getBoundingClientRect();
+    }
     setOriginFromEvent(e);
     setHovered(true);
     onMouseEnter?.(e as unknown as MouseEvent<HTMLElement>);
@@ -148,9 +154,8 @@ export function CoordinateInkButton({
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
     if (disabled) return;
-    setOriginFromEvent(e);
+    const r = setOriginFromEvent(e);
     if (shouldReduceMotion || !magnetic || e.pointerType === "touch") return;
-    const r = containerRef.current?.getBoundingClientRect();
     if (!r || r.width === 0) return;
     const rx = (e.clientX - (r.left + r.width * 0.5)) / (r.width * 0.5);
     const ry = (e.clientY - (r.top + r.height * 0.5)) / (r.height * 0.5);
@@ -162,6 +167,7 @@ export function CoordinateInkButton({
   const handlePointerLeave = (e: PointerEvent<HTMLElement>) => {
     if (disabled) return;
     setOriginFromEvent(e);
+    rectRef.current = null;
     setHovered(false);
     if (!shouldReduceMotion && magnetic) {
       magRef.current.tx = 0;
@@ -234,7 +240,7 @@ export function CoordinateInkButton({
       break;
   }
 
-  const commonClass = `group relative inline-flex items-center justify-center gap-2 overflow-hidden cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 transition-[transform,colors,border-color,background-color,box-shadow] duration-200 active:scale-[0.98] ${
+  const commonClass = `group relative inline-flex items-center justify-center gap-2 overflow-hidden cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 transition-[border-color,background-color,box-shadow,color] duration-200 active:scale-[0.98] ${
     disabled ? "opacity-50 pointer-events-none cursor-not-allowed" : ""
   } ${sizeClasses} ${roundedClasses} ${baseColorClasses} ${className}`;
 

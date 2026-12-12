@@ -48,7 +48,7 @@
   border: 2px solid var(--color-accent);
   box-shadow: 0 0 12px var(--color-accent-glow);
   z-index: 2;
-  transition: all 0.3s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .career-info-box:hover::after {
@@ -98,7 +98,7 @@
   border-radius: 16px;
   padding: 24px;
   box-sizing: border-box;
-  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
   text-align: left;
 }
 
@@ -251,6 +251,10 @@
   .career-info::before,
   .career-timeline {
     left: 10px;
+    margin-left: 0;
+  }
+
+  .career-info::before {
     transform: none;
   }
 

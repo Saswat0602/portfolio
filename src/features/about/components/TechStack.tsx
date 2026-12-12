@@ -25,15 +25,16 @@ export function TechStack() {
   const handleBandPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.pointerType === "touch") return;
-      const target = e.currentTarget;
+      const auroraEl = e.currentTarget.querySelector<HTMLElement>("[data-aurora='true']");
+      if (!auroraEl) return;
       pointerRef.current.x = e.clientX;
       pointerRef.current.y = e.clientY;
       if (rafRef.current) return;
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = 0;
-        const rect = target.getBoundingClientRect();
-        target.style.setProperty("--band-x", `${pointerRef.current.x - rect.left}px`);
-        target.style.setProperty("--band-y", `${pointerRef.current.y - rect.top}px`);
+        const rect = auroraEl.getBoundingClientRect();
+        auroraEl.style.setProperty("--band-x", `${pointerRef.current.x - rect.left}px`);
+        auroraEl.style.setProperty("--band-y", `${pointerRef.current.y - rect.top}px`);
       });
     },
     []
@@ -80,12 +81,13 @@ export function TechStack() {
                     prev?.categoryId === cat.id ? null : prev
                   );
                 }}
-                className="group/band relative py-6 sm:py-7 px-3 sm:px-5 rounded-3xl grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center overflow-hidden transition-all duration-300 group-hover/matrix:opacity-40 hover:!opacity-100 focus-within:!opacity-100"
+                className="group/band relative py-6 sm:py-7 px-3 sm:px-5 rounded-3xl grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center overflow-hidden transition-opacity duration-250 group-hover/matrix:opacity-40 hover:!opacity-100 focus-within:!opacity-100"
               >
                 {/* 2D Cursor-Tracking Dual-Tone Aurora Field (Soft Feathered Edges, Zero Borders) */}
                 <div
+                  data-aurora="true"
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-0 group-hover/band:opacity-100 transition-opacity duration-400"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover/band:opacity-100 transition-opacity duration-300"
                   style={{
                     background:
                       "radial-gradient(520px circle at var(--band-x, 50%) var(--band-y, 50%), rgba(56, 189, 248, 0.14), rgba(99, 102, 241, 0.05) 42%, transparent 72%)",
@@ -95,7 +97,7 @@ export function TechStack() {
                 {/* Oversized Parallax Ghost Index Watermark */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none select-none absolute -bottom-3 right-4 sm:right-8 text-6xl sm:text-8xl font-black font-sans tracking-tighter text-theme-primary opacity-[0.035] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/band:opacity-[0.11] group-hover/band:text-theme-accent group-hover/band:-translate-x-4 group-hover/band:-translate-y-1 group-hover/band:scale-105"
+                  className="pointer-events-none select-none absolute -bottom-3 right-4 sm:right-8 text-6xl sm:text-8xl font-black font-sans tracking-tighter text-theme-primary opacity-[0.035] transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/band:opacity-[0.11] group-hover/band:text-theme-accent group-hover/band:-translate-x-4 group-hover/band:-translate-y-1 group-hover/band:scale-105"
                 >
                   {meta.indexLabel}
                 </span>
@@ -111,7 +113,11 @@ export function TechStack() {
                       <span className="relative inline-flex items-center justify-center flex-shrink-0">
                         <span
                           aria-hidden="true"
-                          className="absolute -inset-2 rounded-full bg-theme-accent/35 blur-md opacity-0 scale-50 group-hover/band:opacity-100 group-hover/band:scale-125 transition-all duration-300"
+                          style={{
+                            background:
+                              "radial-gradient(circle, var(--color-accent-subtle) 0%, transparent 72%)",
+                          }}
+                          className="absolute -inset-2.5 rounded-full opacity-0 scale-50 group-hover/band:opacity-100 group-hover/band:scale-125 transition-[transform,opacity] duration-250"
                         />
                         <DomainIcon
                           size={16}

@@ -18,13 +18,28 @@ export function HairlineSpotlightCard({
   onClick,
 }: HairlineSpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+  const coordsRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  React.useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--spotlight-x', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--spotlight-y', `${e.clientY - rect.top}px`);
+    if (e.pointerType === 'touch' || !ref.current) return;
+    coordsRef.current.x = e.clientX;
+    coordsRef.current.y = e.clientY;
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--spotlight-x', `${coordsRef.current.x - rect.left}px`);
+      el.style.setProperty('--spotlight-y', `${coordsRef.current.y - rect.top}px`);
+    });
   };
 
   return (

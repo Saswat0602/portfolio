@@ -16,6 +16,7 @@ export function MagneticButton({
   radius = 80,
 }: MagneticButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const rectRef = useRef<DOMRect | null>(null);
   const state = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
   const isReducedMotion = useRef(false);
 
@@ -47,9 +48,16 @@ export function MagneticButton({
     state.current.raf = requestAnimationFrame(step);
   }, []);
 
+  const onPointerEnter = () => {
+    if (containerRef.current) {
+      rectRef.current = containerRef.current.getBoundingClientRect();
+    }
+  };
+
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch' || isReducedMotion.current || !containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
+    const rect = rectRef.current ?? containerRef.current.getBoundingClientRect();
+    rectRef.current = rect;
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const dx = e.clientX - cx;
@@ -64,6 +72,7 @@ export function MagneticButton({
   };
 
   const onPointerLeave = () => {
+    rectRef.current = null;
     state.current.tx = 0;
     state.current.ty = 0;
     wake();
@@ -72,6 +81,7 @@ export function MagneticButton({
   return (
     <div
       ref={containerRef}
+      onPointerEnter={onPointerEnter}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       className={`inline-block ${className}`}

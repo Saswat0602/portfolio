@@ -23,8 +23,11 @@ interface VerletNode {
   oy: number;
 }
 
-const FX_DURATION_MS = 720;
-const VT_DURATION_MS = 560;
+const FX_DURATION_MS = 560;
+const VT_DURATION_MS = 460;
+
+const LIGHT_FX_PALETTE: FxPalette = { ink: "#0b1727", muted: "#64748b" };
+const DARK_FX_PALETTE: FxPalette = { ink: "#f8fafc", muted: "#94a3b8" };
 
 let sharedCanvas: HTMLCanvasElement | null = null;
 let sharedCtx: CanvasRenderingContext2D | null = null;
@@ -36,17 +39,7 @@ let lastFrameTime = 0;
 let resizeBound = false;
 
 function getFxPalette(theme: Theme): FxPalette {
-  if (typeof document !== "undefined") {
-    const styles = getComputedStyle(document.documentElement);
-    const ink = styles.getPropertyValue("--color-text-primary").trim();
-    const muted = styles.getPropertyValue("--color-text-muted").trim();
-    if (ink && muted) {
-      return { ink, muted };
-    }
-  }
-  return theme === "dark"
-    ? { ink: "#fafafa", muted: "#94a3b8" }
-    : { ink: "#0b1727", muted: "#64748b" };
+  return theme === "dark" ? DARK_FX_PALETTE : LIGHT_FX_PALETTE;
 }
 
 function resizeSharedCanvas() {
@@ -162,12 +155,12 @@ function getPageTransitionSpec(
     return {
       isOldOnTop: true,
       keyframes: [
-        { transform: "scale(1)", filter: "blur(0px)", opacity: 1 },
-        { transform: "scale(1.24)", filter: "blur(16px)", opacity: 0 },
+        { clipPath: `circle(${maxR}px at ${cx}px ${cy}px)`, transform: "scale(1)", opacity: 1 },
+        { clipPath: `circle(0px at ${cx}px ${cy}px)`, transform: "scale(1.03)", opacity: 0.92 },
       ],
       options: {
         duration: VT_DURATION_MS,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         pseudoElement: "::view-transition-old(root)",
       },
     };
@@ -178,22 +171,22 @@ function getPageTransitionSpec(
     keyframes: [
       {
         clipPath: `circle(0px at ${cx}px ${cy}px)`,
-        transform: "scale(0.84) rotate(-18deg)",
-        filter: "blur(6px)",
+        transform: "scale(0.992)",
       },
       {
         clipPath: `circle(${maxR}px at ${cx}px ${cy}px)`,
-        transform: "scale(1) rotate(0deg)",
-        filter: "blur(0px)",
+        transform: "scale(1)",
       },
     ],
     options: {
       duration: VT_DURATION_MS,
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
       pseudoElement: "::view-transition-new(root)",
     },
   };
 }
+
+let activeViewTransition: ViewTransition | null = null;
 
 async function triggerAsymmetricPageFlip(
   cx: number,
@@ -202,28 +195,52 @@ async function triggerAsymmetricPageFlip(
   applyTheme: () => void
 ) {
   if (typeof document.startViewTransition !== "function") {
+    document.documentElement.classList.add("vt-switching");
     applyTheme();
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("vt-switching");
+    });
     return;
   }
 
-  const spec = getPageTransitionSpec(cx, cy, style);
-  if (spec.isOldOnTop) {
-    document.documentElement.setAttribute("data-vt-layer", "old-on-top");
-  } else {
-    document.documentElement.removeAttribute("data-vt-layer");
+  if (activeViewTransition) {
+    try {
+      activeViewTransition.skipTransition();
+    } catch {
+      // Ignore already-finished transitions
+    }
+    activeViewTransition = null;
   }
+
+  const spec = getPageTransitionSpec(cx, cy, style);
+  const root = document.documentElement;
+  if (spec.isOldOnTop) {
+    root.setAttribute("data-vt-layer", "old-on-top");
+  } else {
+    root.removeAttribute("data-vt-layer");
+  }
+
+  root.classList.add("vt-switching");
 
   try {
     const vt = document.startViewTransition(() => {
       applyTheme();
     });
-    await vt.ready;
-    const anim = document.documentElement.animate(spec.keyframes, spec.options);
-    anim.finished.finally(() => {
-      document.documentElement.removeAttribute("data-vt-layer");
+    activeViewTransition = vt;
+
+    vt.finished.finally(() => {
+      if (activeViewTransition === vt) {
+        activeViewTransition = null;
+      }
+      root.classList.remove("vt-switching");
+      root.removeAttribute("data-vt-layer");
     });
+
+    await vt.ready;
+    root.animate(spec.keyframes, spec.options);
   } catch {
-    document.documentElement.removeAttribute("data-vt-layer");
+    root.classList.remove("vt-switching");
+    root.removeAttribute("data-vt-layer");
     applyTheme();
   }
 }
@@ -268,6 +285,8 @@ function runPortalDrop(
 
   let elapsed = 0;
   let flipped = false;
+  const fromPalette = getFxPalette(fromTheme);
+  const toPalette = getFxPalette(nextTheme);
 
   const restoreThumb = () => {
     if (thumbEl) thumbEl.style.opacity = "1";
@@ -295,12 +314,12 @@ function runPortalDrop(
       elapsed += dtMs;
       const t = Math.max(0, Math.min(1, elapsed / FX_DURATION_MS));
 
-      if (t >= 0.48 && !flipped) {
+      if (t >= 0.38 && !flipped) {
         flipped = true;
         triggerAsymmetricPageFlip(cx, cy, "portal-zoom", onSyncTheme);
       }
 
-      const palette = getFxPalette(flipped ? nextTheme : fromTheme);
+      const palette = flipped ? toPalette : fromPalette;
       const portalOpen = Math.max(0, t < 0.18 ? t / 0.18 : t > 0.82 ? (1 - t) / 0.18 : 1);
       const portalW = Math.max(0.1, (isPill ? 24 : 30) * portalOpen);
       const portalH = Math.max(0.1, 4.5 * portalOpen);
@@ -327,13 +346,13 @@ function runPortalDrop(
       let ty: number;
       let stretchY = 1;
 
-      if (t < 0.48) {
-        const k = t / 0.48;
+      if (t < 0.38) {
+        const k = t / 0.38;
         tx = startX;
         ty = cy + (botPortalY - cy) * (k * k);
         stretchY = 1 + k * 0.9;
       } else {
-        const k = (t - 0.48) / 0.52;
+        const k = (t - 0.38) / 0.62;
         const ease = 1 - Math.pow(1 - k, 2.2);
         tx = endX;
         ty = topPortalY + (cy - topPortalY) * ease;
@@ -407,6 +426,8 @@ function runVerletWhipArc(
   let flipped = false;
   let shockR = 0;
   let apexPt = { x: cx, y: cy + arcSign * maxOrbitR };
+  const fromPalette = getFxPalette(fromTheme);
+  const toPalette = getFxPalette(nextTheme);
 
   const restoreThumb = () => {
     if (thumbEl) thumbEl.style.opacity = "1";
@@ -441,7 +462,7 @@ function runVerletWhipArc(
       const targetX = t > 0.88 ? endX : cx + Math.cos(arcAng) * orbitR;
       const targetY = t > 0.88 ? cy : cy + arcSign * Math.sin(arcAng) * orbitR;
 
-      if (t >= 0.48 && !flipped) {
+      if (t >= 0.38 && !flipped) {
         flipped = true;
         apexPt = { x: targetX, y: targetY };
         shockR = 6;
@@ -482,7 +503,7 @@ function runVerletWhipArc(
         }
       }
 
-      const palette = getFxPalette(flipped ? nextTheme : fromTheme);
+      const palette = flipped ? toPalette : fromPalette;
 
       ctx.beginPath();
       ctx.moveTo(nodes[0].x, nodes[0].y);

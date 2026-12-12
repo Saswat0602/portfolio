@@ -26,6 +26,12 @@ import { CoordinateInkButton } from "@/components/ui/CoordinateInkButton";
 import { SpecSheetFlipCard, HoverRollText } from "@/components/ui/motion";
 
 const END_BUFFER_PX = 200;
+const FEATURED_SLUGS = [
+  "orbito",
+  "ai-learning-platform",
+  "oryn-ui",
+  "shomes",
+] as const;
 
 export function WorkSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -36,7 +42,9 @@ export function WorkSection() {
   const { notifyHover } = useCompanionReactionDispatch();
   const shouldReduceMotion = useReducedMotion();
 
-  const projects = userData.Projects.slice(0, 4);
+  const projects = FEATURED_SLUGS.map((slug) =>
+    userData.Projects.find((p) => p.slug === slug)
+  ).filter((p): p is (typeof userData.Projects)[number] => Boolean(p));
   const [expandedMobileSlug, setExpandedMobileSlug] = useState<string>(
     projects[0]?.slug || ""
   );
@@ -199,6 +207,18 @@ export function WorkSection() {
                           <div className="flex items-center gap-2">
                             {project.code_link && (
                               <GitHubRepoBadge repoUrl={project.code_link} />
+                            )}
+                            {project.npm_link && (
+                              <a
+                                href={project.npm_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all text-xs font-mono"
+                                title="View on npm"
+                              >
+                                <Package size={11} />
+                                <span>npm</span>
+                              </a>
                             )}
                             {project.demo_link && (
                               <a

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/ThemeContext";
 
 interface GlyphMetric {
@@ -72,22 +72,16 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    if (typeof document === "undefined") return;
+  useLayoutEffect(() => {
     const isDark = theme === "dark";
-    const styles = getComputedStyle(document.documentElement);
-    const inkTop = styles.getPropertyValue("--color-text-primary").trim() || (isDark ? "#F8FAFC" : "#0B1727");
-    const accentStart = styles.getPropertyValue("--color-accent").trim() || (isDark ? "#38BDF8" : "#0284C7");
-
     themeColorsRef.current = {
       isDark,
-      inkTop,
-      inkBottom: isDark ? "#94A3B8" : "#334155",
-      accentStart,
-      accentEnd: isDark ? "#818CF8" : "#4F46E5",
+      inkTop: isDark ? "#f8fafc" : "#0b1727",
+      inkBottom: isDark ? "#94a3b8" : "#334155",
+      accentStart: isDark ? "#38bdf8" : "#0284c7",
+      accentEnd: isDark ? "#818cf8" : "#4f46e5",
     };
     rebuildSpritesRef.current?.();
-    wakeRef.current?.();
   }, [theme]);
 
   useEffect(() => {
@@ -172,7 +166,12 @@ export function ElasticHeroName({ name, onRippleClick }: ElasticHeroNameProps) {
       spriteCache.row1 = {};
       spriteCache.hero = {};
     };
-    rebuildSpritesRef.current = clearSprites;
+    rebuildSpritesRef.current = () => {
+      clearSprites();
+      if (!disposed && inView && simRef.current.w > 0) {
+        tick(performance.now());
+      }
+    };
 
     const measureGlyphTable = () => {
       const table: Record<string, GlyphMetric> = {};
